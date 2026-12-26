@@ -53,6 +53,16 @@ func qualificationAvailable(p *migrate.RuntimePermit) error {
 	}
 	return nil
 }
+
+// Only ordinary panel operations may use the explicit operator trial
+// authority. Receipt-based production update/restore entrypoints keep their
+// own strict gate; the trial never constructs a production qualification.
+func runtimeAuthorityAvailable(p *migrate.RuntimePermit) error {
+	if _, ok := p.AuthorityIdentity(); !ok || !migrate.LiveExecutionAllowed() || (p.OperatorTrial() && !p.OperatorInstalledRuntime()) {
+		return migrate.ErrProductionLocked
+	}
+	return nil
+}
 func validCoreDigest(s string) bool {
 	b, e := hex.DecodeString(s)
 	return e == nil && len(b) == 32 && strings.ToLower(s) == s
@@ -94,7 +104,7 @@ func validateQualifiedNetworkMetadata(i QualifiedNetworkProviderInput) error {
 // checker, network policy/prober and diagnostics. The present hard release
 // gate rejects before even validating paths or touching any host resource.
 func PrepareQualifiedNetworkProviders(ctx context.Context, i QualifiedNetworkProviderInput) (*QualifiedNetworkProviders, error) {
-	if e := qualificationAvailable(i.Core.Permit); e != nil {
+	if e := runtimeAuthorityAvailable(i.Core.Permit); e != nil {
 		return nil, e
 	}
 	if e := ctx.Err(); e != nil {
@@ -153,7 +163,7 @@ func PrepareQualifiedNetworkProviders(ctx context.Context, i QualifiedNetworkPro
 	base.Paths = store.Under("/")
 	base.Links = NativeLinks{Paths: base.Paths, Domain: base.Domain, MTProtoHost: i.MTProtoHost, Clock: base.Clock}
 	base.ClientCheck = func(ctx context.Context, link string) (ClientCheckResult, error) {
-		if e := qualificationAvailable(i.Core.Permit); e != nil {
+		if e := runtimeAuthorityAvailable(i.Core.Permit); e != nil {
 			return ClientCheckResult{}, e
 		}
 		digest, e := resolveDigest()
@@ -190,13 +200,13 @@ type qualifiedNetworkProbe struct {
 }
 
 func (p qualifiedNetworkProbe) ProbeNetwork(ctx context.Context, r NetworkProbe) (store.Document, error) {
-	if e := qualificationAvailable(p.Permit); e != nil {
+	if e := runtimeAuthorityAvailable(p.Permit); e != nil {
 		return nil, e
 	}
 	return p.Native.ProbeNetwork(ctx, r)
 }
 func (p qualifiedNetworkProbe) PinNetworkRuntime(ctx context.Context, s NetworkState) (NetworkState, error) {
-	if e := qualificationAvailable(p.Permit); e != nil {
+	if e := runtimeAuthorityAvailable(p.Permit); e != nil {
 		return NetworkState{}, e
 	}
 	return p.Native.PinNetworkRuntime(ctx, s)
@@ -285,7 +295,7 @@ type qualifiedDiagnosticsRunner struct {
 }
 
 func (r qualifiedDiagnosticsRunner) Run(ctx context.Context, c diagnostics.Command) (diagnostics.Result, error) {
-	if e := qualificationAvailable(r.permit); e != nil {
+	if e := runtimeAuthorityAvailable(r.permit); e != nil {
 		return diagnostics.Result{}, e
 	}
 	if c.Kind != diagnostics.XrayValidate {
@@ -332,7 +342,7 @@ func (r qualifiedDiagnosticsRunner) Run(ctx context.Context, c diagnostics.Comma
 	return diagnostics.Result{}, nil
 }
 func (r qualifiedDiagnosticsRunner) Stream(ctx context.Context, c diagnostics.Command, emit func(string) error) error {
-	if e := qualificationAvailable(r.permit); e != nil {
+	if e := runtimeAuthorityAvailable(r.permit); e != nil {
 		return e
 	}
 	return (diagnostics.ExecRunner{}).Stream(ctx, c, emit)
@@ -345,7 +355,7 @@ type qualifiedDiagnosticNetwork struct {
 }
 
 func (n qualifiedDiagnosticNetwork) Resolve(ctx context.Context) ([]netip.Addr, error) {
-	if e := qualificationAvailable(n.permit); e != nil {
+	if e := runtimeAuthorityAvailable(n.permit); e != nil {
 		return nil, e
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
@@ -365,7 +375,7 @@ func (n qualifiedDiagnosticNetwork) Resolve(ctx context.Context) ([]netip.Addr, 
 	return out, nil
 }
 func (n qualifiedDiagnosticNetwork) CertExpiry(ctx context.Context) (time.Time, error) {
-	if e := qualificationAvailable(n.permit); e != nil {
+	if e := runtimeAuthorityAvailable(n.permit); e != nil {
 		return time.Time{}, e
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
@@ -390,7 +400,7 @@ func (n qualifiedDiagnosticNetwork) CertExpiry(ctx context.Context) (time.Time, 
 	return certs[0].NotAfter, nil
 }
 func (n qualifiedDiagnosticNetwork) Health(ctx context.Context) (int, string, error) {
-	if e := qualificationAvailable(n.permit); e != nil {
+	if e := runtimeAuthorityAvailable(n.permit); e != nil {
 		return 0, "", e
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
@@ -426,7 +436,7 @@ func (n qualifiedDiagnosticNetwork) Health(ctx context.Context) (int, string, er
 }
 
 func qualifiedDiagnosticSnapshot(ctx context.Context, permit *migrate.RuntimePermit, p store.Paths) (diagnostics.Snapshot, error) {
-	if e := qualificationAvailable(permit); e != nil {
+	if e := runtimeAuthorityAvailable(permit); e != nil {
 		return diagnostics.Snapshot{}, e
 	}
 	if p != store.Under("/") {

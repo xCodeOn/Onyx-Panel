@@ -66,8 +66,8 @@ func InspectQualifiedInventoryFiles(permit *migrate.RuntimePermit) ([]string, ma
 }
 func inspectInventoryFiles(root string, permit *migrate.RuntimePermit) ([]string, map[string]string, error) {
 	if root == "/" {
-		if _, ok := permit.ReceiptIdentity(); !ok {
-			return nil, nil, errors.New("production inventory qualification unavailable")
+		if _, ok := permit.AuthorityIdentity(); !ok || !migrate.LiveExecutionAllowed() || os.Geteuid() != 0 {
+			return nil, nil, errors.New("live inventory authority unavailable")
 		}
 	}
 	if !filepath.IsAbs(root) || filepath.Clean(root) != root {

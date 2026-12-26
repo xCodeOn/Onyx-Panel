@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h1 align="center">Onyx Panel 4.0.0 · Go Edition</h1>
+<h1 align="center">Onyx Panel 4.0.1 · Go Edition</h1>
 <p align="center"><b>One panel. Your VPS. Your rules.</b><br>
 Manage VPN connections, clients, subscriptions and network infrastructure<br>
 with a familiar interface and a new native Go engine.</p>
@@ -17,7 +17,7 @@ with a familiar interface and a new native Go engine.</p>
 </p>
 
 <p align="center">
-  <img alt="Onyx 4.0.0" src="https://img.shields.io/badge/Onyx-4.0.0-0ea5a4?style=flat-square">
+  <img alt="Onyx 4.0.1" src="https://img.shields.io/badge/Onyx-4.0.1-0ea5a4?style=flat-square">
   <img alt="Go" src="https://img.shields.io/badge/engine-native%20Go-00ADD8?style=flat-square">
   <img alt="Linux AMD64" src="https://img.shields.io/badge/platform-Linux%20AMD64-475569?style=flat-square">
   <a href="LICENSE"><img alt="First-party MIT license" src="https://img.shields.io/badge/source-MIT-8a97ab?style=flat-square"></a>
@@ -28,11 +28,11 @@ with a familiar interface and a new native Go engine.</p>
 </p>
 
 > [!IMPORTANT]
-> **Current status: 4.0.0 source under qualification.** The native engine, independent WEB relay and rollback mechanisms have passed extensive isolated tests. However, live installation and automatic migration from existing 3.1.5 deployments are not yet authorized: exact signed artifacts, full deployment/upgrade verification and external dependency qualification are still required. Do not replace a live installation with this bundle. The qualified operational release and its installation command will be available in [Releases](https://github.com/xCodeOn/Onyx-Panel/releases).
+> **Current status: 4.0.1 introduces an owner-authorized migration and signed panel-update mode.** The deliberately tagged operator build requires an exact local signed package, a host-specific explicit acceptance and verified backup. The ordinary build retains the independent production gate. This is not an automatic GitHub upgrade from 3.1.5 or a fresh installation. See the [operator guide](docs/OPERATOR-TRIAL-4.0.1-RU.md).
 
 ## Familiar Onyx. A new engine.
 
-Version 4.0.0 moves the control plane to Go while preserving the original design, Russian and English localization and intended client workflows.
+Version 4.0.1 builds on the move of the control plane to Go while preserving the original design, Russian and English localization and intended client workflows.
 
 - **Native control plane:** HTTP, authentication, schedules, configuration and interface assets without Python in the new engine.
 - **Responsive interface:** bounded caches, ETag, gzip and efficient client-state updates.
@@ -114,7 +114,7 @@ On the same isolated Linux test host: **28,420 HTTP requests with no errors**, a
 
 | Test | Verified result |
 |:--|:--|
-| Final expanded full race test run | **1,163 PASS · 0 FAIL · 9 specialized SKIP**, 33 packages PASS |
+| Previous 4.0.0 engine race test run | **1,163 PASS · 0 FAIL · 9 specialized SKIP**, 33 packages PASS |
 | WEB tests with race detector | **122 PASS** in the exact final WEB run |
 | WEB TCP transit | **4/4** carriers through separate local profiles |
 | Caddy and local TLS/SNI | **4/4** through Caddy, another **4/4** through TLS |
@@ -127,7 +127,15 @@ On the same isolated Linux test host: **28,420 HTTP requests with no errors**, a
 | Python → Go and forced rollback | **2/2**, private fixture root; administrator session, two clients and 17 selected files preserved |
 | Fresh installation and forced rollback | **2/2** in Debian systemd, signed lab bundle; actual panel and WEB service processes |
 
-Additional real local ACME HTTP-01 (Caddy + Pebble), four synthetic-provider OpenFlux transport modes, 21 verified Debian packages with 18/18 system prerequisites, and the signed catalog/transaction engine flow passed locally. [Current qualification summary](docs/FINAL-LOCAL-QUALIFICATION-RU.md). Evidence from isolated tests on 26 December 2026, not a guarantee of behavior on every VPS. The WEB load test used a synthetic TCP backend. Real Telegram clients, public TLS/ACME, complete operational installation and a live legacy-panel upgrade still require qualification. [Full WEB evidence](docs/WEB-RELAY-QA-RU.md) · [3.1.5 migration evidence](docs/LEGACY-UPGRADE-COMPAT-RU.md).
+Additional real local ACME HTTP-01 (Caddy + Pebble), four synthetic-provider OpenFlux transport modes, 21 verified Debian packages with 18/18 system prerequisites, and the signed catalog/transaction engine flow passed locally. [Current qualification summary](docs/FINAL-LOCAL-QUALIFICATION-RU.md). Evidence from isolated tests on 26 December 2026, not a guarantee of behavior on every VPS. The WEB load test used a synthetic TCP backend. Real Telegram clients, public TLS/ACME, complete operational installation and real external VPS qualification remain outstanding. A separate instrumented legacy-to-native owner migration was exercised on an isolated Debian VM. [Full WEB evidence](docs/WEB-RELAY-QA-RU.md) · [3.1.5 migration evidence](docs/LEGACY-UPGRADE-COMPAT-RU.md).
+
+### Owner migration verification (4.0.1)
+
+A real isolated Debian systemd migration 3.1.5 → 4.0.1 committed; the native panel and HTTPS login became available, 4/4 original core processes and 12/12 checked files stayed intact. The final exact build also completed a clean 3.1.5 → 4.0.1 migration and an authenticated panel-triggered signed update to 4.0.2 (queued → running → done), reusing 34 files with zero download bytes in that fixture. An intentionally induced readiness failure rolled back to Python with 4/4 core processes and 7/7 hashes preserved. Two local Go suite runs of the operator branch each recorded 1,097 PASS, zero FAIL and 24 SKIP, plus focused regressions; the final corrected tagged suite recorded 1,101 PASS, zero FAIL and 24 SKIP. These are isolated fixtures with synthetic data, not public VPS qualification.
+
+## Owner-authorized migration and subsequent updates (4.0.1)
+
+A separately tagged operator build supports exact host-local signed migration and subsequent signed panel releases. See the [operator guide (Russian)](docs/OPERATOR-TRIAL-4.0.1-RU.md). The regular build retains the independent production gate. This is not a one-click legacy GitHub update or fresh installation. Back up the entire VPS before an explicitly authorized local migration; a subsequent release requires separate acceptance bound to its exact signed identity and the installed source.
 
 ## Installation and updates
 
@@ -199,7 +207,3 @@ Onyx is free and developed in spare time. If it is useful to you, a GitHub star 
 ## License
 
 First-party Onyx Panel source code, including the independent WEB relay, is [MIT](LICENSE). External engines, libraries, fonts and other assets have their own terms; the project MIT license does not replace them. See the [distribution review](docs/THIRD-PARTY-RELEASE-REVIEW.md) and [font notices/provenance](docs/FONT-PROVENANCE.md).
-
-### Dashboard font component / Исходники шрифтов
-
-The separately licensed URW Gothic component is distributed under its original AGPL terms. [Exact corresponding source and conversion recipe](https://github.com/xCodeOn/Onyx-Panel/releases/download/4.0.0/URW-Base35-20200910-Corresponding-Source.zip). The original license notices accompany the font files.

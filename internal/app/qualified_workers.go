@@ -39,8 +39,8 @@ func QualifiedWorkerFactory(o QualifiedWorkerOptions) func(*App) (map[string]wor
 	// Freeze the approved slice: later caller mutations cannot change destinations.
 	o.CensorTargets = append([]workers.CensorTarget(nil), o.CensorTargets...)
 	return func(a *App) (map[string]workers.Task, error) {
-		if _, ok := o.Permit.ReceiptIdentity(); !ok {
-			return nil, migrate.ErrProductionLocked
+		if e := runtimeAuthorityAvailable(o.Permit); e != nil {
+			return nil, e
 		}
 		if a == nil || a.cfg.Root != "/" || a.cfg.Paths != store.LegacyPaths() || a.cfg.Lifetime == nil || a.cfg.Lifetime.Err() != nil {
 			return nil, errors.New("qualified background runtime identity mismatch")
@@ -56,7 +56,7 @@ func QualifiedWorkerFactory(o QualifiedWorkerOptions) func(*App) (map[string]wor
 		if e := approvedBackgroundEndpoints(a.cfg.Domain, o.DecoyAddress, o.DecoyPort, o.CensorTargets); e != nil {
 			return nil, e
 		}
-		if e := controllerRoot("/", o.Permit); e != nil {
+		if e := runtimeControllerRoot("/", o.Permit); e != nil {
 			return nil, e
 		}
 		// Recheck the preserved legacy value after qualification. No guessing
@@ -84,8 +84,7 @@ func QualifiedWorkerFactory(o QualifiedWorkerOptions) func(*App) (map[string]wor
 			return nil, errors.New("qualified external probe capability not approved")
 		}
 		allow := func() bool {
-			_, ok := o.Permit.ReceiptIdentity()
-			return ok && a.cfg.Lifetime.Err() == nil
+			return runtimeAuthorityAvailable(o.Permit) == nil && a.cfg.Lifetime.Err() == nil
 		}
 		listener := &workers.SocketListener{Address: o.DecoyAddress, Port: o.DecoyPort, SequencePath: filepath.Join(a.state.StateDir, "defense-sequence.json"), Authorize: func() bool { return allow() && !defensePortReserved(o.DecoyPort) }, ValidateBind: network.validateDefenseListener}
 		perimeter := workers.PerimeterAdapter{Listener: listener, Bans: &platform.OwnedBanController{Root: "/", Commands: o.Commands}}

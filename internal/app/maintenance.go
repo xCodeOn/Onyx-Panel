@@ -44,7 +44,7 @@ func rootFileOwner(fi os.FileInfo) error {
 }
 func (r MaintenanceReader) Decision() (ReleaseMaintenance, error) {
 	blocked := ReleaseMaintenance{Pending: true, Stage: "blocked"}
-	if e := controllerRoot(r.Root, r.Permit); e != nil {
+	if e := runtimeControllerRoot(r.Root, r.Permit); e != nil {
 		return blocked, e
 	}
 	if !releaseDigest(r.ReleaseID) {
@@ -221,6 +221,7 @@ func (r MaintenanceReader) Decision() (ReleaseMaintenance, error) {
 type MaintenanceHTTP struct {
 	Reader                        MaintenanceReader
 	Prefix, Version, BinarySHA256 string
+	OperatorTrial                 bool
 	mu                            sync.RWMutex
 	candidate                     bool
 	ready                         http.Handler
@@ -231,6 +232,13 @@ type MaintenanceHTTP struct {
 func (m *MaintenanceHTTP) CandidateValidated()         { m.mu.Lock(); m.candidate = true; m.mu.Unlock() }
 func (m *MaintenanceHTTP) RuntimeReady(h http.Handler) { m.mu.Lock(); m.ready = h; m.mu.Unlock() }
 func (m *MaintenanceHTTP) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if m.OperatorTrial || m.Reader.Permit.OperatorInstalledRuntime() {
+		w.Header().Set("X-Onyx-Authority", "operator-trial")
+		if m.Reader.Root == "/" && m.Reader.Permit.OperatorInstalledRuntime() != m.OperatorTrial {
+			http.Error(w, "Maintenance", http.StatusServiceUnavailable)
+			return
+		}
+	}
 	// The decision is rechecked under the same mutex used by drain reporting
 	// and active-request admission. A writer cannot slip in after drain receipt.
 	m.mu.Lock()

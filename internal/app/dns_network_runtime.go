@@ -35,7 +35,7 @@ func (f *FixtureNetwork) ResolveSecurityLocked(ctx context.Context, p SystemPlan
 	if _, _, e := securityPlanBypasses(p.Security); e != nil {
 		return e
 	}
-	if e := controllerRoot(f.Root, f.Permit); e != nil {
+	if e := runtimeControllerRoot(f.Root, f.Permit); e != nil {
 		return e
 	}
 	d := host.DeploymentEngine{Root: f.Root, Runner: f.Runtime, Permit: f.Permit, Ownership: f.Ownership}
@@ -43,7 +43,7 @@ func (f *FixtureNetwork) ResolveSecurityLocked(ctx context.Context, p SystemPlan
 }
 
 func (f *FixtureNetwork) reconfigureDNSPolicyLocked(ctx context.Context, on bool, security *SecurityPolicyPlan) error {
-	if e := controllerRoot(f.Root, f.Permit); e != nil {
+	if e := runtimeControllerRoot(f.Root, f.Permit); e != nil {
 		return e
 	}
 	if f.Runtime == nil {

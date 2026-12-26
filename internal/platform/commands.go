@@ -184,11 +184,37 @@ func (w *cappedWriter) Write(p []byte) (int, error) {
 	w.data = append(w.data, p...)
 	return n, nil
 }
+
+// runtimePermitAllowed deliberately excludes migration/recovery operation
+// permits from ordinary panel and helper runtime commands. A trial requires
+// exact durable installed-run authorization; production requires its receipt.
+func runtimePermitAllowed(p *migrate.RuntimePermit) bool {
+	if _, ok := p.AuthorityIdentity(); !ok || !migrate.LiveExecutionAllowed() {
+		return false
+	}
+	return !p.OperatorTrial() || p.OperatorInstalledRuntime()
+}
+
+// Operator mode preserves ordinary typed existing-core commands, but must
+// not launch independent component replacement or restore/system workers.
+// A separately authorized panel update coordinator owns its own target proof.
+func operatorCommandAllowed(trial bool, c Command) bool {
+	if !trial || c.Executable != Systemctl {
+		return true
+	}
+	for _, a := range c.Args {
+		if a == migrate.NativeComponentUnitName || a == migrate.NativeRestoreJobUnitName || a == migrate.NativeRestoreJobTimerName || a == migrate.NativeSystemJobUnitName || a == migrate.NativeSystemJobTimerName || a == PanelService {
+			// Read-only systemd inspection remains safe and required for readiness.
+			return len(c.Args) > 0 && (c.Args[0] == "show" || c.Args[0] == "is-active")
+		}
+	}
+	return true
+}
 func (e LinuxExecutor) Run(ctx context.Context, c Command) (Result, error) {
-	if _, ok := e.Permit.ReceiptIdentity(); !ok {
+	if !runtimePermitAllowed(e.Permit) {
 		return Result{}, errors.New("production runtime permit unavailable")
 	}
-	if e.Root != "/" || !e.AllowHost || os.Geteuid() != 0 || !allowed(e.Root, c) {
+	if e.Root != "/" || !e.AllowHost || os.Geteuid() != 0 || !allowed(e.Root, c) || !operatorCommandAllowed(e.Permit.OperatorTrial(), c) {
 		return Result{}, errors.New("command not allowed")
 	}
 	if err := ctx.Err(); err != nil {

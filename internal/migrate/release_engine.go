@@ -45,7 +45,9 @@ func RenderReleaseUnit(old []byte) ([]byte, error) {
 type ReleaseMigrationRequest struct {
 	Release       update.SignedManifest
 	Qualification SignedManifest
-	Fetcher       update.Fetcher
+	// Operator is exact host-specific acceptance, never a production qualification.
+	Operator *VerifiedOperatorDeploymentAuthorization
+	Fetcher  update.Fetcher
 }
 
 // FullReleaseRunner separates startup identity from full native readiness.
@@ -62,32 +64,63 @@ type ReleaseMigrationEngine struct {
 	ReleaseKey, QualificationKey ed25519.PublicKey
 	Runner                       ReleaseRunner
 	permit                       *RuntimePermit
+	operator                     *VerifiedOperatorDeploymentAuthorization
 }
 type ReleaseMigrationReport struct {
 	Report
-	ReleaseID           string `json:"release_id"`
-	ReleaseImported     bool   `json:"release_imported"`
-	MaintenanceQuiesced bool   `json:"maintenance_quiesced"`
-	MaintenanceRestored bool   `json:"maintenance_restored"`
+	ReleaseID               string `json:"release_id"`
+	OperatorAccepted        bool   `json:"operator_accepted,omitempty"`
+	OperatorAuthorizationID string `json:"operator_authorization_id,omitempty"`
+	ReleaseImported         bool   `json:"release_imported"`
+	MaintenanceQuiesced     bool   `json:"maintenance_quiesced"`
+	MaintenanceRestored     bool   `json:"maintenance_restored"`
 }
 type releaseReceipt struct {
-	Format                 int              `json:"format"`
-	Phase                  string           `json:"phase"`
-	ReleaseID              string           `json:"release_id"`
-	Target                 string           `json:"target"`
-	BinaryHash             string           `json:"binary_hash"`
-	OldUnitHash            string           `json:"old_unit_hash"`
-	NewUnitHash            string           `json:"new_unit_hash"`
-	OldUnitMode            uint32           `json:"old_unit_mode"`
-	Captured               bool             `json:"captured"`
-	Maintenance            MaintenanceState `json:"maintenance"`
-	PanelStopAttempted     bool             `json:"panel_stop_attempted"`
-	SnapshotReady          bool             `json:"snapshot_ready"`
-	StateTouched           bool             `json:"state_touched,omitempty"`
-	ProvisionedTUICDigest  string           `json:"provisioned_tuic_digest,omitempty"`
-	ProvisionedTUICCoreDir bool             `json:"provisioned_tuic_core_dir,omitempty"`
-	ProvisionedTUICUnit    bool             `json:"provisioned_tuic_unit,omitempty"`
-	SwitchAttempted        bool             `json:"switch_attempted"`
+	Format                  int              `json:"format"`
+	Phase                   string           `json:"phase"`
+	ReleaseID               string           `json:"release_id"`
+	OperatorAuthorizationID string           `json:"operator_authorization_id,omitempty"`
+	Target                  string           `json:"target"`
+	BinaryHash              string           `json:"binary_hash"`
+	OldUnitHash             string           `json:"old_unit_hash"`
+	NewUnitHash             string           `json:"new_unit_hash"`
+	OldUnitMode             uint32           `json:"old_unit_mode"`
+	Captured                bool             `json:"captured"`
+	Maintenance             MaintenanceState `json:"maintenance"`
+	PanelStopAttempted      bool             `json:"panel_stop_attempted"`
+	SnapshotReady           bool             `json:"snapshot_ready"`
+	StateTouched            bool             `json:"state_touched,omitempty"`
+	ProvisionedTUICDigest   string           `json:"provisioned_tuic_digest,omitempty"`
+	ProvisionedTUICCoreDir  bool             `json:"provisioned_tuic_core_dir,omitempty"`
+	ProvisionedTUICUnit     bool             `json:"provisioned_tuic_unit,omitempty"`
+	SwitchAttempted         bool             `json:"switch_attempted"`
+}
+
+func verifyOperatorMigrationIdentity(v VerifiedOperatorDeploymentAuthorization, m update.Manifest, id, panelHash string) (string, error) {
+	a, digest, ok := v.Identity()
+	if !ok || a.Scope != ScopeOperatorAccepted || a.Operation != OperatorMigratePanel || a.Source != (update.ReleaseIdentity{Version: LegacyVersion}) || a.Target != (update.ReleaseIdentity{Version: m.Version, Sequence: m.Sequence, ManifestID: id}) || a.PanelSHA256 != panelHash {
+		return "", errors.New("operator migration authorization not bound to exact signed target")
+	}
+	return digest, nil
+}
+
+func verifyOperatorMigrationJournal(j releaseReceipt, v VerifiedOperatorDeploymentAuthorization) error {
+	a, digest, ok := v.Identity()
+	if !ok || a.Scope != ScopeOperatorAccepted || a.Operation != OperatorMigratePanel || a.Source != (update.ReleaseIdentity{Version: LegacyVersion}) || digest != j.OperatorAuthorizationID || a.Target.ManifestID != j.ReleaseID || a.Target.Version != j.Target || a.PanelSHA256 != j.BinaryHash {
+		return errors.New("operator recovery journal not bound to authorized migration")
+	}
+	return nil
+}
+
+// VerifyPendingOperatorMigrationRecovery never authorizes or mutates a host.
+// It verifies an existing exact pending journal before operator recovery admission.
+func VerifyPendingOperatorMigrationRecovery(v VerifiedOperatorDeploymentAuthorization) error {
+	e := ReleaseMigrationEngine{Root: "/", WorkDir: LiveMigrationWorkDir}
+	j, err := e.load()
+	if err != nil {
+		return err
+	}
+	return verifyOperatorMigrationJournal(j, v)
 }
 
 func validReleasePhase(p string) bool {
@@ -115,15 +148,40 @@ func (e ReleaseMigrationEngine) save(j releaseReceipt) error {
 }
 func (e ReleaseMigrationEngine) load() (releaseReceipt, error) {
 	var j releaseReceipt
-	b, m, err := read(e.receiptPath(), 64<<10)
-	if err != nil {
-		return j, err
+	var b []byte
+	var m os.FileMode
+	var err error
+	if e.Root == "/" {
+		if e.WorkDir != LiveMigrationWorkDir {
+			return j, errors.New("invalid live migration journal path")
+		}
+		fi, er := os.Lstat(e.WorkDir)
+		if er != nil {
+			return j, er
+		}
+		if !fi.IsDir() || fi.Mode().Perm() != 0700 {
+			return j, errors.New("unsafe live migration journal parent")
+		}
+		b, err = trustedRootFile(e.receiptPath(), 64<<10)
+		if err != nil {
+			return j, err
+		}
+		fi, err = os.Lstat(e.receiptPath())
+		if err != nil {
+			return j, err
+		}
+		m = fi.Mode().Perm()
+	} else {
+		b, m, err = read(e.receiptPath(), 64<<10)
+		if err != nil {
+			return j, err
+		}
 	}
 	if m != 0600 || json.Unmarshal(b, &j) != nil {
 		return j, errors.New("invalid release migration receipt")
 	}
 	canonical, err := json.Marshal(j)
-	if err != nil || !bytes.Equal(b, canonical) || j.Format != 1 || !hashValid(j.ReleaseID) || !hashValid(j.BinaryHash) || !hashValid(j.OldUnitHash) || !hashValid(j.NewUnitHash) || j.OldUnitMode > 0777 || !versionPattern.MatchString(j.Target) || !validMaintenance(j.Maintenance) || !validReleasePhase(j.Phase) || ((j.SwitchAttempted || j.StateTouched) && !j.SnapshotReady) || (j.ProvisionedTUICDigest != "" && !hashValid(j.ProvisionedTUICDigest)) || (j.ProvisionedTUICCoreDir && j.ProvisionedTUICDigest == "") || ((j.ProvisionedTUICDigest != "" || j.ProvisionedTUICUnit) && !j.StateTouched) || (j.SnapshotReady && !j.PanelStopAttempted) || (j.PanelStopAttempted && !j.Captured) {
+	if err != nil || !bytes.Equal(b, canonical) || j.Format != 1 || (j.OperatorAuthorizationID != "" && !hashValid(j.OperatorAuthorizationID)) || !hashValid(j.ReleaseID) || !hashValid(j.BinaryHash) || !hashValid(j.OldUnitHash) || !hashValid(j.NewUnitHash) || j.OldUnitMode > 0777 || !versionPattern.MatchString(j.Target) || !validMaintenance(j.Maintenance) || !validReleasePhase(j.Phase) || ((j.SwitchAttempted || j.StateTouched) && !j.SnapshotReady) || (j.ProvisionedTUICDigest != "" && !hashValid(j.ProvisionedTUICDigest)) || (j.ProvisionedTUICCoreDir && j.ProvisionedTUICDigest == "") || ((j.ProvisionedTUICDigest != "" || j.ProvisionedTUICUnit) && !j.StateTouched) || (j.SnapshotReady && !j.PanelStopAttempted) || (j.PanelStopAttempted && !j.Captured) {
 		return j, errors.New("invalid release migration receipt")
 	}
 	return j, nil
@@ -162,15 +220,15 @@ func (e ReleaseMigrationEngine) updater(j releaseReceipt, fetcher update.Fetcher
 func (e ReleaseMigrationEngine) Apply(ctx context.Context, request ReleaseMigrationRequest) (ReleaseMigrationReport, error) {
 	p := ReleaseMigrationReport{Report: Report{Source: LegacyVersion, Fixture: e.Root != "/"}}
 	if e.Root == "/" {
-		if !ProductionAllowed() {
-			return p, ErrProductionLocked
-		}
-		if _, ok := e.permit.ReceiptIdentity(); !ok || e.WorkDir != LiveMigrationWorkDir {
-			return p, errors.New("qualified migration authority required")
+		if err := e.authority(); err != nil {
+			return p, err
 		}
 		if _, ok := e.Runner.(FullReleaseRunner); !ok {
 			return p, errors.New("qualified readiness runner missing")
 		}
+	}
+	if (e.operator == nil) != (request.Operator == nil) || (p.Fixture && request.Operator != nil) {
+		return p, errors.New("operator acceptance scope mismatch")
 	}
 	if err := ctx.Err(); err != nil {
 		return p, err
@@ -184,16 +242,23 @@ func (e ReleaseMigrationEngine) Apply(ctx context.Context, request ReleaseMigrat
 	}
 	p.Target = manifest.Version
 	p.ReleaseID = id
-	q, err := request.Qualification.Verify(e.QualificationKey)
-	if err != nil {
-		return p, err
-	}
-	scope := ScopeFixture
-	if !p.Fixture {
-		scope = ScopeProduction
-	}
-	if q.Scope != scope || q.Source != LegacyVersion || q.Target != manifest.Version {
-		return p, errors.New("only independently signed 3.1.5 migration qualification is allowed")
+	// Production and fixture qualifications retain their exact prior meaning.
+	// The operator path is distinct, bound to verified host acceptance below.
+	var q Manifest
+	if request.Operator == nil {
+		q, err = request.Qualification.Verify(e.QualificationKey)
+		if err != nil {
+			return p, err
+		}
+		scope := ScopeFixture
+		if !p.Fixture {
+			scope = ScopeProduction
+		}
+		if q.Scope != scope || q.Source != LegacyVersion || q.Target != manifest.Version {
+			return p, errors.New("migration qualification scope or exact source mismatch")
+		}
+	} else if len(request.Qualification.Manifest) != 0 || len(request.Qualification.Signature) != 0 {
+		return p, errors.New("operator acceptance cannot be combined with a qualification receipt")
 	}
 	binarySHA := ""
 	for _, a := range manifest.Files {
@@ -207,7 +272,23 @@ func (e ReleaseMigrationEngine) Apply(ctx context.Context, request ReleaseMigrat
 			binarySHA = a.SHA256
 		}
 	}
-	if binarySHA == "" || binarySHA != q.BinarySHA256 {
+	if binarySHA == "" {
+		return p, errors.New("missing exact panel artifact")
+	}
+	operatorID := ""
+	if request.Operator != nil {
+		operatorID, err = verifyOperatorMigrationIdentity(*request.Operator, manifest, id, binarySHA)
+		if err != nil {
+			return p, err
+		}
+		_, engineID, engineOK := e.operator.Identity()
+		permitID, permitOK := e.permit.AuthorityIdentity()
+		if !engineOK || !permitOK || operatorID != engineID || operatorID != permitID || !e.permit.AllowsLive(manifest.Version, binarySHA) {
+			return p, errors.New("operator migration authority mismatch")
+		}
+		p.OperatorAccepted = true
+		p.OperatorAuthorizationID = operatorID
+	} else if binarySHA != q.BinarySHA256 {
 		return p, errors.New("qualified panel artifact mismatch")
 	}
 	unlock, err := e.lock(ctx)
@@ -226,11 +307,17 @@ func (e ReleaseMigrationEngine) Apply(ctx context.Context, request ReleaseMigrat
 		if !ok {
 			return p, errors.New("trusted local offline migration package required")
 		}
-		if err = verifyLegacyRelayPreservation(ctx, f, manifest, id, e.QualificationKey); err != nil {
-			return p, err
-		}
-		if err = verifyLegacyDashboardFontProvision(ctx, f, manifest, id, e.QualificationKey); err != nil {
-			return p, err
+		if request.Operator != nil {
+			if err = verifyOperatorLegacyAssets(ctx, f, manifest, id, *request.Operator); err != nil {
+				return p, err
+			}
+		} else {
+			if err = verifyLegacyRelayPreservation(ctx, f, manifest, id, e.QualificationKey); err != nil {
+				return p, err
+			}
+			if err = verifyLegacyDashboardFontProvision(ctx, f, manifest, id, e.QualificationKey); err != nil {
+				return p, err
+			}
 		}
 	}
 
@@ -262,7 +349,7 @@ func (e ReleaseMigrationEngine) Apply(ctx context.Context, request ReleaseMigrat
 			return p, errors.New("migration work directory not clean; private data retained")
 		}
 	}
-	j := releaseReceipt{Format: 1, Phase: "prepared", ReleaseID: id, Target: manifest.Version, BinaryHash: binarySHA, OldUnitHash: hash(oldUnit), NewUnitHash: hash(newUnit), OldUnitMode: uint32(oldMode)}
+	j := releaseReceipt{Format: 1, Phase: "prepared", ReleaseID: id, OperatorAuthorizationID: operatorID, Target: manifest.Version, BinaryHash: binarySHA, OldUnitHash: hash(oldUnit), NewUnitHash: hash(newUnit), OldUnitMode: uint32(oldMode)}
 	engine := e.updater(j, request.Fetcher)
 	plan, err := engine.Plan(ctx, request.Release)
 	if err != nil {
@@ -289,7 +376,7 @@ func (e ReleaseMigrationEngine) Apply(ctx context.Context, request ReleaseMigrat
 		return p, cause
 	}
 	if _, err = engine.Prepare(ctx, request.Release); err != nil {
-		return fail(errors.New("signed release staging/validation failed"))
+		return fail(fmt.Errorf("signed release staging/validation failed: %w", err))
 	}
 	p.Preflight = true
 	if err = e.verifyReleaseAndUnit(j, false); err != nil {
@@ -723,7 +810,7 @@ func (e ReleaseMigrationEngine) rollback(j releaseReceipt) error {
 				return err
 			}
 			if e.Root == "/" {
-				if err = rollbackProvisionedTUIC(j); err != nil {
+				if err = rollbackProvisionedTUIC(j, e.permit); err != nil {
 					return err
 				}
 			}
@@ -771,10 +858,25 @@ func (e ReleaseMigrationEngine) Recover(ctx context.Context) error {
 	defer unlock()
 	j, err := e.load()
 	if errors.Is(err, os.ErrNotExist) {
+		if e.operator != nil {
+			return errors.New("no pending operator migration journal")
+		}
 		return nil
 	}
 	if err != nil {
 		return err
+	}
+	if j.OperatorAuthorizationID != "" || e.operator != nil {
+		if e.Root != "/" || e.operator == nil {
+			return errors.New("operator recovery scope mismatch")
+		}
+		if err := verifyOperatorMigrationJournal(j, *e.operator); err != nil {
+			return err
+		}
+		permitID, ok := e.permit.AuthorityIdentity()
+		if !ok || permitID != j.OperatorAuthorizationID || !e.permit.AllowsLive(j.Target, j.BinaryHash) {
+			return errors.New("operator recovery permit mismatch")
+		}
 	}
 	if j.Phase == "committed" || j.Phase == "rolledback" {
 		if e.Root == "/" {

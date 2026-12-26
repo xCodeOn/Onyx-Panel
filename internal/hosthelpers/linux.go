@@ -384,7 +384,10 @@ func (r *linuxRuntime) ReloadCaddy(ctx context.Context) error {
 	return r.Run(ctx, Command{systemctl, []string{"reload", "caddy.service"}})
 }
 func (r *linuxRuntime) ProbeLiveCertificate(ctx context.Context, domain string) ([]byte, error) {
-	if e := r.gate(); e != nil {
+	if r == nil {
+		return nil, migrate.ErrProductionLocked
+	}
+	if e := externalHelperRoot("/", r.permit); e != nil {
 		return nil, e
 	}
 	if !domainRE.MatchString(domain) {
@@ -407,7 +410,10 @@ func (r *linuxRuntime) ProbeLiveCertificate(ctx context.Context, domain string) 
 	return append([]byte(nil), s.PeerCertificates[0].Raw...), nil
 }
 func (r *linuxRuntime) FetchPublic(ctx context.Context, u string, max int) ([]byte, error) {
-	if e := r.gate(); e != nil {
+	if r == nil {
+		return nil, migrate.ErrProductionLocked
+	}
+	if e := externalHelperRoot("/", r.permit); e != nil {
 		return nil, e
 	}
 	if u != TelegramRoutingURL || max != maxRouting {
@@ -532,6 +538,9 @@ func RunQualified(ctx context.Context, p *migrate.RuntimePermit, mode string, ar
 		return errors.New("invalid host helper invocation")
 	}
 	if mode == "tls-sync" || mode == "refresh-mtproxy" {
+		if e := externalHelperRoot("/", p); e != nil {
+			return e
+		}
 		lock, e := migrate.AcquireInstallerLock(ctx, "/", p)
 		if e != nil {
 			return e

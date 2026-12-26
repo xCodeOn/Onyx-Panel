@@ -2,6 +2,7 @@ package migrate
 
 import (
 	"bytes"
+	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
@@ -84,6 +85,26 @@ func dormantTUICEligible(registry, xray profilesObject) error {
 	}
 	return nil
 }
+func verifyMigrationDormantTUICRegistry(xgid int) error {
+	u, e := preflightRead("/etc/onyx-panel/users.json", 0600, 0, 64<<20)
+	if e != nil {
+		return e
+	}
+	registry, e := preflightObject(u)
+	if e != nil {
+		return e
+	}
+	x, e := preflightRead("/etc/onyx-panel-xray/config.json", 0640, xgid, 64<<20)
+	if e != nil {
+		return e
+	}
+	xray, e := preflightObject(x)
+	if e != nil {
+		return e
+	}
+	return dormantTUICEligible(registry, xray)
+}
+
 func chooseDormantBridgePort(ctxlessRows map[string]string) (int, error) {
 	for port := 10087; port <= 10119; port++ {
 		ok := true
@@ -200,19 +221,33 @@ func dormantUnitMustBeUnclaimed(root string) error {
 }
 func planMigrationMetadata(req ReleaseMigrationRequest, m update.Manifest, id string, key ed25519.PublicKey, permit *RuntimePermit) (migrationMetadataProvision, error) {
 	out := migrationMetadataProvision{Files: map[string][]byte{}}
-	if !ProductionAllowed() {
+	if !LiveExecutionAllowed() {
 		return out, ErrProductionLocked
 	}
-	if _, ok := permit.ReceiptIdentity(); !ok {
+	if _, ok := permit.AuthorityIdentity(); !ok || (req.Operator == nil && !ProductionAllowed()) {
 		return out, ErrProductionLocked
+	}
+	if req.Operator != nil {
+		a, idFromAuth, ok := req.Operator.Identity()
+		permitID, permitOK := permit.AuthorityIdentity()
+		if !ok || !permitOK || !permit.OperatorTrial() || permitID != idFromAuth || !permit.AllowsLive(m.Version, a.PanelSHA256) {
+			return out, errors.New("operator core provisioning authority mismatch")
+		}
+		if _, e := verifyOperatorMigrationIdentity(*req.Operator, m, id, a.PanelSHA256); e != nil {
+			return out, e
+		}
 	}
 	for _, a := range []struct {
 		path, binary, pinned string
 		limit                int64
 	}{{XrayDigestPath, "/opt/onyx-panel/xray/xray", XrayVerifiedBaselineBinarySHA256, 128 << 20}, {OpenFluxDigestPath, "/opt/onyx-panel/openflux/openflux", pinnedOpenFluxDigest, 256 << 20}} {
 		if b, e := preflightRead(a.path, 0600, 0, 128); e == nil {
-			if _, e = preflightDigest(b); e != nil {
-				return out, e
+			current, err := preflightDigest(b)
+			if err != nil {
+				return out, err
+			}
+			if req.Operator != nil && current != a.pinned {
+				return out, errors.New("operator trial requires pinned existing core, no replacement")
 			}
 			continue
 		} else if !errors.Is(e, os.ErrNotExist) {
@@ -243,8 +278,21 @@ func planMigrationMetadata(req ReleaseMigrationRequest, m update.Manifest, id st
 	} else if !errors.Is(e, os.ErrNotExist) {
 		return out, e
 	}
+	if req.Operator != nil && currentDigest != "" && currentDigest != operatorTUICAssetSHA256 {
+		return out, errors.New("operator trial requires pinned separate TUIC stats core, no replacement")
+	}
 	if currentDigest == "" || !coreExists {
-		path, digest, e := approvedTUICAsset(req, m, id, key)
+		var path, digest string
+		var e error
+		if req.Operator != nil {
+			f, ok := req.Fetcher.(update.DirectoryFetcher)
+			if !ok {
+				return out, errors.New("operator core provisioning requires exact local signed package")
+			}
+			path, digest, e = approvedOperatorTUICAsset(context.Background(), f, m, id, *req.Operator)
+		} else {
+			path, digest, e = approvedTUICAsset(req, m, id, key)
+		}
 		if e != nil {
 			return out, e
 		}
@@ -324,24 +372,8 @@ func planMigrationMetadata(req ReleaseMigrationRequest, m update.Manifest, id st
 	} else {
 		return out, errors.New("existing TUIC unit unsafe")
 	}
-	if len(missing) > 0 || out.CorePath != "" {
-		u, e := preflightRead("/etc/onyx-panel/users.json", 0600, 0, 64<<20)
-		if e != nil {
-			return out, e
-		}
-		registry, e := preflightObject(u)
-		if e != nil {
-			return out, e
-		}
-		x, e := preflightRead("/etc/onyx-panel-xray/config.json", 0640, xgid, 64<<20)
-		if e != nil {
-			return out, e
-		}
-		xray, e := preflightObject(x)
-		if e != nil {
-			return out, e
-		}
-		if e = dormantTUICEligible(registry, xray); e != nil {
+	if req.Operator != nil || len(missing) > 0 || out.CorePath != "" {
+		if e = verifyMigrationDormantTUICRegistry(xgid); e != nil {
 			return out, e
 		}
 		if missing[TUICBridgeKeyPath] {
@@ -454,10 +486,10 @@ func ensureDormantDir(path string, mode os.FileMode, uid, gid int) error {
 	return fsyncDir(filepath.Dir(path))
 }
 func (p migrationMetadataProvision) Apply(permit *RuntimePermit) error {
-	if !ProductionAllowed() {
+	if !LiveExecutionAllowed() {
 		return ErrProductionLocked
 	}
-	if _, ok := permit.ReceiptIdentity(); !ok {
+	if _, ok := permit.AuthorityIdentity(); !ok {
 		return ErrProductionLocked
 	}
 	xgid, e := preflightGroup("xray")
@@ -531,8 +563,11 @@ func (p migrationMetadataProvision) Apply(permit *RuntimePermit) error {
 	}
 	return nil
 }
-func rollbackProvisionedTUIC(j releaseReceipt) error {
-	if !ProductionAllowed() {
+func rollbackProvisionedTUIC(j releaseReceipt, permit *RuntimePermit) error {
+	if !LiveExecutionAllowed() || !permit.AllowsLive(j.Target, j.BinaryHash) {
+		return ErrProductionLocked
+	}
+	if id, ok := permit.AuthorityIdentity(); !ok || (j.OperatorAuthorizationID != "" && id != j.OperatorAuthorizationID) || (j.OperatorAuthorizationID == "" && !ProductionAllowed()) {
 		return ErrProductionLocked
 	}
 	if j.ProvisionedTUICDigest != "" {

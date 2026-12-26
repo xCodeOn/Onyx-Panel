@@ -65,8 +65,8 @@ func ComposeQualifiedRuntime(ctx context.Context, o FixtureComposition) (*Native
 	if o.Engine.Root != "/" {
 		return nil, errors.New("qualified runtime requires exact live root")
 	}
-	if _, ok := o.Engine.Permit.ReceiptIdentity(); !ok {
-		return nil, errors.New("production composition qualification unavailable")
+	if e := runtimeAuthorityAvailable(o.Engine.Permit); e != nil {
+		return nil, e
 	}
 	return composeNative(ctx, o, true)
 }
@@ -74,7 +74,11 @@ func ComposeQualifiedRuntime(ctx context.Context, o FixtureComposition) (*Native
 // A live application must use the dedicated externally supervised restore
 // scheduler, not a synchronous controller passed through Base.Restore.
 func qualifiedCompositionPrerequisites(o FixtureComposition) error {
-	if o.RestoreScheduler == nil || o.RestoreSupervisor != nil || !o.RestoreScheduler.WorkerReady || !o.RestoreScheduler.QualifiedReady {
+	if o.Engine.Permit != nil && o.Engine.Permit.OperatorTrial() {
+		if !o.Base.OperatorTrial || o.RestoreScheduler != nil || o.RestoreSupervisor != nil || o.Base.Restore != nil || o.Base.Components != nil || o.SystemJobWorkerReady || o.PanelMaintenanceReady {
+			return errors.New("operator trial independent maintenance capability rejected")
+		}
+	} else if o.Base.OperatorTrial || o.RestoreScheduler == nil || o.RestoreSupervisor != nil || !o.RestoreScheduler.WorkerReady || !o.RestoreScheduler.QualifiedReady {
 		return errors.New("qualified external restore scheduler required")
 	}
 	if (o.SystemRuntime == nil && o.SystemFactory == nil) || o.FluxRuntime == nil || o.NetworkProbe == nil || o.NodeClient == nil {
@@ -84,7 +88,7 @@ func qualifiedCompositionPrerequisites(o FixtureComposition) error {
 }
 func composeNative(ctx context.Context, o FixtureComposition, live bool) (*NativeFixture, error) {
 	root := o.Engine.Root
-	if e := controllerRoot(root, o.Engine.Permit); e != nil {
+	if e := runtimeControllerRoot(root, o.Engine.Permit); e != nil {
 		return nil, e
 	}
 	if live {

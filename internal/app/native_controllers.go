@@ -43,16 +43,29 @@ var _ NetworkController = (*FixtureNetwork)(nil)
 var _ NodeRoutingController = (*FixtureNetwork)(nil)
 var _ NetworkProber = (*FixtureNetwork)(nil)
 
-// Production checks are unreachable in this unqualified source release.
-// A real-root controller requires the same opaque signed binary permit as host.
+// controllerRoot remains the production-only boundary for independent
+// components, external restores and supervised panel maintenance jobs.
 func controllerRoot(root string, permit *migrate.RuntimePermit) error {
+	return checkedControllerRoot(root, permit, false)
+}
+
+// runtimeControllerRoot is restricted to regular panel operations over
+// existing cores. A locally authorized trial is not a production receipt.
+func runtimeControllerRoot(root string, permit *migrate.RuntimePermit) error {
+	return checkedControllerRoot(root, permit, true)
+}
+func checkedControllerRoot(root string, permit *migrate.RuntimePermit, allowOperator bool) error {
 	if root != "/" {
 		if permit != nil {
 			return errors.New("permit cannot be used with fixture root")
 		}
 		return fixtureRoot(root)
 	}
-	if _, ok := permit.ReceiptIdentity(); !ok {
+	if allowOperator {
+		if e := runtimeAuthorityAvailable(permit); e != nil {
+			return e
+		}
+	} else if _, ok := permit.ReceiptIdentity(); !ok {
 		return errors.New("production controller qualification unavailable")
 	}
 	if os.Geteuid() != 0 {
@@ -264,7 +277,7 @@ func (f *FixtureNetwork) runtimePinned(ctx context.Context, s NetworkState) (Net
 	return runtime, nil
 }
 func (f *FixtureNetwork) ApplyNetwork(ctx context.Context, transition func(NetworkState) (NetworkState, error)) error {
-	if e := controllerRoot(f.Root, f.Permit); e != nil {
+	if e := runtimeControllerRoot(f.Root, f.Permit); e != nil {
 		return e
 	}
 	if f.Runtime == nil || transition == nil {
@@ -430,7 +443,7 @@ func (f *FixtureNetwork) ProbeNetwork(ctx context.Context, p NetworkProbe) (stor
 	if f.Prober == nil {
 		return nil, errors.New("network probe adapter unavailable")
 	}
-	if e := controllerRoot(f.Root, f.Permit); e != nil {
+	if e := runtimeControllerRoot(f.Root, f.Permit); e != nil {
 		return nil, e
 	}
 	return f.Prober.ProbeNetwork(ctx, p)

@@ -42,7 +42,7 @@ type QualifiedCore struct {
 }
 
 func PrepareQualifiedCore(i QualifiedCoreInput) (*QualifiedCore, error) {
-	if _, ok := i.Permit.ReceiptIdentity(); !ok {
+	if !runtimePermitAllowed(i.Permit) {
 		return nil, errors.New("production core composition qualification unavailable")
 	}
 	if os.Geteuid() != 0 || i.PinRuntime == nil || len(i.TUICBridgeKey) != 32 || !protocols.TUICBridgeReserved(i.TUICBridgePort) || i.TUICBridgeOccupied == nil || i.Adblock == nil {

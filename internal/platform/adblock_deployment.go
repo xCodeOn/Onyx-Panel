@@ -66,7 +66,7 @@ func (a *AdblockDeploymentAdapter) guard() error {
 		return errors.New("Unbound deployment runtime unavailable")
 	}
 	if a.Root == "/" {
-		if _, ok := a.Permit.ReceiptIdentity(); !ok || !migrate.ProductionAllowed() || os.Geteuid() != 0 {
+		if !runtimePermitAllowed(a.Permit) || os.Geteuid() != 0 {
 			return errors.New("Unbound deployment permit unavailable")
 		}
 		return nil
@@ -487,7 +487,7 @@ func (a *AdblockDeploymentAdapter) Restore(ctx context.Context, raw []byte, step
 // NewQualifiedAdblockDeployment constructs the typed host resolver only after
 // the production permit gate, with no arbitrary request-selected paths.
 func NewQualifiedAdblockDeployment(permit *migrate.RuntimePermit, tempDir string) (*AdblockDeploymentAdapter, error) {
-	if _, ok := permit.ReceiptIdentity(); !ok || !migrate.ProductionAllowed() {
+	if !runtimePermitAllowed(permit) {
 		return nil, errors.New("Unbound deployment qualification unavailable")
 	}
 	resolver, e := NewQualifiedUnbound(tempDir, true, permit)

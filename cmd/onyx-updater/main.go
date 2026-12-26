@@ -573,7 +573,13 @@ func runQueuedJob(ctx context.Context, action string, args []string) error {
 		if *prefix != "/" {
 			return errors.New("qualified updater requires fixed root prefix")
 		}
-		receipt, e := migrate.RunQualifiedUpdateJob(ctx)
+		var receipt update.WorkerReceipt
+		var e error
+		if migrate.OperatorTrialBuild() && !migrate.ProductionAllowed() {
+			receipt, e = migrate.RunOperatorUpdateJob(ctx)
+		} else {
+			receipt, e = migrate.RunQualifiedUpdateJob(ctx)
+		}
 		if e != nil {
 			return e
 		}
@@ -736,6 +742,10 @@ func main() {
 		err = bootstrapPreview(os.Args[2:])
 	case "prepare-bootstrap-input":
 		err = prepareBootstrap(os.Args[2:], os.Stdin)
+	case "operator-update-ack", "operator-prepare-update":
+		err = operatorUpdateAction(ctx, action, os.Args[2:])
+	case "operator-migration-ack", "operator-prepare-migration", "operator-migrate", "operator-recover-migration":
+		err = operatorMigrationAction(ctx, action, os.Args[2:])
 	case "prepare-remote-update", "seed-remote-index":
 		if len(os.Args) != 2 {
 			err = errors.New("unexpected catalog preparation arguments")

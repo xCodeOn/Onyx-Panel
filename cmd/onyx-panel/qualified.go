@@ -18,24 +18,38 @@ import (
 // Only the immutable signed native installation may enter this path. The
 // preview's hard gate rejects before a state file or listener is touched.
 func runQualifiedPanel(listen, prefix, domain string) error {
-	if !migrate.ProductionAllowed() {
+	if !migrate.ProductionAllowed() && !migrate.OperatorTrialBuild() {
 		return migrate.ErrProductionLocked
 	}
 	if listen != "127.0.0.1:8090" {
+		if !migrate.ProductionAllowed() {
+			return migrate.ErrProductionLocked
+		}
 		return errors.New("live panel requires its fixed loopback listener")
 	}
-	version, digest, release, e := migrate.VerifyRunningReleaseArtifact("bin/onyx-panel")
+	var version, digest, release string
+	var permit *migrate.RuntimePermit
+	var e error
+	if migrate.ProductionAllowed() {
+		version, digest, release, e = migrate.VerifyRunningReleaseArtifact("bin/onyx-panel")
+		if e == nil {
+			permit, e = migrate.LoadRuntimePermit(version, migrate.NativePanelBinary)
+		}
+	} else if migrate.OperatorTrialBuild() {
+		version, digest, release, permit, e = migrate.LoadOperatorPanelRuntimePermit()
+	} else {
+		return migrate.ErrProductionLocked
+	}
 	if e != nil {
 		return e
 	}
-	permit, e := migrate.LoadRuntimePermit(version, migrate.NativePanelBinary)
-	if e != nil || !permit.Allows(version, digest) {
-		return errors.New("qualified panel receipt unavailable")
+	if permit == nil || !permit.AllowsLive(version, digest) || (permit.OperatorTrial() && !permit.OperatorInstalledRuntime()) {
+		return errors.New("live panel authorization unavailable")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	base := app.Config{Paths: store.LegacyPaths(), Root: "/", Prefix: prefix, Domain: domain, Version: version, Lifetime: ctx}
-	m := &app.MaintenanceHTTP{Reader: app.MaintenanceReader{Root: "/", ReleaseID: release, Permit: permit}, Prefix: prefix, Version: version, BinarySHA256: digest}
+	base := app.Config{Paths: store.LegacyPaths(), Root: "/", Prefix: prefix, Domain: domain, Version: version, Lifetime: ctx, OperatorTrial: permit.OperatorTrial()}
+	m := &app.MaintenanceHTTP{Reader: app.MaintenanceReader{Root: "/", ReleaseID: release, Permit: permit}, Prefix: prefix, Version: version, BinarySHA256: digest, OperatorTrial: permit.OperatorTrial()}
 	srv, e := httpcore.LocalHTTP(listen, m)
 	if e != nil {
 		return e

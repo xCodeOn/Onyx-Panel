@@ -161,10 +161,22 @@ func publishQualification(s SignedManifest, key ed25519.PublicKey, from, to, dig
 type verifiedUpdateRelease struct{ Version, Digest string }
 
 func readQualifiedUpdateRelease(dir string, releaseKey, qualificationKey ed25519.PublicKey) (verifiedUpdateRelease, error) {
-	var out verifiedUpdateRelease
 	if !ProductionAllowed() {
-		return out, ErrProductionLocked
+		return verifiedUpdateRelease{}, ErrProductionLocked
 	}
+	return readUpdateReleaseWithScope(dir, releaseKey, qualificationKey, false)
+}
+func readLiveQualifiedUpdateRelease(dir string, releaseKey, qualificationKey ed25519.PublicKey) (verifiedUpdateRelease, error) {
+	if ProductionAllowed() {
+		return readQualifiedUpdateRelease(dir, releaseKey, qualificationKey)
+	}
+	if !OperatorLiveExecutionAllowed() {
+		return verifiedUpdateRelease{}, ErrProductionLocked
+	}
+	return readUpdateReleaseWithScope(dir, releaseKey, qualificationKey, true)
+}
+func readUpdateReleaseWithScope(dir string, releaseKey, qualificationKey ed25519.PublicKey, operator bool) (verifiedUpdateRelease, error) {
+	var out verifiedUpdateRelease
 	if filepath.Dir(dir) != filepath.Join(qualifiedReleaseRoot, "releases") || filepath.Clean(dir) != dir || len(filepath.Base(dir)) != 64 {
 		return out, errors.New("invalid immutable release path")
 	}
@@ -198,6 +210,17 @@ func readQualifiedUpdateRelease(dir string, releaseKey, qualificationKey ed25519
 			return out, errors.New("release executable digest mismatch")
 		}
 	}
+	if operator {
+		v, er := VerifyLocalOperatorRunAcceptance("/", update.SignedManifest{Manifest: raw, Signature: sig}, releaseKey, qualificationKey, time.Now())
+		if er != nil {
+			return out, er
+		}
+		authorization, _, ok := v.Identity()
+		if !ok || authorization.Operation != OperatorRunInstalled || authorization.Target.ManifestID != id || authorization.PanelSHA256 != panel.SHA256 {
+			return out, errors.New("exact durable operator run authorization unavailable")
+		}
+		return verifiedUpdateRelease{m.Version, panel.SHA256}, nil
+	}
 	receipt, e := qualificationFor(m.Version, panel.SHA256)
 	if e != nil {
 		return out, e
@@ -217,10 +240,10 @@ type qualifiedUpdateController struct {
 var _ update.QualifiedController = (*qualifiedUpdateController)(nil)
 
 func (q *qualifiedUpdateController) authority() error {
-	if !ProductionAllowed() {
+	if !LiveExecutionAllowed() {
 		return ErrProductionLocked
 	}
-	if _, ok := q.permit.ReceiptIdentity(); !ok || os.Geteuid() != 0 {
+	if _, ok := q.permit.AuthorityIdentity(); !ok || os.Geteuid() != 0 {
 		return errors.New("qualified external update authority required")
 	}
 	return nil
@@ -232,7 +255,7 @@ func (q *qualifiedUpdateController) verify(dir string, s []string) (verifiedUpda
 	if !qualifiedUpdateServices(s) {
 		return verifiedUpdateRelease{}, errors.New("update may control only panel service")
 	}
-	return readQualifiedUpdateRelease(dir, q.releaseKey, q.qualificationKey)
+	return readLiveQualifiedUpdateRelease(dir, q.releaseKey, q.qualificationKey)
 }
 func (q *qualifiedUpdateController) Validate(ctx context.Context, dir string, s []string) error {
 	if e := ctx.Err(); e != nil {
@@ -401,6 +424,18 @@ func (q *qualifiedUpdateController) probe(ctx context.Context, r verifiedUpdateR
 	if path != "/__candidate-health" && path != "/__health" {
 		return errors.New("unsupported panel health route")
 	}
+	// The live server exposes health inside the preserved private panel route.
+	// Read that exact fixed root-owned unit (not an HTTP-supplied prefix) to
+	// avoid probing a public path or timing out healthy private installations.
+	unit, e := trustedRootFile(qualifiedPanelUnit, 64<<10)
+	if e != nil {
+		return e
+	}
+	prefix, e := parseLegacyPanelPath(unit)
+	if e != nil {
+		return e
+	}
+	path = prefix + path
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
 	tr := &http.Transport{Proxy: nil, DialContext: (&net.Dialer{Timeout: time.Second}).DialContext, ResponseHeaderTimeout: 2 * time.Second, DisableKeepAlives: true}

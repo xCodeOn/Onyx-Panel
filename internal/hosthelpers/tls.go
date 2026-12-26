@@ -249,7 +249,7 @@ func (t TLS) units(ctx context.Context) ([]string, error) {
 func (t TLS) state() string        { return filepath.Join(t.Root, "var/lib/onyx-panel/tls-helper") }
 func (t TLS) path(n string) string { return filepath.Join(t.state(), n) }
 func (t TLS) lock() (func(), error) {
-	if e := helperRoot(t.Root, t.permit); e != nil {
+	if e := externalHelperRoot(t.Root, t.permit); e != nil {
 		return nil, e
 	}
 	if t.Runtime == nil {

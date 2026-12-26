@@ -285,3 +285,102 @@ func TestNativeUpdateCatalogIntegrityAndBaselineGate(t *testing.T) {
 		t.Fatal("ambiguous version accepted")
 	}
 }
+
+type revalidatingUpdateFixture struct {
+	*updateFixtureScheduler
+	deny    bool
+	calls   int
+	jobPath string
+}
+
+func (s *revalidatingUpdateFixture) RevalidateJob(_ context.Context, job NativeUpdateJob) error {
+	s.calls++
+	if _, e := os.Lstat(s.jobPath); !os.IsNotExist(e) {
+		return errors.New("job was persisted before acceptance revalidation")
+	}
+	if s.deny || job.ReleaseID != job.Plan.ReleaseID || job.Plan.From != "3.1.5" {
+		return errors.New("acceptance no longer pending")
+	}
+	return nil
+}
+
+func TestNativeUpdateRevalidatesBeforeDurableQueue(t *testing.T) {
+	c, s, _, _ := nativeUpdateFixture(t)
+	recheck := &revalidatingUpdateFixture{updateFixtureScheduler: s, deny: true, jobPath: c.JobPath}
+	c.Scheduler = recheck
+	if _, e := c.Start(context.Background(), "v3.2.0"); e == nil || recheck.calls != 1 || s.calls != 0 {
+		t.Fatal("stale acceptance allowed", e, recheck.calls, s.calls)
+	}
+	if _, e := os.Lstat(c.JobPath); !os.IsNotExist(e) {
+		t.Fatal("unauthorized durable job created", e)
+	}
+	recheck.deny = false
+	if _, e := c.Start(context.Background(), "v3.2.0"); e != nil || recheck.calls != 2 || s.calls != 1 {
+		t.Fatal("valid replacement acceptance refused", e, recheck.calls, s.calls)
+	}
+}
+
+type operatorRecoveryFixture struct {
+	*updateFixtureScheduler
+	observes bool
+}
+
+func (s *operatorRecoveryFixture) OperatorRecoveryRequired(_ context.Context, job NativeUpdateJob) bool {
+	return s.observes && job.ID == s.job.ID
+}
+
+func TestOperatorTrialRecoveryWarningBlocksRetryUntilReceipt(t *testing.T) {
+	c, s, _, _ := nativeUpdateFixture(t)
+	recovery := &operatorRecoveryFixture{updateFixtureScheduler: s, observes: true}
+	c.Scheduler = recovery
+	ctx := context.Background()
+	if _, e := c.Start(ctx, "v3.2.0"); e != nil {
+		t.Fatal(e)
+	}
+	s.durable = false // exact dispatched worker failed before writing receipt
+	d, e := c.Status(ctx)
+	if e != nil || d["phase"] != "recovery_required" || !activeUpdate(d) || d["can_install"] != false {
+		t.Fatal("expected blocked recovery warning", d, e)
+	}
+	// Reconstructed coordinator still reads the same durable block.
+	restarted := *c
+	recovery.observes = false
+	d, e = restarted.Check(ctx)
+	if e != nil || d["phase"] != "recovery_required" || d["can_install"] != false || !activeUpdate(d) {
+		t.Fatal("Check unlocked or cleared recovery warning", d, e)
+	}
+	if _, e = restarted.Start(ctx, "v3.2.0"); e == nil || s.calls != 1 {
+		t.Fatal("recovery warning allowed a second update", e, s.calls)
+	}
+	// A later actual durable worker receipt can still reconcile the job.
+	s.durable = true
+	s.pollPhase = "failed"
+	d, e = restarted.Status(ctx)
+	if e != nil || d["phase"] != "failed" || activeUpdate(d) || d["operator_update_recovery_required"] != nil {
+		t.Fatal("real receipt did not reconcile warning", d, e)
+	}
+}
+
+func TestOperatorTrialUnconfirmedDispatchDoesNotClaimUnitFailure(t *testing.T) {
+	c, s, _, _ := nativeUpdateFixture(t)
+	c.Scheduler = &operatorRecoveryFixture{updateFixtureScheduler: s, observes: true}
+	ctx := context.Background()
+	if _, e := c.Start(ctx, "v3.2.0"); e != nil {
+		t.Fatal(e)
+	}
+	s.durable = false
+	if e := store.UpdateObject(c.StatusPath, func(d store.Document) error {
+		d["schedule_confirmed"] = false
+		d["started"] = c.now().Unix() - 30
+		return nil
+	}); e != nil {
+		t.Fatal(e)
+	}
+	d, e := c.Status(ctx)
+	if e != nil || d["phase"] != "running" || d["operator_update_recovery_required"] != nil {
+		t.Fatal("unconfirmed own dispatch inferred failure from prior status", d, e)
+	}
+	if _, e = c.Start(ctx, "v3.2.0"); e == nil || s.calls != 1 {
+		t.Fatal("unconfirmed job unlocked", e, s.calls)
+	}
+}

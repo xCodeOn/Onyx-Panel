@@ -27,7 +27,7 @@ type LandingLoopbackVerifier struct {
 }
 
 func (p LandingLoopbackVerifier) get(ctx context.Context, path string) (http.Header, string, error) {
-	if _, ok := p.Permit.ReceiptIdentity(); !ok {
+	if !runtimePermitAllowed(p.Permit) {
 		return nil, "", errors.New("landing runtime qualification unavailable")
 	}
 	if p.Domain == "" || len(p.Domain) > 253 || strings.ContainsAny(p.Domain, "/\\:@?#\r\n\x00") || net.ParseIP(p.Domain) != nil {

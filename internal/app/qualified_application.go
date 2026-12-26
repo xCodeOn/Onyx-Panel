@@ -36,11 +36,11 @@ func qualifiedGroup(name string) (int, error) {
 // external supervisor selects a runtime-allowed phase. It will not recover a
 // pending external restore journal in-process.
 func BuildQualifiedApplication(ctx context.Context, base Config, permit *migrate.RuntimePermit, releaseID, binaryDigest string) (*NativeFixture, error) {
-	if e := qualificationAvailable(permit); e != nil {
+	if e := runtimeAuthorityAvailable(permit); e != nil {
 		return nil, e
 	}
 	if base.Root != "/" || base.Paths != store.LegacyPaths() || base.Lifetime == nil ||
-		!permit.Allows(base.Version, binaryDigest) || !releaseDigest(releaseID) {
+		!permit.AllowsLive(base.Version, binaryDigest) || base.OperatorTrial != permit.OperatorTrial() || !releaseDigest(releaseID) {
 		return nil, errors.New("qualified panel startup identity mismatch")
 	}
 	meta, e := LoadQualifiedRuntimeMetadata(ctx, permit, base.Domain)
@@ -68,8 +68,8 @@ func BuildQualifiedApplication(ctx context.Context, base Config, permit *migrate
 		host.TUICConfig:    {UID: 0, GID: xrayGID, Mode: 0640},
 		host.RelayProfiles: {UID: 0, GID: relayGID, Mode: 0400},
 	}
-	// The receipt's protocols-and-live-connections gate is deliberately hard
-	// closed until these seven actual runtime protocols independently pass.
+	// Normal existing-core operations use this protocol policy. Operator trial
+	// authorization is not an independent production protocol qualification.
 	meta.Core.VerifiedProtocols = []string{"vless", "hysteria", "awg20", "awg31", "tuic", "web", "mtproto"}
 	adblock, e := platform.NewQualifiedAdblockDeployment(permit, QualifiedProbeDirectory)
 	if e != nil {
@@ -90,18 +90,30 @@ func BuildQualifiedApplication(ctx context.Context, base Config, permit *migrate
 	}
 	core := network.Core
 	base = network.Base
-	if e = VerifySystemJobSupervisor(ctx, "/", permit, core.Executor); e != nil {
-		return nil, e
+	operator := permit.OperatorTrial()
+	if !operator {
+		if e = VerifySystemJobSupervisor(ctx, "/", permit, core.Executor); e != nil {
+			return nil, e
+		}
+		if e = VerifyRestoreJobSupervisor(ctx, "/", permit, core.Executor); e != nil {
+			return nil, e
+		}
 	}
-	if e = VerifyRestoreJobSupervisor(ctx, "/", permit, core.Executor); e != nil {
-		return nil, e
+	input := QualifiedUpdateControllerInput{Permit: permit, Domain: base.Domain, Prefix: base.Prefix, Services: core.Services}
+	var update *QualifiedUpdateControllers
+	if operator {
+		update, e = PrepareOperatorUpdateControllers(ctx, input)
+	} else {
+		update, e = PrepareQualifiedUpdateControllers(ctx, input)
 	}
-	update, e := PrepareQualifiedUpdateControllers(ctx, QualifiedUpdateControllerInput{Permit: permit, Domain: base.Domain, Prefix: base.Prefix, Services: core.Services})
 	if e != nil {
 		return nil, e
 	}
-	if update.Identity.ID != releaseID || update.Identity.Version != base.Version || update.Identity.BinarySHA256 != binaryDigest {
-		return nil, errors.New("qualified controller release mismatch")
+	if update == nil || update.Identity.ID != releaseID || update.Identity.Version != base.Version || update.Identity.BinarySHA256 != binaryDigest {
+		return nil, errors.New("runtime controller release mismatch")
+	}
+	if operator && update.Components != nil {
+		return nil, errors.New("operator trial independent component updater rejected")
 	}
 	base.Updates = update.Updates
 	base.Components = update.Components
@@ -153,14 +165,17 @@ func BuildQualifiedApplication(ctx context.Context, base Config, permit *migrate
 	// Profile credentials use the installer-provisioned 0750 root:group
 	// subtree; individual existing owner/mode is retained transactionally.
 	fluxRuntime := &OpenFluxServiceRuntime{Root: "/", Permit: permit, Services: core.Services, CoreSHA256: meta.OpenFluxSHA256, CoreDigest: func() (string, error) { return ReadQualifiedOpenFluxDigest(permit, meta.OpenFluxSHA256) }}
-	rest := &ExternalRestoreScheduler{Root: "/", Domain: base.Domain, Version: base.Version, Permit: permit, Clock: base.Clock, WorkerReady: true, QualifiedReady: true}
+	var rest *ExternalRestoreScheduler
+	if !operator {
+		rest = &ExternalRestoreScheduler{Root: "/", Domain: base.Domain, Version: base.Version, Permit: permit, Clock: base.Clock, WorkerReady: true, QualifiedReady: true}
+	}
 	bundle, e := ComposeQualifiedRuntime(ctx, FixtureComposition{
 		Base: base, Engine: core.Engine, Firewall: inventory, NetworkProbe: network.NetworkProbe, NodeClient: network.NodeClient, Resolver: unbound,
 		SystemFactory: func(n *FixtureNetwork) (FixtureSystemRuntime, error) {
 			return &SystemRuntimeMux{DNS: DNSSystemRuntime{Resolver: unbound, ReconfigureXrayDNS: n.ReconfigureDNSLocked, ApplySecurityPolicy: n.ReconfigureSecurityLocked, ResolveSecurityPolicy: n.ResolveSecurityLocked}, Services: core.Services, PanelProbe: platform.LoopbackPanelProbe{Domain: base.Domain, AllowHost: true}}, nil
 		},
 		ManualFirewall: &platform.ManualFirewallAdapter{Root: "/", Commands: core.Executor}, Blocklist: platform.OISDBlocklistSource{},
-		SystemJobWorkerReady: true, PanelMaintenanceReady: true, SystemOwnership: systemOwnership,
+		SystemJobWorkerReady: !operator, PanelMaintenanceReady: !operator, SystemOwnership: systemOwnership,
 		FluxRuntime: fluxRuntime, FluxServiceGroup: func(context.Context) (int, error) { return fluxGID, nil }, RestoreScheduler: rest,
 		WorkerFactory: QualifiedWorkerFactory(QualifiedWorkerOptions{Permit: permit, Commands: core.Executor, Certificate: workers.PEMCertificateSource{Path: meta.Core.Certificate}, Resolver: unbound, DecoyAddress: "0.0.0.0", DecoyPort: port, CensorTargets: targets}),
 	})

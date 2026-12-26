@@ -72,10 +72,10 @@ func openPinnedCaddyAt(root string, uid uint32) (*os.File, error) {
 // OpenPinnedCaddyCore opens the exact verified inode for a qualified runtime.
 // A caller executes /proc/self/fd/3 with the returned file in ExtraFiles.
 func OpenPinnedCaddyCore(permit *RuntimePermit) (*os.File, error) {
-	if !ProductionAllowed() {
+	if !LiveExecutionAllowed() {
 		return nil, ErrProductionLocked
 	}
-	if _, ok := permit.ReceiptIdentity(); !ok || os.Geteuid() != 0 {
+	if _, ok := permit.AuthorityIdentity(); !ok || os.Geteuid() != 0 {
 		return nil, ErrProductionLocked
 	}
 	return openPinnedCaddyAt("/", 0)
@@ -143,10 +143,10 @@ func newCaddyValidationEnvironment(base string, uid uint32) ([]string, func() er
 }
 
 func NewCaddyValidationEnvironment(permit *RuntimePermit) ([]string, func() error, error) {
-	if !ProductionAllowed() {
+	if !LiveExecutionAllowed() {
 		return nil, nil, ErrProductionLocked
 	}
-	if _, ok := permit.ReceiptIdentity(); !ok || os.Geteuid() != 0 {
+	if _, ok := permit.AuthorityIdentity(); !ok || os.Geteuid() != 0 {
 		return nil, nil, ErrProductionLocked
 	}
 	const base = "/var/lib/onyx-panel/probes"

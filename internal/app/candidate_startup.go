@@ -22,7 +22,7 @@ func validateCandidateWithRenderer(c Config, newRenderer func(string, string) (*
 	if c.Domain == "" || strings.ContainsAny(c.Domain, "/\\:@?#\r\n\x00") {
 		return errors.New("invalid candidate domain")
 	}
-	if _, e := newRenderer(c.Prefix, c.Version); e != nil {
+	if _, e := newRenderer(c.Prefix, c.displayVersion()); e != nil {
 		return errors.New("candidate UI unavailable")
 	}
 	state, e := store.ReadObject(c.Paths.Data)
@@ -57,6 +57,38 @@ func validateCandidateWithRenderer(c Config, newRenderer func(string, string) (*
 	return nil
 }
 
+// Trial operation admits only deliberate unavailable independent capabilities;
+// it must never claim AllBound or hide a missing normal controller/worker.
+func allowOperatorMissing(r CompositionReadiness) bool {
+	if r.AllBound || r.Total <= 0 || r.Bound < 0 || r.Bound+len(r.Missing) != r.Total {
+		return false
+	}
+	seen := map[string]bool{}
+	for _, k := range r.Missing {
+		if seen[k] || (k != "restore-runtime" && k != "component-update" && k != "signed-update") {
+			return false
+		}
+		seen[k] = true
+	}
+	return seen["restore-runtime"] && seen["component-update"]
+}
+func validateCandidateComposition(n *NativeFixture, operatorTrial bool) error {
+	if n == nil || n.App == nil || n.Workers == nil || n.App.cfg.OperatorTrial != operatorTrial {
+		return errors.New("native runtime bindings incomplete")
+	}
+	r := n.App.RuntimeReadiness(n.Workers)
+	if operatorTrial {
+		if n.App.cfg.Restore != nil || n.App.cfg.Components != nil || !allowOperatorMissing(r) {
+			return errors.New("operator trial runtime bindings incomplete or independent controller present")
+		}
+		return nil
+	}
+	if !r.AllBound {
+		return errors.New("native runtime bindings incomplete")
+	}
+	return nil
+}
+
 // StartCandidate validates state, then waits for the externally selected
 // runtime phase. The constructor runs once, and readiness does not mean merely
 // that the HTTP server is listening. The caller must bind this guard before
@@ -78,8 +110,8 @@ func (m *MaintenanceHTTP) StartCandidate(ctx context.Context, validate func() er
 			if e != nil {
 				return e
 			}
-			if n == nil || n.App == nil || n.Workers == nil || !n.App.RuntimeReadiness(n.Workers).AllBound {
-				return errors.New("native runtime bindings incomplete")
+			if e := validateCandidateComposition(n, m.OperatorTrial); e != nil {
+				return e
 			}
 			// A maintenance transition during the build is not permission to
 			// expose the resulting handler, even if it constructed correctly.

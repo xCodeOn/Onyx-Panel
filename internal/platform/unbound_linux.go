@@ -60,7 +60,7 @@ func (e LinuxUnboundExecutor) fragmentOK(path string) bool {
 	return err == nil
 }
 func (e LinuxUnboundExecutor) RunUnbound(ctx context.Context, c UnboundCommand) (bool, error) {
-	if _, ok := e.Permit.ReceiptIdentity(); !ok {
+	if !runtimePermitAllowed(e.Permit) {
 		return false, errors.New("production Unbound permit unavailable")
 	}
 	if !e.AllowHost || os.Geteuid() != 0 {
@@ -130,7 +130,7 @@ func NewRuntimeUnbound(tempDir string, allowHost bool) (UnboundRuntime, error) {
 	return NewQualifiedUnbound(tempDir, allowHost, nil)
 }
 func NewQualifiedUnbound(tempDir string, allowHost bool, permit *migrate.RuntimePermit) (UnboundRuntime, error) {
-	if _, ok := permit.ReceiptIdentity(); !ok {
+	if !runtimePermitAllowed(permit) {
 		return UnboundRuntime{}, errors.New("production Unbound permit unavailable")
 	}
 	if !allowHost || os.Geteuid() != 0 || !filepath.IsAbs(tempDir) || filepath.Clean(tempDir) != tempDir {

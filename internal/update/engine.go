@@ -314,6 +314,13 @@ func (e Engine) compute(ctx context.Context, current installed, next Manifest, i
 			p.Download = append(p.Download, a)
 			p.DownloadBytes += a.Size
 		}
+		// The native panel reports and authorizes against its signed release
+		// identity, not just executable bytes. Even a docs-only release must
+		// restart it when the immutable current pointer changes. Reuse its
+		// existing bytes; do not download them again or restart any core.
+		if current.id != "" && a.Path == "bin/onyx-panel" && (a.Service == "onyx-panel" || a.Service == "onyx-panel.service") {
+			add(a.Service)
+		}
 		if !reusable || prev.Mode != a.Mode || prev.Service != a.Service {
 			add(a.Service)
 			if exists {

@@ -52,7 +52,7 @@ SECRET_PATTERNS = {
 }
 MAX_FILE = 16 * 1024 * 1024
 MAX_TOTAL = 96 * 1024 * 1024
-PREFIX = "Onyx-Panel-4.0.0-Source"
+PREFIX = "Onyx-Panel-4.0.1-Source"
 EPOCH = (1980, 1, 1, 0, 0, 0)
 
 

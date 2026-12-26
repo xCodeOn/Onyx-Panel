@@ -97,7 +97,7 @@ func validMaintenance(m MaintenanceState) bool {
 }
 func (r *SystemdRunner) call(ctx context.Context, args ...string) (CommandResult, error) {
 	if r.root == "/" {
-		if _, ok := r.permit.ReceiptIdentity(); !ok || !ProductionAllowed() {
+		if _, ok := r.permit.AuthorityIdentity(); !ok || !LiveExecutionAllowed() {
 			return CommandResult{}, ErrProductionLocked
 		}
 	} else if err := privateTemp(r.root); err != nil {

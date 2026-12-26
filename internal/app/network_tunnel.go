@@ -126,7 +126,7 @@ func validateProbeRequest(r NetworkTunnelRequest) error {
 	return nil
 }
 func (t NativeXrayTunnel) ProbeTunnel(ctx context.Context, r NetworkTunnelRequest) (NetworkTunnelReceipt, error) {
-	if e := qualificationAvailable(t.Permit); e != nil {
+	if e := runtimeAuthorityAvailable(t.Permit); e != nil {
 		return NetworkTunnelReceipt{}, e
 	}
 	if e := validateProbeRequest(r); e != nil {

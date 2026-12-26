@@ -21,11 +21,13 @@ type RuntimeQualification struct {
 // fixture qualification is not authority. The hard source-preview production
 // gate also invalidates every possible value until independently qualified.
 type RuntimePermit struct {
-	receiptDigest [sha256.Size]byte
-	binaryDigest  [sha256.Size]byte
-	source        string
-	target        string
-	approved      bool
+	receiptDigest     [sha256.Size]byte
+	binaryDigest      [sha256.Size]byte
+	source            string
+	target            string
+	approved          bool
+	operatorTrial     bool
+	operatorOperation string
 }
 
 func verifyRuntimeQualification(q RuntimeQualification) (RuntimePermit, error) {

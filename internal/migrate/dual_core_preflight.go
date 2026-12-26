@@ -282,7 +282,7 @@ const preflightTUICUnit = "onyx-panel-tuic.service"
 // verified installer asset plan. They cannot select another binary path or
 // bypass verification of installed bytes and an existing pin is authoritative.
 func preflightInstalledDualCore(ctx context.Context, r *SystemdRunner, optionalOverrides ...map[string][]byte) error {
-	if !ProductionAllowed() {
+	if !LiveExecutionAllowed() {
 		return ErrProductionLocked
 	}
 	if len(optionalOverrides) > 1 {
@@ -304,13 +304,13 @@ func preflightInstalledDualCore(ctx context.Context, r *SystemdRunner, optionalO
 // TUIC artifacts. Exact signed staged core identity remains installer-owned;
 // active migration is deliberately a separate transaction, not this path.
 func preflightProspectiveDualCore(ctx context.Context, r *SystemdRunner, p migrationMetadataProvision) error {
-	if !ProductionAllowed() {
+	if !LiveExecutionAllowed() {
 		return ErrProductionLocked
 	}
 	if r == nil {
 		return ErrProductionLocked
 	}
-	if _, ok := r.permit.ReceiptIdentity(); !ok {
+	if _, ok := r.permit.AuthorityIdentity(); !ok {
 		return ErrProductionLocked
 	}
 	overlays := p.Files
@@ -537,10 +537,10 @@ func preflightBridgeRows(raw string, port int, ipv6, udp bool) ([]string, error)
 	return rows, nil
 }
 func preflightBridgeOwnership(ctx context.Context, r *SystemdRunner, xray protocols.Object, port int, digest string) error {
-	if !ProductionAllowed() || r == nil {
+	if !LiveExecutionAllowed() || r == nil {
 		return ErrProductionLocked
 	}
-	if _, ok := r.permit.ReceiptIdentity(); !ok {
+	if _, ok := r.permit.AuthorityIdentity(); !ok {
 		return ErrProductionLocked
 	}
 	in, e := preflightRows(xray["inbounds"])
@@ -669,10 +669,10 @@ func validateDormantTUICUnitState(load, active, pid, enabled string, creating bo
 	return nil
 }
 func preflightDormantTUICUnit(ctx context.Context, r *SystemdRunner, creating bool) error {
-	if !ProductionAllowed() || r == nil {
+	if !LiveExecutionAllowed() || r == nil {
 		return ErrProductionLocked
 	}
-	if _, ok := r.permit.ReceiptIdentity(); !ok {
+	if _, ok := r.permit.AuthorityIdentity(); !ok {
 		return ErrProductionLocked
 	}
 	values := []string{}

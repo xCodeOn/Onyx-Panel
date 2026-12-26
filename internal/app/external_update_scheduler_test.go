@@ -174,3 +174,35 @@ func TestExternalUpdateSchedulerPreviewGuard(t *testing.T) {
 		t.Fatal("preview host receipt accepted")
 	}
 }
+
+func TestExternalUpdateSchedulerDebianEmptyJob(t *testing.T) {
+	s, f, _, _ := externalUpdateFixture(t)
+	for _, v := range []string{"", "0"} {
+		f.job = v
+		if err := s.Available(context.Background()); err != nil {
+			t.Fatalf("inactive systemd Job=%q rejected: %v", v, err)
+		}
+	}
+	for _, v := range []string{"00", "+0", " 0", "unknown", "123"} {
+		f.job = v
+		if err := s.Available(context.Background()); err == nil {
+			t.Fatalf("malformed or active Job=%q accepted", v)
+		}
+	}
+}
+
+func TestOperatorTrialObservationDoesNotRequireRetainedArtifactDirectory(t *testing.T) {
+	s, f, job, _ := externalUpdateFixture(t)
+	if e := os.RemoveAll(job.Release.ArtifactsDir); e != nil {
+		t.Fatal(e)
+	}
+	if _, _, e := s.job(job.ID); e == nil {
+		t.Fatal("strict dispatch admitted missing artifacts")
+	}
+	if j, _, e := s.readJob(job.ID, false); e != nil || j.ID != job.ID || j.ReleaseID != job.ReleaseID {
+		t.Fatal("read-only signed identity inaccessible after artifact loss", j.ID, e)
+	}
+	if _, e := s.Queue(context.Background(), s.path(migrate.NativeUpdateJobPath), job); e == nil || f.starts != 0 {
+		t.Fatal("missing artifacts admitted dispatch", e, f.starts)
+	}
+}

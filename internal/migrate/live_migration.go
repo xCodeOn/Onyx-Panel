@@ -22,14 +22,21 @@ import (
 )
 
 func (e ReleaseMigrationEngine) authority() error {
-	if !ProductionAllowed() {
+	if !LiveExecutionAllowed() {
 		return ErrProductionLocked
 	}
 	if e.Root != "/" || e.WorkDir != LiveMigrationWorkDir || os.Geteuid() != 0 {
 		return errors.New("fixed production migration root required")
 	}
-	if _, ok := e.permit.ReceiptIdentity(); !ok {
+	id, ok := e.permit.AuthorityIdentity()
+	if !ok || (e.operator == nil && !ProductionAllowed()) {
 		return ErrProductionLocked
+	}
+	if e.operator != nil {
+		a, operatorID, verified := e.operator.Identity()
+		if !verified || !e.permit.OperatorTrial() || id != operatorID || a.Operation != OperatorMigratePanel || a.Source != (update.ReleaseIdentity{Version: LegacyVersion}) || !e.permit.AllowsLive(a.Target.Version, a.PanelSHA256) {
+			return ErrProductionLocked
+		}
 	}
 	return nil
 }
@@ -139,10 +146,12 @@ func openFluxParentOwnership() (int, error) {
 		return 0, errors.New("legacy configuration directory unavailable")
 	}
 	st, ok := p.Sys().(*syscall.Stat_t)
-	if !ok || st.Uid != 0 || !((p.Mode().Perm() == 0700 && st.Gid == 0) || (p.Mode().Perm() == 0710 && int(st.Gid) == gid)) {
+	if !ok || st.Uid != 0 || !(((p.Mode().Perm() == 0700 || p.Mode().Perm() == 0755) && st.Gid == 0) || (p.Mode().Perm() == 0710 && int(st.Gid) == gid)) {
 		return 0, errors.New("legacy configuration ownership not qualified for traversal change")
 	}
-	// Traversal grants no listing; every credential/registry must stay private.
+	// Stock 3.1.5 creates the parent as 0755; the migration may tighten
+	// it after the verified snapshot. Traversal grants no listing in the
+	// new 0710 state; every credential/registry must stay private.
 	for _, name := range []string{"primary-secret", "users.json", "tuic-bridge.key", "release.pub", "qualification.pub"} {
 		fi, e := os.Lstat(filepath.Join("/etc/onyx-panel", name))
 		if errors.Is(e, os.ErrNotExist) {
@@ -174,8 +183,26 @@ func (e ReleaseMigrationEngine) prepareLiveTrust(request ReleaseMigrationRequest
 	if er := e.authority(); er != nil {
 		return er
 	}
-	if !e.permit.Allows(j.Target, j.BinaryHash) || bytes.Equal(e.ReleaseKey, e.QualificationKey) {
+	if !e.permit.AllowsLive(j.Target, j.BinaryHash) || bytes.Equal(e.ReleaseKey, e.QualificationKey) {
 		return errors.New("independent exact migration authority required")
+	}
+	if e.operator != nil {
+		// Recheck after the old UI and background writers were quiesced, before
+		// publishing any new core metadata. An old enabled/ambiguous TUIC user
+		// created between early preflight and snapshot must abort the switch.
+		if er := verifyOperatorMigrationJournal(j, *e.operator); er != nil {
+			return er
+		}
+		if er := verifyOperatorMigrationRunReceipt(request.Release, e.ReleaseKey, e.QualificationKey); er != nil {
+			return er
+		}
+		xgid, er := preflightGroup("xray")
+		if er != nil {
+			return er
+		}
+		if er = verifyMigrationDormantTUICRegistry(xgid); er != nil {
+			return er
+		}
 	}
 	for _, key := range []struct {
 		path string
@@ -193,8 +220,32 @@ func (e ReleaseMigrationEngine) prepareLiveTrust(request ReleaseMigrationRequest
 			return er
 		}
 	}
-	if er := publishQualification(request.Qualification, e.QualificationKey, LegacyVersion, j.Target, j.BinaryHash); er != nil {
-		return er
+	if e.operator == nil {
+		if er := publishQualification(request.Qualification, e.QualificationKey, LegacyVersion, j.Target, j.BinaryHash); er != nil {
+			return er
+		}
+	}
+	if e.operator != nil {
+		// Native UI job/receipt and offline package catalog require private
+		// directories. Snapshot + StateTouched already protect these paths.
+		for parent := filepath.Dir(filepath.Dir(UpdatePackagesPath)); ; parent = filepath.Dir(parent) {
+			fi, er := os.Lstat(parent)
+			if er != nil || !fi.IsDir() || fi.Mode().Perm()&0022 != 0 {
+				return errors.New("unsafe operator updater parent")
+			}
+			st, ok := fi.Sys().(*syscall.Stat_t)
+			if !ok || st.Uid != 0 {
+				return errors.New("untrusted operator updater parent")
+			}
+			if parent == "/" {
+				break
+			}
+		}
+		for _, dir := range []string{filepath.Dir(UpdatePackagesPath), UpdatePackagesPath} {
+			if er := ensureDormantDir(dir, 0700, 0, 0); er != nil {
+				return er
+			}
+		}
 	}
 	if er := os.Mkdir("/var/lib/onyx-panel/probes", 0700); er != nil && !errors.Is(er, os.ErrExist) {
 		return er
@@ -242,6 +293,11 @@ func (e ReleaseMigrationEngine) prepareLiveTrust(request ReleaseMigrationRequest
 	// Fixed unit contents only. Existing native unit paths may be absent.
 	texts := []string{NativeUpdateUnitContent(), NativeComponentUnitContent(), NativeSystemJobUnitContent(), NativeSystemJobTimerContent(), NativeRestoreJobUnitContent(), NativeRestoreJobTimerContent(), nativeTLSService(), nativeTLSTimer()}
 	for n, rel := range nativeMigrationUnits() {
+		// Host-specific panel trial only needs the signed update service.
+		// Do not replace legacy TLS maintenance or publish independent workers.
+		if e.operator != nil && rel != "etc/systemd/system/"+NativeUpdateUnitName {
+			continue
+		}
 		path := filepath.Join("/", rel)
 		if fi, er := os.Lstat(path); er == nil {
 			st, ok := fi.Sys().(*syscall.Stat_t)
@@ -261,7 +317,7 @@ func (e ReleaseMigrationEngine) prepareLiveTrust(request ReleaseMigrationRequest
 type migrationExecutor struct{ permit *RuntimePermit }
 
 func (x migrationExecutor) Run(ctx context.Context, c CommandSpec) (CommandResult, error) {
-	if _, ok := x.permit.ReceiptIdentity(); !ok || !ProductionAllowed() || os.Geteuid() != 0 {
+	if _, ok := x.permit.AuthorityIdentity(); !ok || !LiveExecutionAllowed() || os.Geteuid() != 0 {
 		return CommandResult{}, ErrProductionLocked
 	}
 	if c.FixtureRoot != "/" || c.Executable != SystemctlPath || len(c.Args) < 3 || c.Args[0] != "--no-pager" || c.Args[1] != "--no-ask-password" {
@@ -417,6 +473,19 @@ func (r *liveReleaseRunner) CommitNativeMaintenance(ctx context.Context, m Maint
 			}
 		}
 	}
+	if r.permit.OperatorTrial() {
+		// The native Go panel already runs metrics/traffic; do not duplicate
+		// those Python jobs. Preserve the existing legacy TLS unit and exact
+		// captured activity, without enabling independent native services.
+		tls := MaintenanceState{}
+		if containsName(m.ActiveTimers, "onyx-panel-sync-tls.timer") {
+			tls.ActiveTimers = []string{"onyx-panel-sync-tls.timer"}
+		}
+		if containsName(m.EnabledTimers, "onyx-panel-sync-tls.timer") {
+			tls.EnabledTimers = []string{"onyx-panel-sync-tls.timer"}
+		}
+		return r.SystemdRunner.RestoreMaintenance(ctx, tls)
+	}
 	for _, u := range []string{"onyx-panel-sync-tls.timer", NativeSystemJobTimerName, NativeRestoreJobTimerName} {
 		if _, e := r.call(ctx, "enable", u); e != nil {
 			return e
@@ -488,7 +557,7 @@ func (r *liveReleaseRunner) FinalHealth(ctx context.Context, c Candidate) error 
 	if e != nil {
 		return e
 	}
-	v, e := readQualifiedUpdateRelease(dir, r.ctl.releaseKey, r.ctl.qualificationKey)
+	v, e := readLiveQualifiedUpdateRelease(dir, r.ctl.releaseKey, r.ctl.qualificationKey)
 	if e != nil {
 		return e
 	}
@@ -503,7 +572,7 @@ func (r *liveReleaseRunner) Health(ctx context.Context, c Candidate) error {
 		if e != nil {
 			return e
 		}
-		v, e := readQualifiedUpdateRelease(dir, r.ctl.releaseKey, r.ctl.qualificationKey)
+		v, e := readLiveQualifiedUpdateRelease(dir, r.ctl.releaseKey, r.ctl.qualificationKey)
 		if e != nil {
 			return e
 		}
@@ -548,10 +617,10 @@ func (r *liveReleaseRunner) Health(ctx context.Context, c Candidate) error {
 	}
 }
 func (r *liveReleaseRunner) Preflight(ctx context.Context, c Candidate) error {
-	if !ProductionAllowed() || r.SystemdRunner == nil {
+	if !LiveExecutionAllowed() || r.SystemdRunner == nil {
 		return ErrProductionLocked
 	}
-	if _, ok := r.SystemdRunner.permit.ReceiptIdentity(); !ok {
+	if _, ok := r.SystemdRunner.permit.AuthorityIdentity(); !ok {
 		return ErrProductionLocked
 	}
 	if e := ctx.Err(); e != nil {
@@ -603,7 +672,7 @@ func parseLegacyPanelPath(unit []byte) (string, error) {
 // is opened in preview because the hard gate precedes all IO.
 func NewQualifiedReleaseMigration(request ReleaseMigrationRequest, releaseKey, qualificationKey ed25519.PublicKey) (ReleaseMigrationEngine, error) {
 	var zero ReleaseMigrationEngine
-	if !ProductionAllowed() {
+	if (request.Operator == nil && !ProductionAllowed()) || (request.Operator != nil && !LiveExecutionAllowed()) {
 		return zero, ErrProductionLocked
 	}
 	if os.Geteuid() != 0 || len(releaseKey) != ed25519.PublicKeySize || len(qualificationKey) != ed25519.PublicKeySize || bytes.Equal(releaseKey, qualificationKey) {
@@ -617,7 +686,17 @@ func NewQualifiedReleaseMigration(request ReleaseMigrationRequest, releaseKey, q
 	if e != nil {
 		return zero, e
 	}
-	if e = candidateReceipt(request.Qualification, qualificationKey, LegacyVersion, m.Version, panel.SHA256); e != nil {
+	if request.Operator != nil {
+		if len(request.Qualification.Manifest) != 0 || len(request.Qualification.Signature) != 0 {
+			return zero, errors.New("operator acceptance cannot be combined with a qualification receipt")
+		}
+		if _, e = verifyOperatorMigrationIdentity(*request.Operator, m, id, panel.SHA256); e != nil {
+			return zero, e
+		}
+		if e = verifyOperatorMigrationRunReceipt(request.Release, releaseKey, qualificationKey); e != nil {
+			return zero, e
+		}
+	} else if e = candidateReceipt(request.Qualification, qualificationKey, LegacyVersion, m.Version, panel.SHA256); e != nil {
 		return zero, e
 	}
 	f, ok := request.Fetcher.(update.DirectoryFetcher)
@@ -627,26 +706,50 @@ func NewQualifiedReleaseMigration(request ReleaseMigrationRequest, releaseKey, q
 	// Panel-only migration never silently upgrades a live relay. Preserve
 	// only the exact independently qualified historical executable; a later
 	// native relay switch requires its own supervised health/rollback job.
-	if e = verifyLegacyRelayPreservation(context.Background(), f, m, id, qualificationKey); e != nil {
-		return zero, e
-	}
-	if e = verifyLegacyDashboardFontProvision(context.Background(), f, m, id, qualificationKey); e != nil {
-		return zero, e
+	if request.Operator != nil {
+		if e = verifyOperatorLegacyAssets(context.Background(), f, m, id, *request.Operator); e != nil {
+			return zero, e
+		}
+	} else {
+		if e = verifyLegacyRelayPreservation(context.Background(), f, m, id, qualificationKey); e != nil {
+			return zero, e
+		}
+		if e = verifyLegacyDashboardFontProvision(context.Background(), f, m, id, qualificationKey); e != nil {
+			return zero, e
+		}
 	}
 
 	b, e := trustedRootFile(filepath.Join(f.Directory, "bin/onyx-panel"), maxBinary)
 	if e != nil || hash(b) != panel.SHA256 || int64(len(b)) != panel.Size {
 		return zero, errors.New("qualified migration executable mismatch")
 	}
-	permit, e := NewRuntimePermit(RuntimeQualification{Receipt: request.Qualification, TrustedKey: qualificationKey, Source: LegacyVersion, Target: m.Version, Binary: b})
+	var permit *RuntimePermit
+	if request.Operator != nil {
+		permit, e = NewOperatorRuntimePermit(*request.Operator)
+	} else {
+		permit, e = NewRuntimePermit(RuntimeQualification{Receipt: request.Qualification, TrustedKey: qualificationKey, Source: LegacyVersion, Target: m.Version, Binary: b})
+	}
 	if e != nil {
 		return zero, e
 	}
+	if !permit.AllowsLive(m.Version, panel.SHA256) {
+		return zero, errors.New("migration permit differs from exact staged artifact")
+	}
 	// During recovery the live unit may already be candidate: use the durable
 	// private old unit backup if present, never infer a new route.
-	unit, e := trustedRootFile(filepath.Join(LiveMigrationWorkDir, "old.release.unit"), maxUnit)
-	if errors.Is(e, os.ErrNotExist) {
+	var unit []byte
+	// The private migration directory is deliberately created only by the
+	// installer lock. On first migration it legitimately does not exist.
+	// Never interpret an existing unsafe directory as an absent backup.
+	if _, statErr := os.Lstat(LiveMigrationWorkDir); errors.Is(statErr, os.ErrNotExist) {
 		unit, e = trustedRootFile(qualifiedPanelUnit, maxUnit)
+	} else if statErr != nil {
+		return zero, statErr
+	} else {
+		unit, e = trustedRootFile(filepath.Join(LiveMigrationWorkDir, "old.release.unit"), maxUnit)
+		if errors.Is(e, os.ErrNotExist) {
+			unit, e = trustedRootFile(qualifiedPanelUnit, maxUnit)
+		}
 	}
 	if e != nil {
 		return zero, e
@@ -666,7 +769,7 @@ func NewQualifiedReleaseMigration(request ReleaseMigrationRequest, releaseKey, q
 	}
 	ctl := &qualifiedUpdateController{permit: permit, releaseKey: releaseKey, qualificationKey: qualificationKey}
 	runner := &liveReleaseRunner{SystemdRunner: &SystemdRunner{root: "/", permit: permit, executor: migrationExecutor{permit: permit}}, ctl: ctl, panelPath: path, provision: provision}
-	return ReleaseMigrationEngine{Root: "/", WorkDir: LiveMigrationWorkDir, ReleaseKey: releaseKey, QualificationKey: qualificationKey, Runner: runner, permit: permit}, nil
+	return ReleaseMigrationEngine{Root: "/", WorkDir: LiveMigrationWorkDir, ReleaseKey: releaseKey, QualificationKey: qualificationKey, Runner: runner, permit: permit, operator: request.Operator}, nil
 }
 
 // RunLocalQualifiedMigration is the fixed CLI backend. The independent keys
@@ -749,10 +852,10 @@ func (r *liveReleaseRunner) quiesceProvisionedTUIC(ctx context.Context, j releas
 	if j.ProvisionedTUICDigest == "" && !j.ProvisionedTUICUnit {
 		return nil
 	}
-	if !ProductionAllowed() {
+	if !LiveExecutionAllowed() {
 		return ErrProductionLocked
 	}
-	if _, ok := r.permit.ReceiptIdentity(); !ok {
+	if _, ok := r.permit.AuthorityIdentity(); !ok {
 		return ErrProductionLocked
 	}
 	call := func(args ...string) (string, error) {

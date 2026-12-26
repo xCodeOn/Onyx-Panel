@@ -429,7 +429,7 @@ func (f *FixtureSystem) build(ctx context.Context, r SystemRequest, before, next
 	return plan, files, nil
 }
 func (f *FixtureSystem) locks(fn func() error) error {
-	if e := controllerRoot(f.Root, f.Permit); e != nil {
+	if e := runtimeControllerRoot(f.Root, f.Permit); e != nil {
 		return e
 	}
 	f.mu.Lock()

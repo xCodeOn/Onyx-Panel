@@ -177,7 +177,7 @@ func fluxChanged(before, next OpenFluxState) ([]string, map[string]store.Documen
 	return ids, bm, nm, nil
 }
 func (r *OpenFluxServiceRuntime) check() error {
-	if e := controllerRoot(r.Root, r.Permit); e != nil {
+	if e := runtimeControllerRoot(r.Root, r.Permit); e != nil {
 		return e
 	}
 	if r.Services.Root != r.Root || r.Services.Commands == nil {

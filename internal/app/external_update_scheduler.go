@@ -32,6 +32,10 @@ type ExternalUpdateScheduler struct {
 
 var _ NativeUpdateScheduler = (*ExternalUpdateScheduler)(nil)
 
+// systemd acknowledged dispatch of the exact request, but the worker's
+// receipt/final acceptance cannot be proven. This is not a worker receipt.
+var errOperatorDispatchAcknowledged = errors.New("operator updater dispatch acknowledged without receipt")
+
 func (s *ExternalUpdateScheduler) now() time.Time {
 	if s.Clock != nil {
 		return s.Clock()
@@ -45,7 +49,14 @@ func (s *ExternalUpdateScheduler) checkRoot() error {
 	if s == nil || s.Commands == nil {
 		return errors.New("external update command adapter unavailable")
 	}
-	if e := controllerRoot(s.Root, s.Permit); e != nil {
+	if s.Permit != nil && s.Permit.OperatorTrial() {
+		if !s.Permit.OperatorInstalledRuntime() {
+			return errors.New("operator updater requires installed-run authority")
+		}
+		if e := runtimeControllerRoot(s.Root, s.Permit); e != nil {
+			return e
+		}
+	} else if e := controllerRoot(s.Root, s.Permit); e != nil {
 		return e
 	}
 	if s.Root == "/" && os.Geteuid() != 0 {
@@ -112,6 +123,13 @@ func updateChild(parent, child string) bool {
 	return e == nil && rel != "." && rel != ".." && !strings.HasPrefix(rel, ".."+string(os.PathSeparator))
 }
 func (s *ExternalUpdateScheduler) job(id string) (NativeUpdateJob, []byte, error) {
+	return s.readJob(id, true)
+}
+
+// An observed worker receipt is bound to the exact durable signed job, not
+// to the continuing availability of the downloaded artifacts. Dispatch
+// still requires the trusted artifact directory.
+func (s *ExternalUpdateScheduler) readJob(id string, requireArtifacts bool) (NativeUpdateJob, []byte, error) {
 	var j NativeUpdateJob
 	if !updateHex(id, 16) {
 		return j, nil, errors.New("invalid updater job ID")
@@ -141,6 +159,9 @@ func (s *ExternalUpdateScheduler) job(id string) (NativeUpdateJob, []byte, error
 	dir := j.Release.ArtifactsDir
 	if !filepath.IsAbs(dir) || filepath.Clean(dir) != dir || !updateChild(s.path(migrate.UpdatePackagesPath), dir) {
 		return j, nil, errors.New("updater artifact source rejected")
+	}
+	if !requireArtifacts {
+		return j, canonical, nil
 	}
 	real, e := filepath.EvalSymlinks(dir)
 	if e != nil || real != dir {
@@ -224,9 +245,16 @@ func (s *ExternalUpdateScheduler) approvedUnit(ctx context.Context, unitName, un
 	default:
 		return state, errors.New("unexpected updater unit state")
 	}
-	state.job, e = strconv.ParseUint(fields["Job"], 10, 64)
-	if e != nil {
-		return state, errors.New("updater systemd job state invalid")
+	// systemd 252 (Debian 12) emits Job= when no job is queued; some
+	// versions emit Job=0. Both mean no job. Nonempty values must remain
+	// exact decimal job IDs; whitespace or ambiguous forms are rejected.
+	if fields["Job"] == "" {
+		state.job = 0
+	} else {
+		state.job, e = strconv.ParseUint(fields["Job"], 10, 64)
+		if e != nil || strconv.FormatUint(state.job, 10) != fields["Job"] {
+			return state, errors.New("updater systemd job state invalid")
+		}
 	}
 	return state, nil
 }
@@ -249,6 +277,51 @@ func (s *ExternalUpdateScheduler) Available(ctx context.Context) error {
 		return errors.New("external updater recovery pending")
 	}
 	return nil
+}
+
+// RevalidateJob is a second, read-only operator authorization check, separate
+// from catalog discovery. Run it at the durable queue boundary and immediately
+// before asking systemd to dispatch. The worker must still consume the exact
+// acceptance under its own installer lock: this check cannot reserve authority.
+func (s *ExternalUpdateScheduler) RevalidateJob(ctx context.Context, j NativeUpdateJob) error {
+	if e := s.checkRoot(); e != nil {
+		return e
+	}
+	if s.Permit == nil || !s.Permit.OperatorInstalledRuntime() {
+		return nil // production preserves its independent worker qualification
+	}
+	if e := ctx.Err(); e != nil {
+		return e
+	}
+	pub, e := s.read(s.path(migrate.ReleasePublicKeyPath), ed25519.PublicKeySize, false)
+	if e != nil || len(pub) != ed25519.PublicKeySize {
+		return errors.New("operator release trust unavailable")
+	}
+	qual, e := s.read(s.path(migrate.QualificationKeyPath), ed25519.PublicKeySize, false)
+	if e != nil || len(qual) != ed25519.PublicKeySize || bytes.Equal(pub, qual) {
+		return errors.New("distinct qualification trust unavailable")
+	}
+	m, id, e := j.Release.Signed.Verify(ed25519.PublicKey(pub))
+	if e != nil || id != j.ReleaseID || id != j.Plan.ReleaseID || m.Sequence != j.Sequence || safeVersion(m.Version) != safeVersion(j.Version) || safeVersion(j.Plan.To) != safeVersion(m.Version) || j.Plan.NoOp {
+		return errors.New("operator update job target differs")
+	}
+	if _, e = qualifiedPanelArtifact(m); e != nil {
+		return e
+	}
+	current, e := readQualifiedIdentity(ctx, s, ed25519.PublicKey(pub))
+	if e != nil || !s.Permit.AllowsLive(current.Version, current.BinarySHA256) || safeVersion(j.Plan.From) != safeVersion(current.Version) || m.Sequence <= current.Sequence {
+		return errors.New("operator update installed source differs")
+	}
+	installed := update.ReleaseIdentity{Version: current.Version, Sequence: current.Sequence, ManifestID: current.ID}
+	v, e := migrate.VerifyLocalOperatorUpdateAcceptance(s.Root, j.Release.Signed, ed25519.PublicKey(pub), ed25519.PublicKey(qual), installed, s.now())
+	if e != nil {
+		return errors.New("exact pending operator update acceptance unavailable")
+	}
+	authority, _, ok := v.Identity()
+	if !ok || authority.Operation != migrate.OperatorUpdatePanel || authority.Source != installed || authority.Target != (update.ReleaseIdentity{Version: m.Version, Sequence: m.Sequence, ManifestID: id}) {
+		return errors.New("operator update acceptance identity differs")
+	}
+	return ctx.Err()
 }
 func (s *ExternalUpdateScheduler) Queue(ctx context.Context, path string, want NativeUpdateJob) (NativeUpdateReceipt, error) {
 	if e := s.checkRoot(); e != nil {
@@ -275,6 +348,9 @@ func (s *ExternalUpdateScheduler) Queue(ctx context.Context, path string, want N
 	if e = s.Available(ctx); e != nil {
 		return NativeUpdateReceipt{}, e
 	}
+	if e = s.RevalidateJob(ctx, want); e != nil {
+		return NativeUpdateReceipt{}, e
+	}
 	// No in-process apply, no detached goroutine: systemd owns execution.
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
@@ -284,13 +360,20 @@ func (s *ExternalUpdateScheduler) Queue(ctx context.Context, path string, want N
 	}
 	// A fast worker may finish before the systemd observation. Use only its
 	// exact durable receipt; never infer a done/failed phase from systemctl.
+	operator := s.Permit != nil && s.Permit.OperatorInstalledRuntime()
 	if r, e := s.receipt(); e == nil && r.ID == want.ID {
 		return r, nil
 	} else if e != nil && !os.IsNotExist(e) {
+		if operator {
+			return NativeUpdateReceipt{}, errOperatorDispatchAcknowledged
+		}
 		return NativeUpdateReceipt{}, e
 	}
 	st, e := s.unit(ctx)
 	if e != nil {
+		if operator {
+			return NativeUpdateReceipt{}, errOperatorDispatchAcknowledged
+		}
 		return NativeUpdateReceipt{}, e
 	}
 	if st.job != 0 || st.active == "activating" || st.active == "active" {
@@ -299,13 +382,17 @@ func (s *ExternalUpdateScheduler) Queue(ctx context.Context, path string, want N
 	if r, e := s.receipt(); e == nil && r.ID == want.ID {
 		return r, nil
 	}
+	if operator {
+		return NativeUpdateReceipt{}, errOperatorDispatchAcknowledged
+	}
 	return NativeUpdateReceipt{}, errors.New("external updater acceptance uncertain")
 }
 func (s *ExternalUpdateScheduler) Poll(ctx context.Context, id string) (NativeUpdateReceipt, error) {
 	if e := ctx.Err(); e != nil {
 		return NativeUpdateReceipt{}, e
 	}
-	if _, _, e := s.job(id); e != nil {
+	operator := s.Permit != nil && s.Permit.OperatorInstalledRuntime()
+	if _, _, e := s.readJob(id, !operator); e != nil {
 		return NativeUpdateReceipt{}, e
 	}
 	r, e := s.receipt()
@@ -316,4 +403,41 @@ func (s *ExternalUpdateScheduler) Poll(ctx context.Context, id string) (NativeUp
 		return NativeUpdateReceipt{}, errors.New("stale updater receipt")
 	}
 	return r, nil
+}
+
+// OperatorRecoveryRequired is strictly observational. Never infer a worker
+// receipt or release success from systemd, and never permit another update
+// while an invocation, receipt or transaction may still need reconciliation.
+// A failed/idle unit without this job's receipt warrants explicit operator
+// attention, not an indefinitely optimistic queued display.
+func (s *ExternalUpdateScheduler) OperatorRecoveryRequired(ctx context.Context, want NativeUpdateJob) bool {
+	if s == nil || s.Permit == nil || !s.Permit.OperatorInstalledRuntime() || ctx.Err() != nil {
+		return false
+	}
+	if s.now().Unix()-want.Created < 15 {
+		return false
+	}
+	_, raw, e := s.readJob(want.ID, false)
+	if e != nil {
+		return false
+	}
+	expected, e := json.Marshal(want)
+	if e != nil || !bytes.Equal(raw, expected) {
+		return false
+	}
+	st, e := s.unit(ctx)
+	if e != nil || st.active != "failed" || st.job != 0 {
+		return false
+	}
+	if r, e := s.receipt(); e == nil && r.ID == want.ID {
+		return false // real worker receipt always wins
+	} else if e != nil && !os.IsNotExist(e) {
+		return false // unsafe receipt is not evidence of failure
+	}
+	_, after, e := s.readJob(want.ID, false)
+	if e != nil || !bytes.Equal(raw, after) {
+		return false
+	}
+	st, e = s.unit(ctx)
+	return e == nil && st.active == "failed" && st.job == 0
 }

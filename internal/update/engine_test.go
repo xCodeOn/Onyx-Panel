@@ -460,3 +460,28 @@ func TestQualifiedControllerFinalReadinessRollback(t *testing.T) {
 		t.Fatal(ctl.log)
 	}
 }
+
+func TestNativePanelIdentityChangeRestartsReusedBinary(t *testing.T) {
+	e, f, c, key := makeEngine(t)
+	ctx := context.Background()
+	panel := artifact("bin/onyx-panel", "same-native-panel", "onyx-panel")
+	core := artifact("bin/xray", "same-core", "xray")
+	f.files[panel.Path] = []byte("same-native-panel")
+	f.files[core.Path] = []byte("same-core")
+	first := signed(t, key, "4.0.1", 1, panel, core)
+	if _, err := e.Apply(ctx, first); err != nil {
+		t.Fatal(err)
+	}
+	f.calls = nil
+	c.active = nil
+	second := signed(t, key, "4.0.2", 2, panel, core)
+	p, err := e.Apply(ctx, second)
+	if err != nil || len(p.Reuse) != 2 || p.DownloadBytes != 0 || len(f.calls) != 0 || !reflect.DeepEqual(c.active, [][]string{{"onyx-panel"}}) {
+		t.Fatalf("metadata update must restart only panel: %+v %v %v %v", p, f.calls, c.active, err)
+	}
+	c.active = nil
+	p, err = e.Apply(ctx, second)
+	if err != nil || !p.NoOp || len(c.active) != 0 {
+		t.Fatalf("no-op unexpectedly restarts: %+v %v", p, err)
+	}
+}

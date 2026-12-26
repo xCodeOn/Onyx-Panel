@@ -98,11 +98,12 @@ func syncDir(path string) error {
 }
 
 func (e Engine) checkRoot() error {
-	// A live root is accepted only via an opaque exact-release qualification
-	// receipt, which cannot currently be minted because ProductionAllowed is false.
+	// A live root requires opaque exact-release authority. A local operator
+	// trial is not a production receipt; typed runtime and ownership checks
+	// are equally mandatory for either live admission path.
 	if e.Root == "/" {
-		if _, ok := e.Permit.ReceiptIdentity(); !ok {
-			return errors.New("production transaction qualification unavailable")
+		if _, ok := e.Permit.AuthorityIdentity(); !ok || !migrate.LiveExecutionAllowed() {
+			return errors.New("live transaction authority unavailable")
 		}
 		if os.Geteuid() != 0 {
 			return errors.New("qualified production transaction requires root")

@@ -113,7 +113,7 @@ func recordDefensePending(data store.Document, want bool) {
 // It uses the same lock order as ApplyNetwork and checks actual current
 // policy, not only the startup snapshot. OS bind still confirms occupancy.
 func (f *FixtureNetwork) validateDefenseListener(ctx context.Context, port int) error {
-	if e := controllerRoot(f.Root, f.Permit); e != nil {
+	if e := runtimeControllerRoot(f.Root, f.Permit); e != nil {
 		return e
 	}
 	if ctx.Err() != nil {

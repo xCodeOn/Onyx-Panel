@@ -15,7 +15,7 @@ import (
 // Close releases it. Production is denied before any filesystem access.
 func AcquireInstallerLock(ctx context.Context, root string, permit *RuntimePermit) (*os.File, error) {
 	if root == "/" {
-		if _, ok := permit.ReceiptIdentity(); !ok || !ProductionAllowed() || os.Geteuid() != 0 {
+		if _, ok := permit.AuthorityIdentity(); !ok || !LiveExecutionAllowed() || os.Geteuid() != 0 {
 			return nil, ErrProductionLocked
 		}
 	} else {

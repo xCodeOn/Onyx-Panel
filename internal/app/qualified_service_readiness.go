@@ -293,7 +293,7 @@ func verifyRequiredRuntime(ctx context.Context, want requiredRuntime, d runtimeR
 // VerifyQualifiedServiceReadiness runs only after native controllers have
 // recovered. No external network or service mutations are performed.
 func VerifyQualifiedServiceReadiness(ctx context.Context, permit *migrate.RuntimePermit, core *platform.QualifiedCore, bundle *NativeFixture, resolver interface{ Healthy(context.Context) error }) error {
-	if e := qualificationAvailable(permit); e != nil {
+	if e := runtimeAuthorityAvailable(permit); e != nil {
 		return e
 	}
 	if core == nil || bundle == nil || bundle.OpenFlux == nil || bundle.App == nil || core.Engine.Root != "/" || core.Deployment == nil {

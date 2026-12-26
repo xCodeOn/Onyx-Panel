@@ -42,6 +42,19 @@ func helperRoot(root string, permit *migrate.RuntimePermit) error {
 	if root != "/" {
 		return fixtureRoot(root)
 	}
+	if _, ok := permit.AuthorityIdentity(); !ok || !migrate.LiveExecutionAllowed() || os.Geteuid() != 0 {
+		return migrate.ErrProductionLocked
+	}
+	return nil
+}
+
+// externalHelperRoot preserves production-only admission for certificate
+// renewal and unrelated external routing refresh. Operator trial allows
+// approved existing local runtime operations, not provider acquisitions.
+func externalHelperRoot(root string, permit *migrate.RuntimePermit) error {
+	if root != "/" {
+		return fixtureRoot(root)
+	}
 	if _, ok := permit.ReceiptIdentity(); !ok || !migrate.ProductionAllowed() || os.Geteuid() != 0 {
 		return migrate.ErrProductionLocked
 	}

@@ -150,7 +150,7 @@ func (n *NativeUpdateCoordinator) readState() (store.Document, error) {
 }
 func activeUpdate(d store.Document) bool {
 	p := store.String(d["phase"])
-	return p == "queued" || p == "running"
+	return p == "queued" || p == "running" || (p == "recovery_required" && store.Boolean(d["operator_update_recovery_required"]))
 }
 func safeVersion(s string) string { return strings.TrimPrefix(s, "v") }
 func displayVersion(s string) string {
@@ -478,6 +478,15 @@ func (n *NativeUpdateCoordinator) Start(ctx context.Context, target string) (sto
 		if e := n.Scheduler.Available(ctx); e != nil {
 			return e
 		}
+		// Native operator admission must still be valid at the exact
+		// durable queue boundary, even if the earlier catalog allowed it.
+		if validator, ok := n.Scheduler.(interface {
+			RevalidateJob(context.Context, NativeUpdateJob) error
+		}); ok {
+			if e := validator.RevalidateJob(ctx, job); e != nil {
+				return e
+			}
+		}
 		if e := store.AtomicJSON(n.JobPath, job); e != nil {
 			return e
 		}
@@ -511,6 +520,9 @@ func (n *NativeUpdateCoordinator) Start(ctx context.Context, target string) (sto
 		_ = store.UpdateObject(n.StatusPath, func(d store.Document) error {
 			if d["job_id"] == id && activeUpdate(d) {
 				d["message"] = "Не подтверждён запуск внешнего updater; проверьте состояние службы."
+				if errors.Is(e, errOperatorDispatchAcknowledged) {
+					d["operator_dispatch_acknowledged"] = true
+				}
 			}
 			return nil
 		})
@@ -584,6 +596,8 @@ func (n *NativeUpdateCoordinator) applyReceipt(ctx context.Context, job NativeUp
 		}
 		d["phase"] = phase
 		d["message"] = message
+		delete(d, "operator_update_recovery_required")
+		delete(d, "operator_dispatch_acknowledged")
 		d["schedule_confirmed"] = true
 		d["can_install"] = false
 		d["releases"] = []string{}
@@ -601,6 +615,28 @@ func (n *NativeUpdateCoordinator) applyReceipt(ctx context.Context, job NativeUp
 	})
 	return state, e
 }
+
+// Preserve the exact pending job and block retries while no verified
+// receipt exists. This status is a recovery warning, not a worker receipt.
+func (n *NativeUpdateCoordinator) markOperatorRecoveryRequired(job NativeUpdateJob) (store.Document, error) {
+	var state store.Document
+	e := store.UpdateObject(n.StatusPath, func(d store.Document) error {
+		if d["native_signed"] != true || d["job_id"] != job.ID {
+			return errors.New("stale operator update observation")
+		}
+		if activeUpdate(d) && (store.Boolean(d["schedule_confirmed"]) || store.Boolean(d["operator_dispatch_acknowledged"])) {
+			d["phase"] = "recovery_required"
+			d["operator_update_recovery_required"] = true
+			d["message"] = "Состояние службы обновления: ошибка; подтверждение результата данного задания отсутствует. Требуется проверка; повторное обновление заблокировано."
+			d["can_install"] = false
+			d["releases"] = []string{}
+		}
+		state = copyUpdateDoc(d)
+		return nil
+	})
+	return state, e
+}
+
 func (n *NativeUpdateCoordinator) Status(ctx context.Context) (store.Document, error) {
 	if e := n.validate(); e != nil {
 		return nil, e
@@ -642,7 +678,18 @@ func (n *NativeUpdateCoordinator) Status(ctx context.Context) (store.Document, e
 		}
 		receipt, e := n.Scheduler.Poll(ctx, id)
 		if e != nil || !receipt.Durable || receipt.ID != id {
+			// A missing receipt never authorizes a second update. An
+			// operator-only observation may expose the failed unit, but
+			// without invocation fencing it cannot prove terminal failure.
+			if observer, ok := n.Scheduler.(interface {
+				OperatorRecoveryRequired(context.Context, NativeUpdateJob) bool
+			}); ok && (store.Boolean(state["schedule_confirmed"]) || store.Boolean(state["operator_dispatch_acknowledged"])) && observer.OperatorRecoveryRequired(ctx, job) {
+				return n.markOperatorRecoveryRequired(job)
+			}
 			state["can_install"] = false
+			if store.Boolean(state["operator_update_recovery_required"]) {
+				return state, nil
+			}
 			state["message"] = "Ожидается подтверждение состояния внешнего updater."
 			return state, nil
 		}

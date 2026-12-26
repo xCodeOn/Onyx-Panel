@@ -1,5 +1,3 @@
 # Separate AGPL dashboard font component, private candidate
 
 These are the existing authorized URW Gothic dashboard WOFF2 assets, moved out of the native Go binary embed tree without any byte or visual changes. They are **not** MIT project code. Preserve their original notice and separately verified historical license texts under `docs/licenses/ui`. Exact OTF source identification, byte-reproduction recipe and remaining corresponding-source and web serving/combined-work review are documented in `docs/FONT-PROVENANCE.md`. This is a private candidate component, not a public release or license-compliance declaration. No additional external font source or generated binary was acquired or redistributed in making this relocation.
-
-Exact corresponding source and conversion recipe for this separate component are available in [URW-Base35-20200910-Corresponding-Source.zip](https://github.com/xCodeOn/Onyx-Panel/releases/download/4.0.0/URW-Base35-20200910-Corresponding-Source.zip). The component is under its original AGPL license, not MIT.

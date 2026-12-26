@@ -99,7 +99,7 @@ func (f *FixtureOpenFlux) read() (OpenFluxState, error) {
 	return s, nil
 }
 func (f *FixtureOpenFlux) ReadOpenFlux(ctx context.Context) (OpenFluxState, error) {
-	if e := controllerRoot(f.Root, f.Permit); e != nil {
+	if e := runtimeControllerRoot(f.Root, f.Permit); e != nil {
 		return OpenFluxState{}, e
 	}
 	f.mu.Lock()
@@ -399,7 +399,7 @@ func (f *FixtureOpenFlux) recover(ctx context.Context) error {
 	return f.clear()
 }
 func (f *FixtureOpenFlux) Recover(ctx context.Context) error {
-	if e := controllerRoot(f.Root, f.Permit); e != nil {
+	if e := runtimeControllerRoot(f.Root, f.Permit); e != nil {
 		return e
 	}
 	f.mu.Lock()
@@ -407,7 +407,7 @@ func (f *FixtureOpenFlux) Recover(ctx context.Context) error {
 	return store.WithLock(f.lockPath(), func() error { return f.recover(ctx) })
 }
 func (f *FixtureOpenFlux) ApplyOpenFlux(ctx context.Context, transition func(OpenFluxState) (OpenFluxState, error)) error {
-	if e := controllerRoot(f.Root, f.Permit); e != nil {
+	if e := runtimeControllerRoot(f.Root, f.Permit); e != nil {
 		return e
 	}
 	if f.Runtime == nil || transition == nil {

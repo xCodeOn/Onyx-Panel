@@ -131,8 +131,14 @@ func loadQualifiedRuntimeMetadata(ctx context.Context, p *migrate.RuntimePermit,
 			out = QualifiedRuntimeMetadata{}
 		}
 	}()
-	if e := qualificationAvailable(p); e != nil {
-		return out, e
+	if recovery {
+		if e := qualificationAvailable(p); e != nil {
+			return out, e
+		}
+	} else {
+		if e := runtimeAuthorityAvailable(p); e != nil {
+			return out, e
+		}
 	}
 	if e := ctx.Err(); e != nil {
 		return out, e

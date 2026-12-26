@@ -51,12 +51,23 @@ type Config struct {
 	ClientCheck             func(context.Context, string) (ClientCheckResult, error)
 	RemoteCleanup           func(context.Context, nodes.Record, string) error
 	TrustedLoopbackProxy    bool
+	OperatorTrial           bool
 	Clock                   func() time.Time
 	// A production manager must implement verified atomic protocol operations.
 	// No shell/legacy manager fallback is installed by this application.
 	Clients ClientManager
 	Links   LinkProvider
 }
+
+// A trial has the same exact internal version/manifest identity, but its
+// visible dashboard label must never imply independent qualification.
+func (c Config) displayVersion() string {
+	if c.OperatorTrial {
+		return c.Version + "+operator-trial"
+	}
+	return c.Version
+}
+
 type ClientManager interface {
 	Create(context.Context, string, string, int) (store.Document, error)
 	Toggle(context.Context, string, bool) error
@@ -99,7 +110,7 @@ func newWithRenderer(c Config, newRenderer func(string, string) (*ui.Renderer, e
 		return nil, errors.New("invalid domain")
 	}
 	// Exact dashboard fonts must be admitted before any runtime or state setup.
-	view, e := newRenderer(c.Prefix, c.Version)
+	view, e := newRenderer(c.Prefix, c.displayVersion())
 	if e != nil {
 		return nil, e
 	}

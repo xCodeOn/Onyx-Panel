@@ -13,7 +13,7 @@ import (
 
 // readinessJournal accepts only the exact engine-owned finalizing transaction
 // for the active immutable release. It never grants permission to mutate.
-func (e Engine) readinessJournal(expectedID string) ([]byte, error) {
+func (e Engine) readinessJournal(expectedID string, candidateStartup bool) ([]byte, error) {
 	path := filepath.Join(e.Root, journalName)
 	fd, err := syscall.Open(path, syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
 	if errors.Is(err, os.ErrNotExist) {
@@ -45,6 +45,14 @@ func (e Engine) readinessJournal(expectedID string) ([]byte, error) {
 		return nil, errors.New("invalid qualified readiness transaction")
 	}
 	switch t.Phase {
+	case "switching":
+		if !candidateStartup || t.Next != expectedID {
+			return nil, errors.New("switching candidate identity not allowed")
+		}
+	case "rollback":
+		if !candidateStartup || t.Previous != expectedID {
+			return nil, errors.New("rollback candidate identity not allowed")
+		}
 	case "finalizing":
 		if t.Next != expectedID {
 			return nil, errors.New("finalizing release identity mismatch")
@@ -66,13 +74,26 @@ func (e Engine) readinessJournal(expectedID string) ([]byte, error) {
 // It grants no controller/scheduler authority and performs no recovery or IO
 // other than reading trusted metadata and artifact bytes.
 func (e Engine) VerifyActiveForReadiness(ctx context.Context, expectedID string) (Manifest, error) {
+	return e.verifyActiveReadOnly(ctx, expectedID, false)
+}
+
+// VerifyActiveForCandidateStartup verifies the exact signed active tree when
+// the supervised worker has selected its switching or rollback candidate,
+// before candidate health has allowed the journal to reach finalizing. It
+// never grants mutation or full runtime authority; panel startup must keep
+// ordinary requests/workers disabled under the maintenance journal.
+func (e Engine) VerifyActiveForCandidateStartup(ctx context.Context, expectedID string) (Manifest, error) {
+	return e.verifyActiveReadOnly(ctx, expectedID, true)
+}
+
+func (e Engine) verifyActiveReadOnly(ctx context.Context, expectedID string, candidateStartup bool) (Manifest, error) {
 	if !validHash(expectedID) {
 		return Manifest{}, errors.New("invalid expected active release")
 	}
 	if err := e.rootCheck(false); err != nil {
 		return Manifest{}, err
 	}
-	before, err := e.readinessJournal(expectedID)
+	before, err := e.readinessJournal(expectedID, candidateStartup)
 	if err != nil {
 		return Manifest{}, err
 	}
@@ -88,7 +109,7 @@ func (e Engine) VerifyActiveForReadiness(ctx context.Context, expectedID string)
 	if err != nil || active != expectedID {
 		return Manifest{}, errors.New("active release changed during verification")
 	}
-	after, err := e.readinessJournal(expectedID)
+	after, err := e.readinessJournal(expectedID, candidateStartup)
 	if err != nil || !bytes.Equal(before, after) {
 		return Manifest{}, errors.New("release readiness journal changed during verification")
 	}

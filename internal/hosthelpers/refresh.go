@@ -61,7 +61,7 @@ func (r Refresh) state() string {
 }
 func (r Refresh) path(n string) string { return filepath.Join(r.state(), n) }
 func (r Refresh) lock() (func(), error) {
-	if e := helperRoot(r.Root, r.permit); e != nil {
+	if e := externalHelperRoot(r.Root, r.permit); e != nil {
 		return nil, e
 	}
 	if r.Runtime == nil {

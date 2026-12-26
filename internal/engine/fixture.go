@@ -57,14 +57,14 @@ func NewFixture(c Config) (*FixtureManager, error) {
 }
 
 // NewQualified accepts a real root only with a valid opaque exact-binary
-// permit and complete typed runtime dependencies. The release gate presently
-// refuses before any host state is accessed.
+// live authority (production or exact operator trial) and complete typed
+// runtime dependencies. It refuses before any host state is accessed.
 func NewQualified(c Config) (*FixtureManager, error) {
 	if c.Root != "/" || c.DeploymentRunner == nil || c.Runner != nil || c.Inventory == nil || c.PortInventory == nil || c.PinRuntime == nil {
 		return nil, errors.New("complete qualified typed runtime required")
 	}
-	if _, ok := c.Permit.ReceiptIdentity(); !ok {
-		return nil, errors.New("production runtime qualification unavailable")
+	if _, ok := c.Permit.AuthorityIdentity(); !ok || !migrate.LiveExecutionAllowed() {
+		return nil, errors.New("live runtime authority unavailable")
 	}
 	return newManager(c)
 }
@@ -110,7 +110,7 @@ func (f *FixtureManager) simpleEngine() host.Engine {
 	return host.Engine{Root: f.root, Runner: f.config.Runner, Ownership: f.config.Ownership, Permit: f.config.Permit}
 }
 func (f *FixtureManager) NodeCapabilities() []string {
-	if _, ok := f.config.Permit.ReceiptIdentity(); !ok {
+	if _, ok := f.config.Permit.AuthorityIdentity(); !ok || !migrate.LiveExecutionAllowed() {
 		return nil
 	}
 	return append([]string(nil), f.config.VerifiedProtocols...)

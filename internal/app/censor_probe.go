@@ -55,7 +55,7 @@ var _ workers.CensorProbe = NativeNetworkProber{}
 // The qualified provider wraps native probes; preserve its permit check at the
 // dedicated own-domain probe boundary rather than bypassing via Native.
 func (p qualifiedNetworkProbe) ProbeCensor(ctx context.Context, t workers.CensorTarget) (workers.CensorReceipt, error) {
-	if e := qualificationAvailable(p.Permit); e != nil {
+	if e := runtimeAuthorityAvailable(p.Permit); e != nil {
 		return workers.CensorReceipt{}, e
 	}
 	return p.Native.ProbeCensor(ctx, t)

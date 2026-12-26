@@ -132,6 +132,9 @@ func (c *NativeComponentController) publishCoreProof(j componentJob, p signedCom
 // panel executor. It never trusts a changed pin alone: changed pins require
 // the exact signed committed component proof. No command/network activity.
 func ReadQualifiedXrayDigest(permit *migrate.RuntimePermit, initialDigest string) (string, error) {
+	if permit != nil && permit.OperatorTrial() {
+		return readOperatorPinnedCoreDigest(permit, "xray", initialDigest)
+	}
 	if !migrate.ProductionAllowed() {
 		return "", migrate.ErrProductionLocked
 	}
@@ -193,6 +196,36 @@ func (c *NativeComponentController) readQualifiedCoreDigest(component, initialDi
 	return digest, nil // LinuxExecutor separately verifies actual binary digest on every use.
 }
 
+// During a local trial, only the already verified startup pin is permitted.
+// A changed pin or component maintenance marker blocks the operation rather
+// than consuming an independent installation proof or adopting a new binary.
+func readOperatorPinnedCoreDigest(permit *migrate.RuntimePermit, component, initial string) (string, error) {
+	if e := runtimeAuthorityAvailable(permit); e != nil {
+		return "", e
+	}
+	if !permit.OperatorTrial() || !validCoreDigest(initial) {
+		return "", errors.New("operator initial core digest unavailable")
+	}
+	pin, _, ok := managedCorePin(component)
+	if !ok {
+		return "", errors.New("operator core pin unavailable")
+	}
+	for _, path := range []string{componentMaintenancePath, componentJournalPath} {
+		if _, e := os.Lstat(path); !os.IsNotExist(e) {
+			return "", errors.New("component maintenance pending")
+		}
+	}
+	raw, _, e := runtimeOwned(pin, 128, 0600, false)
+	if e != nil {
+		return "", e
+	}
+	digest, e := parseRuntimeDigest(raw)
+	if e != nil || digest != initial {
+		return "", errors.New("operator trial core pin changed")
+	}
+	return digest, nil
+}
+
 // Existing Xray callers use these narrowly typed wrappers.
 func (c *NativeComponentController) verifyXrayPin(digest string) error {
 	return c.verifyCorePin("xray", digest)
@@ -201,6 +234,9 @@ func (c *NativeComponentController) readQualifiedXrayDigest(initialDigest string
 	return c.readQualifiedCoreDigest("xray", initialDigest)
 }
 func ReadQualifiedOpenFluxDigest(permit *migrate.RuntimePermit, initialDigest string) (string, error) {
+	if permit != nil && permit.OperatorTrial() {
+		return readOperatorPinnedCoreDigest(permit, "openflux", initialDigest)
+	}
 	if !migrate.ProductionAllowed() {
 		return "", migrate.ErrProductionLocked
 	}
