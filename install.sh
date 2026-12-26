@@ -4,9 +4,9 @@
 set -Eeuo pipefail
 umask 077
 
-readonly SOURCE_URL='https://github.com/xCodeOn/Onyx-Panel/releases/download/v4.0.0-rc.1/Onyx-Panel-4.0.0-candidate-Source.zip'
-readonly SOURCE_SHA='6c191559e6d6dff28b874ab896b1b897d7669f1f7f11b013c42a3068995e9440'
-readonly SOURCE_SIZE=8079966
+readonly SOURCE_URL='https://github.com/xCodeOn/Onyx-Panel/releases/download/v4.0.0-verified/Onyx-Panel-4.0.0-Updated-Source.zip'
+readonly SOURCE_SHA='d9284ea82af80b279282cf135b4b757907c1daed2838105020c0806afd46ad81'
+readonly SOURCE_SIZE=8098319
 readonly SOURCE_ROOT='Onyx-Panel-4.0.0-candidate-Source'
 
 usage() {

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Real entry point tests using the immutable released RC1 zip and a local Go compiler.
+# Real entry point tests using the immutable verified 4.0.0 release source ZIP and a local Go compiler.
 # No root, services, production mutation or network is required.
 set -Eeuo pipefail
 umask 077
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-[[ $# == 1 && $1 == /* && -f $1 ]] || { echo 'Usage: install-bootstrap-test.sh /absolute/Onyx-Panel-4.0.0-candidate-Source.zip' >&2; exit 2; }
+[[ $# == 1 && $1 == /* && -f $1 ]] || { echo 'Usage: install-bootstrap-test.sh /absolute/Onyx-Panel-4.0.0-Updated-Source.zip' >&2; exit 2; }
 ZIP=$1
 TMP=$(mktemp -d -- /tmp/onyx-bootstrap-test-XXXXXXXX)
 trap 'rm -rf -- "$TMP"' EXIT

@@ -24,7 +24,7 @@ VLESS XHTTP + Reality · Hysteria2 · TUIC 5 · AmneziaWG 2.0/3.1 · MTProto · 
 </p>
 
 > [!IMPORTANT]
-> **Onyx Panel 4.0.0 source:** [available preview release](https://github.com/xCodeOn/Onyx-Panel/releases/tag/v4.0.0-rc.1). Live installation and migration of 4.0.0 have not yet been qualified; the current installer supports safe preflight and planning only. Do not replace an existing live installation with this bundle. The stable release will appear in [Releases](https://github.com/xCodeOn/Onyx-Panel/releases) after signed artifacts and Linux VPS qualification are ready.
+> **Onyx Panel 4.0.0 source:** [available preview release](https://github.com/xCodeOn/Onyx-Panel/releases/tag/v4.0.0-verified). Live installation and migration of 4.0.0 have not yet been qualified; the current installer supports safe preflight and planning only. Do not replace an existing live installation with this bundle. The stable release will appear in [Releases](https://github.com/xCodeOn/Onyx-Panel/releases) after signed artifacts and Linux VPS qualification are ready.
 
 ## Familiar Onyx. A new engine.
 
@@ -89,11 +89,13 @@ The measurements used an isolated environment with synthetic data. They are not 
 
 Target platform: Linux x86_64, Ubuntu 22.04/24.04 or Debian 12, working systemd, administrator access, a domain and available ports for selected protocols. Signed artifacts and an independently trusted public key are required for live deployment.
 
-**Inspect the system without changing the server:** from the verified current source tree on Linux x86_64 with Go 1.24+:
+**One-command inspection directly from GitHub (not installation):** on Linux x86_64 with Go 1.24+ already installed:
 
 ```bash
-bash install.sh --preflight
+bash <(curl -fsSL https://raw.githubusercontent.com/xCodeOn/Onyx-Panel/main/install.sh) --preflight
 ```
+
+This downloads the pinned source release and runs diagnostics without installing or stopping services. To run a verified local copy: `bash install.sh --preflight`.
 
 The root `install.sh` verifies the pinned public source ZIP SHA-256, builds the inspection tool from vendored dependencies, and runs read-only diagnostics. To check the current tree entirely offline: `bash scripts/install-update-build.sh && bash scripts/install.sh --preflight`.
 
