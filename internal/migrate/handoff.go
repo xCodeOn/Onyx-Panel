@@ -130,6 +130,10 @@ func PlanHandoff(ctx context.Context, request HandoffRequest) (Handoff, error) {
 			p.Blockers = append(p.Blockers, "baseline prerequisite packages missing; offline package supply not verified")
 		}
 	} else if p.Mode == "migrate-3.1.5" {
+		p.Steps = append(p.Steps, "verify separately preprovisioned exact dashboard font component before stopping Python")
+		if request.Discovery.Root == "/" && verifyInstalledDashboardFonts() != nil {
+			p.Blockers = append(p.Blockers, "exact separate dashboard font component not preprovisioned")
+		}
 		p.Steps = append(p.Steps, "verify original panel, private route, domain, clients and backups", "stage signed Go binary and unit preserving prior environment", "quiesce state writers without restarting VPN cores", "take and independently verify private full system snapshot", "switch only panel service; health-check and rollback on failure")
 	} else if p.Mode == "update-next" {
 		p.Steps = append(p.Steps, "verify signed release and active release manifest", "reuse unchanged artifacts; stage only changed payloads", "validate candidates; switch release pointer atomically", "activate affected services only; health-check and rollback")

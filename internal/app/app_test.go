@@ -16,7 +16,9 @@ import (
 
 func fixture(t *testing.T) (*App, store.Paths, string, string) {
 	t.Helper()
-	p := store.Under(t.TempDir())
+	root := t.TempDir()
+	stageFixtureDashboardFonts(t, root)
+	p := store.Under(root)
 	for _, dir := range []string{p.StateDir, p.ConfigDir} {
 		if e := os.MkdirAll(dir, 0700); e != nil {
 			t.Fatal(e)
@@ -50,7 +52,7 @@ func fixture(t *testing.T) (*App, store.Paths, string, string) {
 	if e = os.WriteFile(p.ConfigDir+"/xray-path", []byte("/vless-0123456789abcdef01234567"), 0600); e != nil {
 		t.Fatal(e)
 	}
-	a, e := New(Config{Paths: p, Prefix: "/panel-test", Domain: "example.test", Version: "3.1.5-go-dev", Clock: func() time.Time { return now }, Links: NativeLinks{Paths: p, Domain: "example.test", Clock: func() time.Time { return now }}})
+	a, e := New(Config{Paths: p, Root: root, Prefix: "/panel-test", Domain: "example.test", Version: "3.1.5-go-dev", Clock: func() time.Time { return now }, Links: NativeLinks{Paths: p, Domain: "example.test", Clock: func() time.Time { return now }}})
 	if e != nil {
 		t.Fatal(e)
 	}

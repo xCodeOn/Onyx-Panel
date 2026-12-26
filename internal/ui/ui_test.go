@@ -33,7 +33,7 @@ func golden(t *testing.T, name, actual string) {
 	}
 }
 func TestGoldenRendering(t *testing.T) {
-	r, err := New("/panel-test-1234", "3.1.5")
+	r, err := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +53,7 @@ func TestGoldenRendering(t *testing.T) {
 	}
 }
 func TestAssets(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	for _, route := range []string{"__logo", "__granny", "__icon/192", "__static/app.css", "__static/app.js", "__font/dashboard-sans-normal.woff2", "__/manifest.webmanifest", "__/sw.js"} {
 		t.Run(route, func(t *testing.T) {
 			req := httptest.NewRequest("GET", r.path+"/"+route, nil)
@@ -70,21 +70,21 @@ func TestAssets(t *testing.T) {
 	}
 }
 func TestSafeTemplate(t *testing.T) {
-	if _, err := New("/x'", "v1"); err == nil {
+	if _, err := newFixtureRenderer(t, "/x'", "v1"); err == nil {
 		t.Fatal("unsafe path")
 	}
-	r, _ := New("/x", "v1")
+	r, _ := newFixtureRenderer(t, "/x", "v1")
 	html := r.Layout("<script>bad</script>", "ZZONYXCSRFzz", "x", "", "evil'", "observer")
 	if strings.Contains(html, "<script>bad</script>") || strings.Contains(html, "evil'") || !strings.Contains(html, "ZZONYXCSRFzz") {
 		t.Fatal("failed context escaping or recursive replacement")
 	}
 }
 func TestDashboardEmptyGolden(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	golden(t, "dashboard-empty.html", r.DashboardBody(DashboardData{Domain: "local.test", Current: "3.1.5"}))
 }
 func TestDashboardData(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	now := time.Unix(1700000000, 0)
 	d := DashboardData{Now: now, Domain: "example.test", Hours: 6, Metrics: map[string]any{"latest": map[string]any{"time": now.Unix(), "up_rate": 1024, "down_rate": 512, "cpu": 36, "ram_used": 1024, "ram_total": 4096, "services": map[string]any{"xray": map[string]any{"state": "active"}}}, "history": []map[string]any{{"time": now.Unix() - 10, "up_rate": 1024, "down_rate": 1024}, {"time": now.Unix(), "up_rate": 1024, "down_rate": 512}}}, Profiles: []map[string]any{{"id": "u", "name": "Unsafe <b>", "protocol": "vless"}}, Traffic: map[string]map[string]any{"u": {"up": 2048, "down": 1024, "last_change": now.Unix(), "service_active": true}}}
 	html := r.DashboardBody(d)
@@ -110,11 +110,11 @@ func TestTranslationCapture(t *testing.T) {
 	}
 }
 func TestUsersEmptyGolden(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	golden(t, "users-empty.html", r.Users(UsersData{DashboardData: DashboardData{Domain: "local.test"}, CSRF: "a123b456"}))
 }
 func TestUsersDynamic(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	d := UsersData{DashboardData: DashboardData{Domain: "local.test", Profiles: []map[string]any{{"id": "id1", "name": "Real <name>", "protocol": "vless", "secret": "abcd"}}, Subscriptions: []map[string]any{{"id": "sub1", "name": "Subscriber", "protocols": []string{"vless", "tuic"}, "token": "tok", "max_devices": 2, "devices": []map[string]any{{"id": "dev1", "name": "Phone"}}}}, Traffic: map[string]map[string]any{"id1": {"up": 2048}}}, CSRF: "a123b456", Links: map[string]string{"id1": "vless://abcd@local.test:443"}}
 	html := r.Users(d)
 	for _, want := range []string{"2 клиентов", "Real &lt;name&gt;", "Subscriber", "2.0 КБ", "1 / 2", "https://local.test/onyx-sub/tok", "data-open-client=\"id1\"", "operation\" value=\"rename", "device_id\" value=\"dev1\"", "data-client-check=\"id1\""} {
@@ -127,11 +127,11 @@ func TestUsersDynamic(t *testing.T) {
 	}
 }
 func TestSettingsEmptyGolden(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	golden(t, "settings-empty.html", r.Settings(SettingsData{Domain: "local.test", CSRF: "a123b456"}))
 }
 func TestSettingsData(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	d := SettingsData{CSRF: "a123b456", Domain: "local.test", State: map[string]any{"admin": map[string]any{"user": "admin<"}, "totp": map[string]any{"enabled": true}, "telegram": map[string]any{"token": "abc", "chat": "123"}, "alerts": map[string]any{"cpu": 71}}, Extra: map[string]any{"fw_enabled": true, "cloud": map[string]any{"yandex": map[string]any{"connected": true}}, "fw_owned": []string{"443/tcp"}}, Presets: []map[string]any{{"id": "standard", "name": "Landing", "html": "<script>alert(1)</script>"}}}
 	html := r.Settings(d)
 	for _, want := range []string{"admin&lt;", "2FA включена", "value=\"71\"", "UFW активен", "Подключено", "Landing", "data-preset-id=\"standard\"", "id=\"totpDisableBtn\""} {
@@ -144,13 +144,13 @@ func TestSettingsData(t *testing.T) {
 	}
 }
 func TestNetworkEmptyGolden(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	golden(t, "nodes-empty.html", r.Nodes(nil, nil, "", "a123b456"))
 	golden(t, "routing-empty.html", r.Routing(nil, nil, nil, "local.test", "a123b456"))
 	golden(t, "cascade-empty.html", r.Cascade(nil, nil, "a123b456", "local.test", false))
 }
 func TestNetworkData(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	tests := map[string]struct {
 		html  string
 		wants []string
@@ -173,7 +173,7 @@ func TestNetworkData(t *testing.T) {
 	}
 }
 func TestGzipAssets(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	req := httptest.NewRequest("GET", r.path+"/__static/app.css", nil)
 	req.Header.Set("Accept-Encoding", "gzip;q=0.5")
 	w := httptest.NewRecorder()
@@ -195,7 +195,7 @@ func TestGzipAssets(t *testing.T) {
 	}
 }
 func BenchmarkLayout(b *testing.B) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(b, "/panel-test-1234", "3.1.5")
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -203,7 +203,7 @@ func BenchmarkLayout(b *testing.B) {
 	}
 }
 func BenchmarkDashboard(b *testing.B) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(b, "/panel-test-1234", "3.1.5")
 	d := DashboardData{Domain: "local.test", Current: "3.1.5"}
 	b.ReportAllocs()
 	b.ResetTimer()
@@ -212,7 +212,7 @@ func BenchmarkDashboard(b *testing.B) {
 	}
 }
 func BenchmarkUsersEmpty(b *testing.B) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(b, "/panel-test-1234", "3.1.5")
 	d := UsersData{DashboardData: DashboardData{Domain: "local.test"}, CSRF: "a123b456"}
 	b.ReportAllocs()
 	b.ResetTimer()
@@ -221,13 +221,13 @@ func BenchmarkUsersEmpty(b *testing.B) {
 	}
 }
 func TestDiagnosticsChecksGolden(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	body := r.Diagnostics("a123b456", map[string]any{"checks": []map[string]any{{"key": "cpu", "label": "Нагрузка"}}})
 	golden(t, "diagnostics-checks.html", body)
 	golden(t, "diagnostics-checks.en.html", TranslateHTML("en", body))
 }
 func TestPublicPages(t *testing.T) {
-	r, _ := New("/panel-test-1234", "3.1.5")
+	r, _ := newFixtureRenderer(t, "/panel-test-1234", "3.1.5")
 	body := r.Subscription(map[string]any{"name": "Private <user>"}, 1024, 10, 1700000000, nil)
 	for _, want := range []string{"Private &lt;user&gt;", "1.0 КБ", "из 10 ГБ", "активна до"} {
 		if !strings.Contains(body, want) {
@@ -251,7 +251,7 @@ func TestPublicPages(t *testing.T) {
 func TestStylesheetPrefixAndETag(t *testing.T) {
 	var prev string
 	for _, prefix := range []string{"/panel-alpha-1", "/panel-beta-2", "/nested/panel-test"} {
-		r, err := New(prefix, "3.1.5")
+		r, err := newFixtureRenderer(t, prefix, "3.1.5")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -298,7 +298,7 @@ func TestStylesheetPrefixAndETag(t *testing.T) {
 }
 
 func TestAuditFilterEscapedActionKeys(t *testing.T) {
-	r, _ := New("/panel-test", "4.0.0-test")
+	r, _ := newFixtureRenderer(t, "/panel-test", "4.0.0-test")
 	hostile := `future-<img src=x onerror="alert(1)">`
 	rendered := r.Settings(SettingsData{Domain: "example.test", CSRF: "fixture", Extra: map[string]any{"audit": []any{
 		map[string]any{"action": "login", "target": "fixture login", "ts": 1700000000},

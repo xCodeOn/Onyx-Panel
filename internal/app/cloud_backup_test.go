@@ -84,6 +84,7 @@ func (m *cloudMock) Do(r *http.Request) (*http.Response, error) {
 func cloudBackupFixture(t *testing.T, enableCloud bool) (*App, *cloudMock, *time.Time, string, string) {
 	t.Helper()
 	root := t.TempDir()
+	stageFixtureDashboardFonts(t, root)
 	paths := store.Under(root)
 	for _, dir := range []string{paths.StateDir, paths.ConfigDir} {
 		if e := os.MkdirAll(dir, 0700); e != nil {

@@ -208,8 +208,9 @@ func unitService(desc, after, wants, body string, install bool) string {
 	return b.String()
 }
 func freshCaddy(i BootstrapInput) string {
-	// Exact frozen relay template contracts (52a5feb…), with panel routes
-	// from Onyx install-panel.sh and a stricter public sandbox response.
+	// The native relay authenticates bridge capabilities. Only the exact root
+	// bridge request can need its nonce-bearing CSP; all other public content
+	// keeps the opaque public-site sandbox at the reverse proxy as defense in depth.
 	return fmt.Sprintf(`{
 	email %s
 	admin off
@@ -245,6 +246,20 @@ func freshCaddy(i BootstrapInput) string {
 	@onyx_panel path %s %s/* /favicon.ico
 	handle @onyx_panel {
 		reverse_proxy 127.0.0.1:8090
+	}
+	@web_bridge {
+		path /
+		method GET
+		query bridge=*
+	}
+	handle @web_bridge {
+		reverse_proxy 127.0.0.1:8080 {
+			transport http {
+				response_header_timeout 40s
+			}
+			header_down Referrer-Policy "no-referrer"
+			header_down X-Content-Type-Options "nosniff"
+		}
 	}
 	handle {
 		reverse_proxy 127.0.0.1:8080 {
@@ -284,7 +299,7 @@ var bootstrapHelpers embed.FS
 func RenderBootstrap(i BootstrapInput) (BootstrapPlan, error) {
 	p := BootstrapPlan{ProductionAllowed: false, CoreAssets: BootstrapCoreAssets(i.TUICCoreSHA256), Directories: []BootstrapDirectory{}, Artifacts: []BootstrapArtifact{}, Services: []BootstrapService{}, Blockers: []string{
 		"production entry point and real service qualification remain locked",
-		"frozen upstream relay/Caddy contracts rendered; real transport and HTTPS health still unqualified",
+		"native WEB relay and frozen Caddy contracts rendered; real transport and HTTPS health still unqualified",
 		"real package/user/group creation, TLS issuance/sync, native worker composition and ownership-aware transactions unqualified",
 		"external core redistribution and signed offline bundle not supplied by this renderer",
 	}}
@@ -315,6 +330,7 @@ func RenderBootstrap(i BootstrapInput) (BootstrapPlan, error) {
 		{"/var/lib/onyx-panel-xray", 0700, "xray", "xray"}, {"/etc/onyx-panel-tuic", 0750, "root", "xray"},
 		{"/var/lib/onyx-panel-tuic", 0700, "xray", "xray"}, {"/opt/onyx-panel/xray", 0755, "root", "root"},
 		{"/opt/onyx-panel/openflux", 0755, "root", "root"}, {"/var/lib/onyx-openflux", 0700, "onyx-openflux", "onyx-openflux"}, {"/etc/unbound/unbound.conf.d", 0755, "root", "root"}, {"/opt/MTProxy/objs/bin", 0755, "root", "root"},
+		{DashboardFontsPath,0755,"root","root"},
 		{"/opt/onyx-next", 0755, "root", "root"}, {"/opt/onyx-next/cores", 0755, "root", "root"},
 		{"/etc/systemd/system/caddy.service.d", 0755, "root", "root"},
 	} {

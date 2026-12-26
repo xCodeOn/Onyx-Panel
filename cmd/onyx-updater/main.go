@@ -23,6 +23,7 @@ import (
 	"github.com/xCodeOn/Onyx-Panel/next/internal/app"
 	"github.com/xCodeOn/Onyx-Panel/next/internal/migrate"
 	"github.com/xCodeOn/Onyx-Panel/next/internal/update"
+	"golang.org/x/sys/unix"
 )
 
 func die(err error) { fmt.Fprintln(os.Stderr, "onyx-updater:", err); os.Exit(1) }
@@ -426,6 +427,139 @@ func installPreview(ctx context.Context, action string, args []string) error {
 	return printJSON(plan)
 }
 
+// Only acquire-direct uses this reader. The older install-preview input
+// contract remains untouched. Trust paths are explicit operator-supplied
+// inputs, never downloaded from the package or resolved from environment.
+func acquisitionAbsPath(p string) bool {
+	return p != "" && p != "/" && filepath.IsAbs(p) && filepath.Clean(p) == p && !strings.ContainsAny(p, "\x00\\")
+}
+func acquisitionWithin(root, path string) bool {
+	rel, e := filepath.Rel(root, path)
+	return e == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+}
+func validateAcquisitionInputs(pkg, stage, pub, qkey string) error {
+	for _, p := range []string{pkg, stage, pub, qkey} {
+		if !acquisitionAbsPath(p) {
+			return errors.New("absolute canonical acquisition inputs required")
+		}
+	}
+	if pub == qkey || acquisitionWithin(pkg, pub) || acquisitionWithin(pkg, qkey) || acquisitionWithin(stage, pub) || acquisitionWithin(stage, qkey) {
+		return errors.New("distinct trusted public keys must be outside package and staging trees")
+	}
+	return nil
+}
+
+// Follow no symbolic ancestor or final link. Accept only root/effective-UID
+// ownership; only the real sticky /tmp or /var/tmp bases may be writable by
+// other users. Explicit private files cannot be substituted via a writable
+// untrusted package parent, or replaced by a FIFO between check and open.
+func readAcquisitionMetadata(path string, max int, exact bool) ([]byte, error) {
+	bad := errors.New("unsafe acquisition metadata or public key")
+	if !acquisitionAbsPath(path) || max <= 0 {
+		return nil, bad
+	}
+	euid := uint32(os.Geteuid())
+	dirOK := func(fd int, p string) bool {
+		var st unix.Stat_t
+		if unix.Fstat(fd, &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFDIR || (st.Uid != 0 && st.Uid != euid) {
+			return false
+		}
+		return st.Mode&0022 == 0 || ((p == "/tmp" || p == "/var/tmp") && st.Mode&unix.S_ISVTX != 0)
+	}
+	fd, e := unix.Open("/", unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
+	if e != nil {
+		return nil, bad
+	}
+	if !dirOK(fd, "/") {
+		unix.Close(fd)
+		return nil, bad
+	}
+	p := ""
+	parts := strings.Split(strings.TrimPrefix(path, "/"), "/")
+	for _, part := range parts[:len(parts)-1] {
+		p += "/" + part
+		child, e := unix.Openat(fd, part, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
+		unix.Close(fd)
+		if e != nil {
+			return nil, bad
+		}
+		fd = child
+		if !dirOK(fd, p) {
+			unix.Close(fd)
+			return nil, bad
+		}
+	}
+	defer unix.Close(fd)
+	name := parts[len(parts)-1]
+	fno, e := unix.Openat(fd, name, unix.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK|unix.O_CLOEXEC, 0)
+	if e != nil {
+		return nil, bad
+	}
+	f := os.NewFile(uintptr(fno), "acquisition input")
+	defer f.Close()
+	var before, after, named unix.Stat_t
+	if unix.Fstat(fno, &before) != nil || before.Mode&unix.S_IFMT != unix.S_IFREG || before.Mode&07022 != 0 || (before.Uid != 0 && before.Uid != euid) || before.Nlink != 1 || before.Size <= 0 || before.Size > int64(max) || (exact && before.Size != int64(max)) {
+		return nil, bad
+	}
+	b, e := io.ReadAll(io.LimitReader(f, int64(max)+1))
+	same := func(a, b *unix.Stat_t) bool {
+		return a.Dev == b.Dev && a.Ino == b.Ino && a.Mode == b.Mode && a.Uid == b.Uid && a.Nlink == b.Nlink && a.Size == b.Size && a.Mtim == b.Mtim && a.Ctim == b.Ctim
+	}
+	if e != nil || len(b) > max || int64(len(b)) != before.Size || unix.Fstat(fno, &after) != nil || unix.Fstatat(fd, name, &named, unix.AT_SYMLINK_NOFOLLOW) != nil || !same(&before, &after) || !same(&after, &named) {
+		return nil, bad
+	}
+	return b, nil
+}
+
+// acquireDirect is deliberately an offline-package preparation action. It
+// has no installation root argument and cannot start services or grant a
+// production permit. All nonpublisher assets are supplied independently.
+func acquireDirect(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("acquire-direct", flag.ContinueOnError)
+	pkg := fs.String("package", "", "signed package metadata directory")
+	stage := fs.String("stage", "", "existing private temporary files directory")
+	pub := fs.String("public-key", "", "separately trusted release public key")
+	qkey := fs.String("qualification-key", "", "distinct trusted independent qualification key")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 0 || *pkg == "" || *stage == "" || *pub == "" || *qkey == "" {
+		return errors.New("signed metadata, private staging and both trusted keys required")
+	}
+	if err := validateAcquisitionInputs(*pkg, *stage, *pub, *qkey); err != nil {
+		return err
+	}
+	manifest, err := readAcquisitionMetadata(filepath.Join(*pkg, "manifest.json"), 1<<20, false)
+	if err != nil {
+		return err
+	}
+	signature, err := readAcquisitionMetadata(filepath.Join(*pkg, "manifest.sig"), ed25519.SignatureSize, true)
+	if err != nil {
+		return err
+	}
+	key, err := readAcquisitionMetadata(*pub, ed25519.PublicKeySize, true)
+	if err != nil {
+		return err
+	}
+	qual, err := readAcquisitionMetadata(filepath.Join(*pkg, migrate.ExternalProvenanceFile), 128<<10, false)
+	if err != nil {
+		return err
+	}
+	qsignature, err := readAcquisitionMetadata(filepath.Join(*pkg, migrate.ExternalProvenanceSignature), ed25519.SignatureSize, true)
+	if err != nil {
+		return err
+	}
+	independent, err := readAcquisitionMetadata(*qkey, ed25519.PublicKeySize, true)
+	if err != nil {
+		return err
+	}
+	report, err := migrate.StageQualifiedDirectAssets(ctx, *stage, update.SignedManifest{Manifest: manifest, Signature: signature}, ed25519.PublicKey(key), qual, qsignature, ed25519.PublicKey(independent))
+	if err != nil {
+		return err
+	}
+	return printJSON(report)
+}
+
 func runQueuedJob(ctx context.Context, action string, args []string) error {
 	fs := flag.NewFlagSet(action, flag.ContinueOnError)
 	prefix := fs.String("prefix", "/", "private fixture installation prefix")
@@ -582,7 +716,7 @@ func runComponentJob(ctx context.Context, args []string) error {
 
 func main() {
 	if len(os.Args) < 2 {
-		die(errors.New("usage: onyx-updater keygen|sign|plan|preflight|install-plan|inspect-legacy|apply-fixture|recover-fixture|snapshot-fixture|restore-fixture [options]"))
+		die(errors.New("usage: onyx-updater keygen|sign|plan|preflight|install-plan|acquire-direct|prepare-bootstrap-input|prepare-remote-update|seed-remote-index|inspect-legacy|apply-fixture|recover-fixture|snapshot-fixture|restore-fixture [options]"))
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
@@ -600,12 +734,26 @@ func main() {
 		err = liveMigration(ctx, action, os.Args[2:])
 	case "bootstrap-plan":
 		err = bootstrapPreview(os.Args[2:])
+	case "prepare-bootstrap-input":
+		err = prepareBootstrap(os.Args[2:], os.Stdin)
+	case "prepare-remote-update", "seed-remote-index":
+		if len(os.Args) != 2 {
+			err = errors.New("unexpected catalog preparation arguments")
+			break
+		}
+		var report migrate.RemoteUpdatePreparation
+		report, err = migrate.RunQualifiedRemoteUpdatePrepare(ctx, action == "seed-remote-index")
+		if err == nil {
+			err = printJSON(report)
+		}
 	case "run-component-job":
 		err = runComponentJob(ctx, os.Args[2:])
 	case "run-job", "run-job-fixture":
 		err = runQueuedJob(ctx, action, os.Args[2:])
 	case "preflight", "install-plan":
 		err = installPreview(ctx, action, os.Args[2:])
+	case "acquire-direct":
+		err = acquireDirect(ctx, os.Args[2:])
 	case "inspect-legacy", "snapshot-fixture", "restore-fixture":
 		err = legacy(ctx, action, os.Args[2:])
 	default:

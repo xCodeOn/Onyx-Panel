@@ -21,6 +21,9 @@ type immutableAsset struct {
 var staticAssets sync.Map
 
 func loadAsset(name string) (immutableAsset, error) {
+	if dashboardFontFile(name) {
+		return immutableAsset{}, fmt.Errorf("external dashboard font must use verified renderer provider")
+	}
 	if cached, ok := staticAssets.Load(name); ok {
 		return cached.(immutableAsset), nil
 	}
@@ -146,7 +149,9 @@ func (r *Renderer) ServeAsset(w http.ResponseWriter, req *http.Request) bool {
 	if file != "" {
 		a := r.css
 		var e error
-		if file != "app.css" {
+		if dashboardFontFile(file) {
+			a, e = r.fonts.get(file)
+		} else if file != "app.css" {
 			a, e = loadAsset(file)
 		}
 		if e != nil && strings.HasPrefix(file, "flags/") {

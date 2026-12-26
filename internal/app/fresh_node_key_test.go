@@ -14,6 +14,7 @@ import (
 	"github.com/xCodeOn/Onyx-Panel/next/internal/auth"
 	"github.com/xCodeOn/Onyx-Panel/next/internal/migrate"
 	"github.com/xCodeOn/Onyx-Panel/next/internal/store"
+	"github.com/xCodeOn/Onyx-Panel/next/internal/ui"
 )
 
 func TestFreshBootstrapNodeAPIKeyAuthenticatesWithoutMutation(t *testing.T) {
@@ -64,6 +65,7 @@ func TestFreshBootstrapNodeAPIKeyAuthenticatesWithoutMutation(t *testing.T) {
 	if e != nil || before.Mode().Perm() != 0600 {
 		t.Fatal("node key mode", e)
 	}
+	stageFixtureDashboardFonts(t, root)
 	cfg := Config{Root: root, Paths: store.Under(root), Prefix: in.PanelPath, Domain: in.Domain, Version: "4.0.0-candidate", Lifetime: context.Background()}
 	if e = ValidateCandidate(cfg); e != nil {
 		t.Fatal(e)
@@ -97,19 +99,20 @@ func TestFreshBootstrapNodeAPIKeyAuthenticatesWithoutMutation(t *testing.T) {
 	// paths. Missing key must never be silently created or permit readiness.
 	strict := cfg
 	strict.Root = "/"
-	if e = ValidateCandidate(strict); e != nil {
+	fixtureRenderer := func(path, version string) (*ui.Renderer, error) { return ui.NewForRoot(path, version, root) }
+	if e = validateCandidateWithRenderer(strict, fixtureRenderer); e != nil {
 		t.Fatal(e)
 	}
-	if _, e = New(strict); e != nil {
+	if _, e = newWithRenderer(strict, fixtureRenderer); e != nil {
 		t.Fatal(e)
 	}
 	if e = os.Remove(path); e != nil {
 		t.Fatal(e)
 	}
-	if e = ValidateCandidate(strict); e == nil {
+	if e = validateCandidateWithRenderer(strict, fixtureRenderer); e == nil {
 		t.Fatal("production candidate accepted missing node key")
 	}
-	if _, e = New(strict); e == nil {
+	if _, e = newWithRenderer(strict, fixtureRenderer); e == nil {
 		t.Fatal("production app accepted missing node key")
 	}
 	if _, e = os.Lstat(path); !os.IsNotExist(e) {

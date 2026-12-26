@@ -405,6 +405,15 @@ func (e FreshInstallEngine) prepare(ctx context.Context, req FreshInstallRequest
 	if er != nil || len(verified.Missing) != 0 {
 		return p, errors.New("complete signed fresh offline bundle required")
 	}
+	if er = verifyOfflineWebRelayQualification(req.Source.Directory, req.Input.QualificationPublicKey, id, SourceFresh, m.Version, verified.WebRelaySHA256, verified.WebRelayToolchain, WebRelayInstallNative); er != nil {
+		return p, er
+	}
+	if er = verifyOfflineExternalAssetsQualification(req.Source.Directory, req.Input.QualificationPublicKey, id, m); er != nil {
+		return p, er
+	}
+	if er = verifyOfflineDashboardFontQualification(req.Source.Directory, req.Input.QualificationPublicKey, id, SourceFresh, m.Version); er != nil {
+		return p, er
+	}
 	payloads, er := stageFreshAssets(ctx, stage, plan, m, req.Source)
 	if er != nil {
 		return p, er

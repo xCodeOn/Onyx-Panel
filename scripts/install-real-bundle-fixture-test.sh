@@ -13,9 +13,9 @@ TMP=$(mktemp -d /tmp/onyx-full-asset-qa.XXXXXX)
 trap 'rm -rf -- "$TMP"' EXIT
 ROOT="$TMP/install"; mkdir -m700 "$ROOT"; touch "$ROOT/.onyx-fixture"
 "$UPDATER" keygen --public "$TMP/lab.pub" --private "$TMP/lab.key"
-mkdir -p "$TMP/p1/files/bin" "$TMP/p1/files/assets/mtproxy"
-for f in onyx-panel onyx-updater onyx-helper; do cp -p -- "$ASSETS/bin/$f" "$TMP/p1/files/bin/$f"; done
-for f in tproxy-server-52a5feb.tar.gz caddy_2.11.4_linux_amd64.tar.gz mtproto-proxy-linux-amd64 tproxy-server-linux-amd64 mtproxy/proxy-secret mtproxy/proxy-multi.conf Xray-linux-64.zip OpenFlux-linux-amd64 amneziawg-go-linux-amd64 awg-linux-amd64 awg-quick-linux-amd64 sing-box-stats-linux-amd64; do cp -p -- "$ASSETS/assets/$f" "$TMP/p1/files/assets/$f"; done
+mkdir -p "$TMP/p1/files/bin" "$TMP/p1/files/assets/mtproxy" "$TMP/p1/files/assets/ui-fonts"
+for f in onyx-panel onyx-updater onyx-helper onyx-web-relay; do cp -p -- "$ASSETS/bin/$f" "$TMP/p1/files/bin/$f"; done
+for f in ui-fonts/dashboard-sans-normal.woff2 ui-fonts/dashboard-sans-semibold.woff2 caddy_2.11.4_linux_amd64.tar.gz mtproto-proxy-linux-amd64 mtproxy/proxy-secret mtproxy/proxy-multi.conf Xray-linux-64.zip OpenFlux-linux-amd64 amneziawg-go-linux-amd64 awg-linux-amd64 awg-quick-linux-amd64 sing-box-stats-linux-amd64; do cp -p -- "$ASSETS/assets/$f" "$TMP/p1/files/assets/$f"; done
 cp -- "$HERE/../LICENSE" "$TMP/p1/files/LICENSE"; chmod 644 "$TMP/p1/files/LICENSE"
 sign() { "$UPDATER" sign --directory "$TMP/p$1/files" --version "4.0.$(($1-1))-lab" --sequence "$1" --private "$TMP/lab.key" --manifest "$TMP/p$1/manifest.json" --signature "$TMP/p$1/manifest.sig" --service bin/onyx-panel=onyx-panel; }
 common=(--updater "$UPDATER" --release-root "$ROOT" --public-key "$TMP/lab.pub")
@@ -24,6 +24,7 @@ bash "$HERE/install.sh" --fixture "${common[@]}" --package "$TMP/p1" > "$TMP/ins
 old=$(readlink "$ROOT/current")
 test -x "$ROOT/current/bin/onyx-panel"
 cmp "$ROOT/current/bin/onyx-panel" "$TMP/p1/files/bin/onyx-panel"
+cmp "$ROOT/current/bin/onyx-web-relay" "$TMP/p1/files/bin/onyx-web-relay"
 cmp "$ROOT/current/assets/Xray-linux-64.zip" "$TMP/p1/files/assets/Xray-linux-64.zip"
 echo 'PASS actual signed artifact fixture installation'
 mkdir -p "$TMP/p2/files/docs"; cp -pr -- "$TMP/p1/files/." "$TMP/p2/files/"
@@ -33,6 +34,7 @@ find "$TMP/p2/files" -type f ! -path '*/docs/lab-note.txt' -delete
 bash "$HERE/install.sh" --fixture "${common[@]}" --package "$TMP/p2" > "$TMP/update.log"
 newer=$(readlink "$ROOT/current"); test "$old" != "$newer"
 cmp "$ROOT/current/bin/onyx-panel" "$TMP/p1/files/bin/onyx-panel"
+cmp "$ROOT/current/bin/onyx-web-relay" "$TMP/p1/files/bin/onyx-web-relay"
 cmp "$ROOT/current/assets/Xray-linux-64.zip" "$TMP/p1/files/assets/Xray-linux-64.zip"
 grep -q 'Lab update 2' "$ROOT/current/docs/lab-note.txt"
 echo 'PASS actual signed artifact changed-only fixture update'

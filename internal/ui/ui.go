@@ -10,7 +10,13 @@ import (
 	"unicode/utf16"
 )
 
-//go:embed assets templates
+// Exact app asset allowlist: dashboard fonts are a separately provisioned
+// verified component, never included by an assets-directory wildcard.
+//
+//go:embed assets/app.js assets/app.css assets/public.css assets/icons.json assets/translation.json assets/translation-rules.json
+//go:embed assets/granny.gif assets/onyx-favicon.png assets/onyx-logo.png assets/onyx-logo-192.png assets/onyx-logo-512.png assets/onyx-logo-maskable.png
+//go:embed assets/flags assets/fonts/manrope-cyrillic-wght-normal.woff2 assets/fonts/manrope-latin-wght-normal.woff2
+//go:embed assets/fonts/jetbrains-mono-cyrillic-wght-normal.woff2 assets/fonts/jetbrains-mono-latin-wght-normal.woff2 templates
 var files embed.FS
 
 var htmlEsc = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;", "'", "&#x27;")
@@ -48,13 +54,35 @@ type Renderer struct {
 	icons         map[string]string
 	compiled      map[string][]templatePiece
 	css           immutableAsset
+	fonts         *DashboardFonts
 }
 
-func New(path, version string) (*Renderer, error) {
+// New is the production constructor and uses the fixed trusted component.
+func New(path, version string) (*Renderer, error) { return NewForRoot(path, version, "/") }
+
+// NewForRoot preloads the verified component before constructing the view. A
+// fixture caller must explicitly supply its staged root; it never consults the
+// actual host's installed fonts.
+func NewForRoot(path, version, root string) (*Renderer, error) {
 	if !validPath.MatchString(path) || strings.Contains(path, "/../") || strings.HasSuffix(path, "/..") || !validToken.MatchString(version) {
 		return nil, fmt.Errorf("unsafe panel path or version")
 	}
-	r := &Renderer{path: path, version: version, templates: map[string]string{}, compiled: map[string][]templatePiece{}}
+	fonts, e := LoadDashboardFonts(root)
+	if e != nil {
+		return nil, e
+	}
+	return NewWithDashboardFonts(path, version, fonts)
+}
+
+// NewWithDashboardFonts only accepts an already validated immutable pair.
+func NewWithDashboardFonts(path, version string, fonts *DashboardFonts) (*Renderer, error) {
+	if !validPath.MatchString(path) || strings.Contains(path, "/../") || strings.HasSuffix(path, "/..") || !validToken.MatchString(version) {
+		return nil, fmt.Errorf("unsafe panel path or version")
+	}
+	if !fonts.valid() {
+		return nil, fmt.Errorf("dashboard font component unavailable")
+	}
+	r := &Renderer{path: path, version: version, templates: map[string]string{}, compiled: map[string][]templatePiece{}, fonts: fonts}
 	entries, _ := files.ReadDir("templates")
 	for _, e := range entries {
 		b, err := files.ReadFile("templates/" + e.Name())

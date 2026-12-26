@@ -11,6 +11,7 @@ import (
 	"github.com/xCodeOn/Onyx-Panel/next/internal/update"
 	"io"
 	"net"
+	"net/http"
 	"os"
 	"os/exec"
 	"os/user"
@@ -259,6 +260,18 @@ func (r *liveFreshRuntime) exec(ctx context.Context, exe string, args []string, 
 		verified = f
 		defer verified.Close()
 		execPath = "/proc/self/fd/3"
+	} else if exe == WebRelayInstallPath {
+		digest, exists := r.expected[exe]
+		if !exists {
+			return "", errors.New("native WEB relay digest not staged")
+		}
+		f, e := preflightBinary(exe, digest, maxWebRelaySize)
+		if e != nil {
+			return "", e
+		}
+		verified = f
+		defer verified.Close()
+		execPath = "/proc/self/fd/3"
 	}
 	cmd := exec.CommandContext(ctx, execPath, args...)
 	if verified != nil {
@@ -402,6 +415,7 @@ func (r *liveFreshRuntime) Validate(ctx context.Context, p BootstrapPlan) error 
 		path string
 		args []string
 	}{
+		{WebRelayInstallPath, []string{"-check", "-config", "/etc/tproxy-server/config.json", "-profiles-file", "/etc/tproxy-server/profiles.json"}},
 		{"/usr/local/bin/caddy", []string{"validate", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"}},
 		{"/opt/onyx-panel/xray/xray", []string{"run", "-test", "-config", "/etc/onyx-panel-xray/config.json"}},
 		{TUICCorePath, []string{"check", "-c", "/etc/onyx-panel-tuic/config.json"}},
@@ -514,6 +528,9 @@ func (r *liveFreshRuntime) Health(ctx context.Context, phase, domain, version, d
 	if domain != r.input.Domain || !r.permit.Allows(version, digest) {
 		return errors.New("fresh health candidate identity mismatch")
 	}
+	if e := r.probeNativeWebRelay(ctx); e != nil {
+		return e
+	}
 	switch phase {
 	case "candidate":
 		return r.ctl.probe(ctx, verifiedUpdateRelease{version, digest}, "/__candidate-health")
@@ -522,6 +539,68 @@ func (r *liveFreshRuntime) Health(ctx context.Context, phase, domain, version, d
 	}
 	return errors.New("unknown fresh readiness stage")
 }
+
+// Verify the exact staged relay is running and answers the private readiness
+// endpoint after its local profile backends are available. This is a startup
+// integrity/health check, not a proof of Telegram carrier parity.
+func (r *liveFreshRuntime) probeNativeWebRelay(ctx context.Context) error {
+	digest := r.expected[WebRelayInstallPath]
+	if !relayDigestValid(digest) {
+		return errors.New("native WEB relay staged digest unavailable")
+	}
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	client := &http.Client{Transport: &http.Transport{Proxy: nil, DialContext: (&net.Dialer{Timeout: time.Second}).DialContext, DisableKeepAlives: true, DisableCompression: true}, Timeout: 2 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
+	defer client.CloseIdleConnections()
+	pid := func() (int, error) {
+		raw, e := r.exec(ctx, SystemctlPath, []string{"--no-pager", "--no-ask-password", "show", "--property=ActiveState", "--property=MainPID", "tproxy-server.service"}, nil)
+		if e != nil {
+			return 0, e
+		}
+		s := map[string]string{}
+		for _, ln := range strings.Split(strings.TrimSpace(raw), "\n") {
+			k, v, b := strings.Cut(ln, "=")
+			if !b || s[k] != "" {
+				return 0, errors.New("invalid native WEB relay unit state")
+			}
+			s[k] = v
+		}
+		n, e := strconv.Atoi(s["MainPID"])
+		if e != nil || n <= 0 || s["ActiveState"] != "active" {
+			return 0, errors.New("native WEB relay not active")
+		}
+		hash, e := runningDigest(n)
+		if e != nil || hash != digest {
+			return 0, errors.New("native WEB relay running digest mismatch")
+		}
+		return n, nil
+	}
+	for {
+		n, e := pid()
+		if e == nil {
+			req, e := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:8081/readyz", nil)
+			if e != nil {
+				return e
+			}
+			resp, e := client.Do(req)
+			if e == nil {
+				b, readErr := io.ReadAll(io.LimitReader(resp.Body, 65))
+				resp.Body.Close()
+				if readErr == nil && resp.StatusCode == http.StatusOK && string(b) == "ok\n" {
+					if after, e := pid(); e == nil && after == n {
+						return nil
+					}
+				}
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return errors.New("native WEB relay readiness or process identity verification failed")
+		case <-time.After(250 * time.Millisecond):
+		}
+	}
+}
+
 func (r *liveFreshRuntime) nftTables(ctx context.Context) (map[string]bool, error) {
 	raw, e := r.exec(ctx, "/usr/sbin/nft", []string{"-j", "list", "tables"}, nil)
 	if e != nil {
@@ -672,12 +751,23 @@ func NewQualifiedFreshInstaller(req FreshInstallRequest) (FreshInstallEngine, er
 	if _, e := RenderBootstrap(req.Input); e != nil {
 		return zero, e
 	}
-	m, _, e := req.Release.Verify(req.Input.ReleasePublicKey)
+	m, releaseID, e := req.Release.Verify(req.Input.ReleasePublicKey)
 	if e != nil {
 		return zero, e
 	}
 	panel, e := qualifiedUpdateManifest(m)
 	if e != nil {
+		return zero, e
+	}
+	relay, e := exactWebRelayArtifact(m)
+	if e != nil {
+		return zero, e
+	}
+	toolchain, e := verifyNativeWebRelayArtifact(context.Background(), req.Source, relay)
+	if e != nil {
+		return zero, e
+	}
+	if e = verifyOfflineWebRelayQualification(req.Source.Directory, req.Input.QualificationPublicKey, releaseID, SourceFresh, m.Version, relay.SHA256, toolchain, WebRelayInstallNative); e != nil {
 		return zero, e
 	}
 	if e = candidateReceipt(req.Qualification, req.Input.QualificationPublicKey, SourceFresh, m.Version, panel.SHA256); e != nil {

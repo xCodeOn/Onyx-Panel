@@ -122,6 +122,7 @@ func TestPinnedCaddyBootstrapFixture(t *testing.T) {
 			t.Fatal("adapted config lost expected route/header/transport:", v)
 		}
 	}
+	assertAdaptedBridgeCaddyRoute(t, config)
 	stdout, stderr, e := run("validate", "--config", "/tmp/etc/caddy/Caddyfile", "--adapter", "caddyfile")
 	if e != nil {
 		t.Fatalf("pinned Caddy validate failed: %v\n%s\n%s", e, stderr, stdout)

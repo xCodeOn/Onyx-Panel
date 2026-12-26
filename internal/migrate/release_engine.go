@@ -197,6 +197,9 @@ func (e ReleaseMigrationEngine) Apply(ctx context.Context, request ReleaseMigrat
 	}
 	binarySHA := ""
 	for _, a := range manifest.Files {
+		if legacyRelayArtifact(a) {
+			return p, errors.New("historical relay payload cannot accompany a panel migration")
+		}
 		if a.Service != "" && a.Service != "onyx-panel" && a.Service != PanelService {
 			return p, errors.New("initial migration cannot include service-tagged core changes")
 		}
@@ -218,6 +221,19 @@ func (e ReleaseMigrationEngine) Apply(ctx context.Context, request ReleaseMigrat
 	if _, err = e.base().load(); !errors.Is(err, os.ErrNotExist) {
 		return p, errors.New("legacy fixture migration receipt already exists")
 	}
+	if e.Root == "/" {
+		f, ok := request.Fetcher.(update.DirectoryFetcher)
+		if !ok {
+			return p, errors.New("trusted local offline migration package required")
+		}
+		if err = verifyLegacyRelayPreservation(ctx, f, manifest, id, e.QualificationKey); err != nil {
+			return p, err
+		}
+		if err = verifyLegacyDashboardFontProvision(ctx, f, manifest, id, e.QualificationKey); err != nil {
+			return p, err
+		}
+	}
+
 	old, err := update.InspectLegacy(e.Root)
 	if err != nil || old.Version != LegacyVersion || len(old.Issues) > 0 || old.FilesPresent != old.FilesRequired {
 		return p, errors.New("legacy structure preflight failed")

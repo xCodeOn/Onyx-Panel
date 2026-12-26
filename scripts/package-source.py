@@ -17,12 +17,31 @@ TOP_FILES = {
     "LICENSE", "README.md", "README.en.md", "README-RU.md", "go.mod", "go.sum",
     "onyx-panel-graphite.svg", "onyx-panel-white.svg", "install.sh",
 }
-TOP_DIRS = {"cmd", "docs", "internal", "scripts", "test", "vendor"}
+TOP_DIRS = {"cmd", "compat", "docs", "font-component", "internal", "scripts", "test", "vendor"}
 EXCLUDED_DIRS = {".git", ".svn", ".hg", ".cache", "__pycache__", ".pytest_cache", "qa", "node_modules", "coverage", "build", "dist", "bin", ".onyx-system-runtime", ".onyx-fixture"}
 # `vendor/.../binpb` is an intentional protobuf source fixture; no host DB,
 # downloaded archives, keys, compiled executables or runtime logs are source.
-EXCLUDED_SUFFIXES = {".pem", ".key", ".pfx", ".p12", ".tar", ".tgz", ".gz", ".zip", ".log", ".sqlite", ".db", ".exe", ".dll", ".so", ".dylib", ".o", ".pyc", ".test", ".bin"}
-PRIVATE_NAMES = {".env", "session.key", "api.key", "users.json", "data.json", "config.local.json", "manifest.sig", "qualification.sig", "release.key", "qualification.key", "credentials.json"}
+EXCLUDED_SUFFIXES = {".pem", ".key", ".pfx", ".p12", ".tar", ".tgz", ".gz", ".zip", ".log", ".sqlite", ".db", ".exe", ".dll", ".so", ".dylib", ".o", ".pyc", ".test", ".bin", ".deb", ".udeb", ".rpm", ".apk", ".xz", ".zst", ".bz2", ".7z", ".rar", ".iso", ".qcow2", ".img", ".sig", ".pub", ".a"}
+# Only first-party reviewed candidate bridge files are included; not an
+# installed service or historical Python application source.
+# Exactly the existing separately identified private AGPL component, never
+# arbitrary font data added to or read into the MIT application binary.
+FONT_CANDIDATE_FILES = {
+    "font-component/dashboard-sans-normal.woff2",
+    "font-component/dashboard-sans-semibold.woff2",
+    "font-component/dashboard-sans-LICENSE.txt",
+    "font-component/README.md",
+}
+COMPAT_CANDIDATE_FILES = {
+    "compat/legacybridge/README.md",
+    "compat/legacybridge/onyx-panel-migration.service.example",
+    "compat/legacybridge/onyx-panel-update.example",
+    "compat/legacybridge/onyx_legacy_bridge.py",
+    "compat/legacybridge/prepare_worker.py",
+    "compat/legacybridge/test_adapter.py",
+    "compat/legacybridge/test_release_tag.py",
+}
+PRIVATE_NAMES = {".env", "session.key", "api.key", "users.json", "data.json", "config.local.json", "manifest.sig", "qualification.sig", "release.key", "qualification.key", "credentials.json", "release-index.json", "release-index.sig", "release-checkpoint.json", "external-assets-qualification.json", "dashboard-fonts-qualification.json", "web-relay-qualification.json", "core-qualification.json"}
 SECRET_PATTERNS = {
     "github-access-token": rb"(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{40,255})",
     "pem-private-key-data": rb"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED |DSA )?PRIVATE KEY-----\r?\n[A-Za-z0-9+/=]{40,}",
@@ -33,7 +52,7 @@ SECRET_PATTERNS = {
 }
 MAX_FILE = 16 * 1024 * 1024
 MAX_TOTAL = 96 * 1024 * 1024
-PREFIX = "Onyx-Panel-4.0.0-candidate-Source"
+PREFIX = "Onyx-Panel-4.0.0-Source"
 EPOCH = (1980, 1, 1, 0, 0, 0)
 
 
@@ -58,6 +77,11 @@ def read_regular(path: Path, rel: str) -> bytes:
         raise ValueError(f"source changed during read: {rel}")
     if data.startswith(b"\x7fELF") or data[:4] in (b"\xca\xfe\xba\xbe", b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe"):
         raise ValueError(f"compiled native binary in source: {rel}")
+    # Disguised package/archive files are not source. This includes Debian ar
+    # packages, rpm magic, compressed payloads and local VM images, even when
+    # renamed to .dat or .txt. Known protobuf fixtures remain admitted.
+    if data.startswith((b"!<arch>\n", b"!<thin>\n", b"\xed\xab\xee\xdb", b"PK\x03\x04", b"PK\x05\x06", b"\x1f\x8b", b"\xfd7zXZ\x00", b"\x28\xb5\x2f\xfd", b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07", b"QFI\xfb")):
+        raise ValueError(f"compiled package or archive in source: {rel}")
     for kind, pattern in SECRET_PATTERNS.items():
         if re.search(pattern, data):
             raise ValueError(f"possible {kind} in source file: {rel}")
@@ -97,6 +121,12 @@ def collect() -> tuple[list[tuple[str, int, bytes]], list[str]]:
                 path = folder / file
                 rel = path.relative_to(ROOT).as_posix()
                 clean_rel(rel)
+                if rel.startswith("font-component/") and rel not in FONT_CANDIDATE_FILES:
+                    raise ValueError(f"unreviewed separate font component file: {rel}")
+                if rel.startswith("compat/") and rel not in COMPAT_CANDIDATE_FILES:
+                    raise ValueError(f"unreviewed legacy compatibility file in candidate: {rel}")
+                if any(part.lower().startswith(("tproxy-server", "tproxy_server")) for part in PurePosixPath(rel).parts):
+                    raise ValueError(f"historical relay payload path in source: {rel}")
                 if file in PRIVATE_NAMES or file.startswith((".env.", ".onyx-")) or path.suffix.lower() in EXCLUDED_SUFFIXES:
                     excluded.append(rel)
                     continue
@@ -107,9 +137,9 @@ def collect() -> tuple[list[tuple[str, int, bytes]], list[str]]:
         raise ValueError("duplicate or oversized source payload")
     # Keep explicit native build, test, vendor and visual artifacts. A hollow
     # archive cannot pass by omitting the actual implementation or branding.
-    required = {"cmd/onyx-panel/main.go", "cmd/onyx-updater/main.go", "cmd/onyx-helper/main.go", "scripts/install.sh", "scripts/package-source.py", "vendor/modules.txt", "test/contract/baseline-manifest.json", "docs/screenshots/dashboard.png", "docs/screenshots/login.png", "vendor/google.golang.org/grpc/LICENSE", "vendor/google.golang.org/grpc/NOTICE.txt"}
+    required = {"cmd/onyx-panel/main.go", "cmd/onyx-updater/main.go", "cmd/onyx-helper/main.go", "cmd/onyx-web-relay/main.go", "internal/webrelay/config.go", "internal/webrelay/session.go", "internal/webrelay/transport.go", "internal/webrelay/bridge.go", "docs/WEB-RELAY-RELEASE-CONTRACT.md", "docs/SIGNED-RELEASE-INDEX.md", "docs/NATIVE-REMOTE-UPDATE-RU.md", "internal/update/release_index.go", "internal/update/release_index_fetch.go", "internal/update/release_checkpoint_linux.go", "internal/update/release_artifact_stage_linux.go", "internal/update/release_stage_fetcher_linux.go", "internal/migrate/remote_update_prepare.go", "docs/licenses/ui/URW-COPYING.txt", "docs/licenses/ui/OFL-Manrope-4.504.txt", "docs/licenses/ui/OFL-JetBrainsMono-2.211.txt", "scripts/install.sh", "scripts/package-source.py", "vendor/modules.txt", "test/contract/baseline-manifest.json", "docs/screenshots/dashboard.png", "docs/screenshots/login.png", "vendor/google.golang.org/grpc/LICENSE", "vendor/google.golang.org/grpc/NOTICE.txt"}
     present = {rel for rel, _, _ in entries}
-    if not required <= present:
+    if not (required | COMPAT_CANDIDATE_FILES | FONT_CANDIDATE_FILES) <= present:
         raise ValueError("source package is missing required source/metadata")
     return entries, sorted(excluded)
 

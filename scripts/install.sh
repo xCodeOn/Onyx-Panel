@@ -17,6 +17,10 @@ QUALIFICATION_SIGNATURE=''
 QUALIFICATION_KEY=''
 EXPECT=''
 BOOTSTRAP_INPUT=''
+ACQUISITION_STAGE=''
+MODE_COUNT=0
+declare -A ARG_SEEN=()
+select_mode(){ MODE="$1"; MODE_COUNT=$((MODE_COUNT+1)); }
 UPDATER="$BASE/bin/onyx-updater"
 UPDATER_SHA256=''
 UPDATER_EMBEDDED=0
@@ -83,6 +87,11 @@ Onyx Next — безопасный предварительный установ
   --backup        Проверить явно указанный архив Onyx без распаковки.
   --qualification --qualification-signature --qualification-key
                   Отдельная подписанная квалификация точного бинарника.
+  --acquire-direct --stage /tmp/onyx-private/files
+                  Подготовка только подписанных внешних файлов из разрешённых
+                  источников. Нужны --package (метаданные), --public-key,
+                  --qualification-key, --updater и --updater-sha256.
+                  Не устанавливает панель и не активирует службы.
   --dry-run       Только проверка состояния и подписанный план обновления.
   --inspect       Только локальная предварительная проверка 3.1.5.
   --fixture       Прогон транзакционного механизма в отдельном приватном /tmp.
@@ -102,28 +111,34 @@ Onyx Next — безопасный предварительный установ
                   сам скрипт или используйте доверенный локальный исходный комплект.
   --help          Справка.
 
-Установщик ничего не загружает из GitHub и не запускает сборку на VPS.
+В режимах установки и планирования используются только локальные файлы.
+Только отдельный --acquire-direct загружает разрешённые подписанные файлы;
+сборка на VPS не запускается.
 Закрытый ключ отсутствует в пакете, открытый ключ должен быть получен
 владельцем независимо от пакета релиза.
 HELP
 }
 while (($#)); do
     case "$1" in
-      --preflight) MODE=preflight; shift ;;
-      --bootstrap-plan) MODE=bootstrap-plan; shift ;;
-      --plan-fresh) MODE=install-plan; EXPECT=fresh-install; shift ;;
-      --plan-migration) MODE=install-plan; EXPECT=migrate-3.1.5; shift ;;
-      --plan-update) MODE=install-plan; EXPECT=update-next; shift ;;
-      --dry-run) MODE=plan; shift ;;
-      --inspect) MODE=inspect; shift ;;
-      --fixture) MODE=fixture; shift ;;
-      --migrate) MODE=migrate; shift ;;
-      --recover-migration) MODE=recover-migration; shift ;;
-      --install) MODE=install-fresh; shift ;;
-      --recover-fresh) MODE=recover-fresh; shift ;;
-      --legacy-prefix|--package|--public-key|--release-root|--updater|--updater-sha256|--backup|--qualification|--qualification-signature|--qualification-key|--bootstrap-input)
+      --acquire-direct) select_mode acquire-direct; shift ;;
+      --preflight) select_mode preflight; shift ;;
+      --bootstrap-plan) select_mode bootstrap-plan; shift ;;
+      --plan-fresh) select_mode install-plan; EXPECT=fresh-install; shift ;;
+      --plan-migration) select_mode install-plan; EXPECT=migrate-3.1.5; shift ;;
+      --plan-update) select_mode install-plan; EXPECT=update-next; shift ;;
+      --dry-run) select_mode plan; shift ;;
+      --inspect) select_mode inspect; shift ;;
+      --fixture) select_mode fixture; shift ;;
+      --migrate) select_mode migrate; shift ;;
+      --recover-migration) select_mode recover-migration; shift ;;
+      --install) select_mode install-fresh; shift ;;
+      --recover-fresh) select_mode recover-fresh; shift ;;
+      --legacy-prefix|--package|--public-key|--release-root|--updater|--updater-sha256|--backup|--qualification|--qualification-signature|--qualification-key|--bootstrap-input|--stage)
         [[ $# -ge 2 && -n "$2" ]] || die "Отсутствует значение параметра $1."
+        [[ ! ${ARG_SEEN[$1]+defined} ]] || die "Повторяющийся параметр."
+        ARG_SEEN[$1]=1
         case "$1" in
+          --stage) ACQUISITION_STAGE="$2" ;;
           --legacy-prefix) LEGACY_PREFIX="$2" ;;
           --package) PACKAGE="$2" ;;
           --public-key) PUBLIC_KEY="$2" ;;
@@ -141,6 +156,23 @@ while (($#)); do
       *) usage; die "Неизвестный параметр." ;;
     esac
 done
+((MODE_COUNT <= 1)) || die "Укажите только один режим."
+if [[ "$MODE" == acquire-direct ]]; then
+    for name in "${!ARG_SEEN[@]}"; do
+        case "$name" in
+            --package|--public-key|--qualification-key|--stage|--updater|--updater-sha256) ;;
+            *) die "Параметр недопустим для --acquire-direct." ;;
+        esac
+    done
+    for name in --package --public-key --qualification-key --stage --updater --updater-sha256; do
+        [[ ${ARG_SEEN[$name]+defined} ]] || die "Для --acquire-direct требуется $name."
+    done
+    for path in "$PACKAGE" "$PUBLIC_KEY" "$QUALIFICATION_KEY" "$ACQUISITION_STAGE" "$UPDATER"; do
+        [[ "$path" == /* ]] || die "Для --acquire-direct нужны абсолютные пути."
+    done
+elif [[ ${ARG_SEEN[--stage]+defined} ]]; then
+    die "--stage разрешён только в --acquire-direct."
+fi
 banner
 stage "Проверка комплекта"
 [[ -x "$UPDATER" ]] || die "Нет готового onyx-updater. Нужен собранный оффлайн-комплект; исходники собираются отдельно."
@@ -155,16 +187,38 @@ if [[ "$UPDATER_REAL" == "$BASE_REAL/files/"* ]] ||
     UPDATER_EMBEDDED=1
 fi
 UPDATER="$UPDATER_REAL"
-if [[ "$UPDATER_EMBEDDED" == 1 || "$MODE" == migrate || "$MODE" == recover-migration || "$MODE" == install-fresh || "$MODE" == recover-fresh ]]; then
+if [[ "$UPDATER_EMBEDDED" == 1 || "$MODE" == migrate || "$MODE" == recover-migration || "$MODE" == install-fresh || "$MODE" == recover-fresh || "$MODE" == acquire-direct ]]; then
     [[ "$UPDATER_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "Установка заблокирована: нужен независимо подтверждённый --updater-sha256."
 fi
 if [[ -n "$UPDATER_SHA256" ]]; then
     [[ "$UPDATER_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "Неверный формат SHA-256."
+    if [[ "$MODE" == acquire-direct ]]; then
+        # Run the same private snapshot whose digest was checked, not the
+        # mutable original path. Never obtain a trust key from the package.
+        ACQUISITION_WORK="$(mktemp -d -- /tmp/onyx-acquire-run.XXXXXXXX)" ||
+            die "Не удалось создать приватный каталог."
+        trap 'rm -rf -- "$ACQUISITION_WORK"' EXIT
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
+        cp -- "$UPDATER" "$ACQUISITION_WORK/onyx-updater" ||
+            die "Не удалось скопировать инструмент."
+        chmod 0700 -- "$ACQUISITION_WORK/onyx-updater"
+        UPDATER="$ACQUISITION_WORK/onyx-updater"
+    fi
     calculated="$(sha256sum -- "$UPDATER")"
     [[ "${calculated%% *}" == "$UPDATER_SHA256" ]] || die "SHA-256 инструмента не совпадает с доверенным значением."
 fi
 
 ok "Инструмент обновления найден."
+if [[ "$MODE" == acquire-direct ]]; then
+    stage "Подготовка подписанных внешних компонентов"
+    "$UPDATER" acquire-direct --package "$PACKAGE" --stage "$ACQUISITION_STAGE" \
+        --public-key "$PUBLIC_KEY" --qualification-key "$QUALIFICATION_KEY" ||
+        die "Не удалось подготовить подписанные файлы."
+    ok "Разрешённые файлы подготовлены. Панель не установлена, службы не запущены."
+    warn "Production-установка закрыта."
+    exit 0
+fi
 if [[ "$MODE" == bootstrap-plan ]]; then
     stage "Детерминированный план конфигураций"
     [[ -n "$BOOTSTRAP_INPUT" ]] || die "Укажите приватный входной файл --bootstrap-input."

@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/xCodeOn/Onyx-Panel/next/internal/components"
 	"github.com/xCodeOn/Onyx-Panel/next/internal/migrate"
@@ -147,6 +148,7 @@ type QualifiedLocalUpdateSource struct {
 	scheduler                    *ExternalUpdateScheduler
 	ReleaseKey, QualificationKey ed25519.PublicKey
 	CurrentVersion               string
+	CurrentManifestID            string
 	CurrentSequence              uint64
 }
 
@@ -166,8 +168,8 @@ func (s QualifiedLocalUpdateSource) List(ctx context.Context) ([]NativeRelease, 
 	if e != nil {
 		return nil, e
 	}
-	if len(entries) > 32 {
-		return nil, errors.New("too many qualified update packages")
+	if len(entries) > 512 {
+		return nil, errors.New("too many archived update package entries")
 	}
 	out := []NativeRelease{}
 	seen := map[uint64]string{}
@@ -181,6 +183,30 @@ func (s QualifiedLocalUpdateSource) List(ctx context.Context) ([]NativeRelease, 
 		dir := filepath.Join(base, ent.Name())
 		if e = qualifiedPackageDirectory(q, dir, true); e != nil {
 			return nil, e
+		}
+		var indexed *update.VerifiedReleaseIndex
+		if strings.HasPrefix(ent.Name(), "indexed-") {
+			if !updateHex(s.CurrentManifestID, 32) {
+				continue
+			}
+			ir, er := q.read(filepath.Join(dir, "release-index.json"), 16<<10, false)
+			if er != nil {
+				continue
+			}
+			is, er := q.read(filepath.Join(dir, "release-index.sig"), 64, false)
+			if er != nil {
+				continue
+			}
+			current := update.ReleaseIdentity{Version: s.CurrentVersion, Sequence: s.CurrentSequence, ManifestID: s.CurrentManifestID}
+			v, er := update.VerifyAcceptedReleaseIndex(ctx, q.path(migrate.NativeIndexCheckpointPath), update.SignedReleaseIndex{Index: ir, Signature: is}, s.ReleaseKey, time.Now(), current)
+			if er != nil {
+				continue
+			}
+			expected, er := update.IndexedPackageDirectoryName(v)
+			if er != nil || expected != ent.Name() {
+				continue
+			}
+			indexed = &v
 		}
 		b, e := q.read(filepath.Join(dir, "manifest.json"), 1<<20, false)
 		if e != nil {
@@ -199,13 +225,6 @@ func (s QualifiedLocalUpdateSource) List(ctx context.Context) ([]NativeRelease, 
 		if manifest.Sequence <= s.CurrentSequence {
 			continue
 		}
-		if old, ok := seen[manifest.Sequence]; ok {
-			if old != id {
-				return nil, errors.New("conflicting qualified update sequences")
-			}
-			continue
-		}
-		seen[manifest.Sequence] = id
 		panel, e := qualifiedPanelArtifact(manifest)
 		if e != nil {
 			return nil, e
@@ -218,6 +237,18 @@ func (s QualifiedLocalUpdateSource) List(ctx context.Context) ([]NativeRelease, 
 		if e != nil {
 			return nil, e
 		}
+		if indexed != nil {
+			if _, _, er := indexed.BindManifest(signed, s.ReleaseKey, qb, qs); er != nil {
+				continue
+			}
+		}
+		if old, ok := seen[manifest.Sequence]; ok {
+			if old != id {
+				return nil, errors.New("conflicting qualified update sequences")
+			}
+			continue
+		}
+		seen[manifest.Sequence] = id
 		receipt, e := (migrate.SignedManifest{Manifest: qb, Signature: qs}).Verify(s.QualificationKey)
 		if e != nil || receipt.Scope != migrate.ScopeProduction || receipt.Source != s.CurrentVersion || receipt.Target != manifest.Version || receipt.BinarySHA256 != panel.SHA256 {
 			return nil, errors.New("candidate qualification identity mismatch")
@@ -227,6 +258,9 @@ func (s QualifiedLocalUpdateSource) List(ctx context.Context) ([]NativeRelease, 
 			return nil, e
 		}
 		out = append(out, NativeRelease{Signed: signed, ArtifactsDir: artifacts})
+		if len(out) > 32 {
+			return nil, errors.New("too many eligible qualified update packages")
+		}
 	}
 	return out, nil
 }
@@ -290,7 +324,10 @@ func PrepareQualifiedUpdateControllers(ctx context.Context, i QualifiedUpdateCon
 		return nil, errors.New("current native panel identity not qualified")
 	}
 	out := &QualifiedUpdateControllers{Identity: identity}
-	out.Updates = &NativeUpdateCoordinator{Engine: update.Engine{Root: qualifiedReleaseTree, PublicKey: ed25519.PublicKey(releaseKey)}, Source: QualifiedLocalUpdateSource{scheduler: sched, ReleaseKey: ed25519.PublicKey(releaseKey), QualificationKey: ed25519.PublicKey(qualificationKey), CurrentVersion: identity.Version, CurrentSequence: identity.Sequence}, Scheduler: sched, StatusPath: qualifiedUpdateStatus, JobPath: migrate.NativeUpdateJobPath, CurrentVersion: identity.Version}
+	out.Updates = &NativeUpdateCoordinator{Engine: update.Engine{Root: qualifiedReleaseTree, PublicKey: ed25519.PublicKey(releaseKey)}, Source: QualifiedLocalUpdateSource{scheduler: sched, ReleaseKey: ed25519.PublicKey(releaseKey), QualificationKey: ed25519.PublicKey(qualificationKey), CurrentVersion: identity.Version, CurrentManifestID: identity.ID, CurrentSequence: identity.Sequence}, Scheduler: sched, StatusPath: qualifiedUpdateStatus, JobPath: migrate.NativeUpdateJobPath, CurrentVersion: identity.Version}
+	out.Updates.LegacyMigrationStatus = func() (store.Document, error) {
+		return legacyMigrationStatus(sched.read, identity)
+	}
 	client := &NativeComponentController{Root: "/", Commands: executor, Permit: i.Permit}
 	out.Components = components.New(componentDir+"/status.json", client)
 	worker := &NativeComponentController{Root: "/", Commands: executor, Permit: i.Permit}

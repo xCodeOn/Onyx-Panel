@@ -4,10 +4,10 @@
 set -Eeuo pipefail
 umask 077
 
-readonly SOURCE_URL='https://github.com/xCodeOn/Onyx-Panel/releases/download/v4.0.0-verified/Onyx-Panel-4.0.0-Updated-Source.zip'
-readonly SOURCE_SHA='d9284ea82af80b279282cf135b4b757907c1daed2838105020c0806afd46ad81'
-readonly SOURCE_SIZE=8098319
-readonly SOURCE_ROOT='Onyx-Panel-4.0.0-candidate-Source'
+readonly SOURCE_URL='https://github.com/xCodeOn/Onyx-Panel/releases/download/4.0.0/Onyx-Panel-4.0.0-Source.zip'
+readonly SOURCE_SHA='238308a1cea12d4fc2506c66920655439df6db99bb7832f267e75c998a566415'
+readonly SOURCE_SIZE=8419110
+readonly SOURCE_ROOT='Onyx-Panel-4.0.0-Source'
 
 usage() {
     cat <<'HELP'
@@ -89,7 +89,12 @@ esac
 [[ -z $ARCHIVE || -f $ARCHIVE ]] || die 'Локальная копия исходников не найдена.'
 [[ $(uname -s) == Linux && $(uname -m) == x86_64 ]] || die 'Поддерживается Linux x86_64.'
 for cmd in sha256sum unzip mktemp mkdir rm cp stat go; do command -v "$cmd" >/dev/null || die "Нет установленной команды $cmd."; done
-if [[ -z $ARCHIVE ]]; then command -v curl >/dev/null || die 'Нет curl; укажите локальный --source-archive.'; fi
+LOCAL_SOURCE=''
+if [[ -z $ARCHIVE && -n ${BASH_SOURCE[0]:-} && -f ${BASH_SOURCE[0]} ]]; then
+    maybe=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+    if [[ -f $maybe/go.mod && -d $maybe/vendor && -d $maybe/cmd/onyx-updater ]]; then LOCAL_SOURCE=$maybe; fi
+fi
+if [[ -z $ARCHIVE && -z $LOCAL_SOURCE ]]; then command -v curl >/dev/null || die 'Нет curl; укажите локальный --source-archive.'; fi
 
 # Trust exact pinned archive bytes, never a checksum downloaded alongside them.
 # No extraction, build or invocation before both size and digest match.
@@ -99,6 +104,11 @@ trap 'rm -rf -- "$WORK"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 ZIP="$WORK/source.zip"
+if [[ -n $LOCAL_SOURCE ]]; then
+    SOURCE=$LOCAL_SOURCE
+    printf 'Onyx: локальные исходники, доверяйте своему checkout.\n'
+else
+[[ "$SOURCE_SHA" != LOCAL_SOURCE_ONLY ]] || die 'Используйте закреплённый install.sh из main или запустите этот файл из распакованных исходников.'
 if [[ -n $ARCHIVE ]]; then
     [[ $(stat -c '%s' -- "$ARCHIVE") == "$SOURCE_SIZE" ]] || die 'Неверный размер source ZIP; сборка не запущена.'
     cp -- "$ARCHIVE" "$ZIP" || die 'Не удалось скопировать source ZIP.'
@@ -114,6 +124,7 @@ CHECK=$(sha256sum -- "$ZIP") || die 'Не удалось вычислить SHA-
 printf 'Onyx: SHA-256 exact source ZIP подтверждён.\n'
 unzip -q "$ZIP" -d "$WORK" || die 'Не удалось распаковать проверенный source ZIP.'
 SOURCE="$WORK/$SOURCE_ROOT"
+fi
 [[ -f $SOURCE/go.mod && -d $SOURCE/vendor && -d $SOURCE/cmd/onyx-updater ]] || die 'Неожиданная структура source ZIP.'
 
 # Build only the verifier/updater from authenticated source; never apt install,

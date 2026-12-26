@@ -40,10 +40,21 @@ func qualifiedUpdateServices(s []string) bool {
 func qualifiedUpdateManifest(m update.Manifest) (update.Artifact, error) {
 	var panel update.Artifact
 	required := map[string]bool{"bin/onyx-panel": false, "bin/onyx-updater": false, "bin/onyx-helper": false}
+	if _, e := exactDashboardFontArtifacts(m, false); e != nil {
+		return panel, e
+	}
 	if !versionPattern.MatchString(m.Version) {
 		return panel, errors.New("native version identity not qualified")
 	}
 	for _, a := range m.Files {
+		if legacyRelayArtifact(a) {
+			return panel, errors.New("historical WEB relay payload prohibited")
+		}
+		if a.Path == WebRelayArtifactPath {
+			if _, e := exactWebRelayArtifact(update.Manifest{Files: []update.Artifact{a}}); e != nil {
+				return panel, e
+			}
+		}
 		// Installation/maintenance of external components is a separate trusted
 		// transaction. Ordinary release updater never installs a host unit/core.
 		if a.Service != "" && a.Service != "onyx-panel" && a.Service != PanelService {
@@ -174,7 +185,7 @@ func readQualifiedUpdateRelease(dir string, releaseKey, qualificationKey ed25519
 		return out, e
 	}
 	for _, a := range m.Files {
-		if a.Path != "bin/onyx-panel" && a.Path != "bin/onyx-updater" && a.Path != "bin/onyx-helper" {
+		if a.Path != "bin/onyx-panel" && a.Path != "bin/onyx-updater" && a.Path != "bin/onyx-helper" && a.Path != WebRelayArtifactPath {
 			continue
 		}
 		path := filepath.Join(dir, a.Path)
@@ -519,6 +530,27 @@ func RunQualifiedUpdateJob(ctx context.Context) (update.WorkerReceipt, error) {
 		}
 		panel, e := qualifiedUpdateManifest(m)
 		if e != nil {
+			return e
+		}
+		// A conventional panel update cannot replace the independent executable
+		// in /usr/local/bin. Do not report a release whose manifest indicates
+		// different relay bytes unless a separate relay switch already ran.
+		relay, e := exactWebRelayArtifact(m)
+		if e != nil {
+			return e
+		}
+		installed, e := preflightBinary(WebRelayInstallPath, relay.SHA256, maxWebRelaySize)
+		if e != nil {
+			return errors.New("ordinary panel update cannot change the running WEB relay; a qualified supervised relay switch is required")
+		}
+		installed.Close()
+		if _, e = exactDashboardFontArtifacts(m, true); e != nil {
+			return e
+		}
+		if e = verifyInstalledDashboardFonts(); e != nil {
+			return e
+		}
+		if e = verifyIndexedWorkerSelection(ctx, engine, j, p, ctl.releaseKey); e != nil {
 			return e
 		}
 		if p.NoOp {

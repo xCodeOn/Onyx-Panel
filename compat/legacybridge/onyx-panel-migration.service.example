@@ -1,0 +1,14 @@
+# Candidate only; not installed by Onyx. Operator integrates only after approval.
+[Unit]
+Description=Onyx independently qualified one-time migration
+After=onyx-panel-web-update.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=/usr/bin/python3 -I -S /usr/local/lib/onyx-legacy-bridge/onyx_legacy_bridge.py job
+TimeoutStartSec=infinity
+NoNewPrivileges=true
+PrivateTmp=true

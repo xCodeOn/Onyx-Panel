@@ -122,6 +122,7 @@ type NativeUpdateCoordinator struct {
 	Scheduler                           NativeUpdateScheduler
 	StatusPath, JobPath, CurrentVersion string
 	Clock                               func() time.Time
+	LegacyMigrationStatus               func() (store.Document, error)
 }
 
 func (n *NativeUpdateCoordinator) now() time.Time {
@@ -378,6 +379,14 @@ func (n *NativeUpdateCoordinator) Check(ctx context.Context) (store.Document, er
 	if e := n.validate(); e != nil {
 		return nil, e
 	}
+	bridge, bridgeErr := n.legacyBridgeStatus()
+	if bridgeErr != nil {
+		return nil, bridgeErr
+	}
+	if legacyMigrationBlocks(bridge, n.now()) {
+		return bridge, nil
+	}
+
 	state, e := n.readState()
 	if e != nil {
 		return nil, e
@@ -417,6 +426,14 @@ func (n *NativeUpdateCoordinator) Start(ctx context.Context, target string) (sto
 	if e := n.validate(); e != nil {
 		return nil, e
 	}
+	bridge, bridgeErr := n.legacyBridgeStatus()
+	if bridgeErr != nil {
+		return nil, bridgeErr
+	}
+	if legacyMigrationBlocks(bridge, n.now()) {
+		return nil, errors.New("legacy migration not terminal; native update prohibited")
+	}
+
 	if n.Scheduler == nil {
 		return nil, errors.New("external updater not configured")
 	}
@@ -592,6 +609,16 @@ func (n *NativeUpdateCoordinator) Status(ctx context.Context) (store.Document, e
 	if e != nil {
 		return nil, e
 	}
+	bridge, bridgeErr := n.legacyBridgeStatus()
+	if bridgeErr != nil {
+		return nil, bridgeErr
+	}
+	// Before the first explicit native catalogue check, retain authoritative
+	// bridge success for the old UI polling across the service switch.
+	if bridge != nil && (legacyMigrationBlocks(bridge, n.now()) || len(state) == 0) {
+		return bridge, nil
+	}
+
 	if len(state) == 0 {
 		state = n.baselineStatus()
 		if current, ok, e := n.Engine.Current(); e == nil && ok {

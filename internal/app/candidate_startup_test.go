@@ -16,13 +16,14 @@ import (
 
 func TestCandidateValidationNeverCreatesKeys(t *testing.T) {
 	root := t.TempDir()
+	stageFixtureDashboardFonts(t, root)
 	p := store.Under(root)
 	for _, dir := range []string{p.StateDir, p.ConfigDir} {
 		if e := os.MkdirAll(dir, 0700); e != nil {
 			t.Fatal(e)
 		}
 	}
-	c := Config{Paths: p, Prefix: "/private", Version: "4.0.0-test", Domain: "example.com"}
+	c := Config{Paths: p, Root: root, Prefix: "/private", Version: "4.0.0-test", Domain: "example.com"}
 	if e := store.AtomicJSON(p.Data, store.Document{"admin": store.Document{"user": "admin", "hash": base64.StdEncoding.EncodeToString(make([]byte, 48))}}); e != nil {
 		t.Fatal(e)
 	}

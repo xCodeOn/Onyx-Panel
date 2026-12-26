@@ -2,7 +2,6 @@ package migrate
 
 import (
 	"archive/zip"
-	"compress/gzip"
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
@@ -33,6 +32,9 @@ type CoreAsset struct {
 	Group             string   `json:"group,omitempty"`
 	AdditionalMembers []string `json:"additional_members,omitempty"`
 	BaselineSHA256    string   `json:"baseline_sha256,omitempty"`
+	// NativeModule identifies a reproducibly-built first-party executable. The
+	// manifest binds its bytes; independent qualification binds the build digest.
+	NativeModule string `json:"native_module,omitempty"`
 }
 
 func BootstrapCoreAssets(tuicDigest string) []CoreAsset {
@@ -40,17 +42,18 @@ func BootstrapCoreAssets(tuicDigest string) []CoreAsset {
 		{Name: "Native panel", BundlePath: "bin/onyx-panel", TargetPath: NativePanelBinary, ArchiveMember: "", BaselineVersion: "", HashAlgorithm: "", Hash: ""},
 		{Name: "Native updater", BundlePath: "bin/onyx-updater", TargetPath: NativeUpdaterBinary, ArchiveMember: "", BaselineVersion: "", HashAlgorithm: "", Hash: ""},
 		{Name: "Native host helper", BundlePath: "bin/onyx-helper", TargetPath: "/opt/onyx-next/current/bin/onyx-helper"},
-		{Name: "Pinned relay source", BundlePath: "assets/tproxy-server-52a5feb.tar.gz", TargetPath: "", ArchiveMember: "", BaselineVersion: "52a5feb7fac38f68da5afef9cedd9b3bfc8473ca", HashAlgorithm: "sha256-uncompressed-tar", Hash: "af065b07c532236d6576edb7ed7f14f2fabc46b8029a75627f1a1e00cc132c9a"},
+		{Name: "Separate dashboard font Book", BundlePath: DashboardFontBookPath, TargetPath: DashboardFontsPath + "/dashboard-sans-normal.woff2", HashAlgorithm: "sha256", Hash: DashboardFontBookSHA256},
+		{Name: "Separate dashboard font Demi", BundlePath: DashboardFontDemiPath, TargetPath: DashboardFontsPath + "/dashboard-sans-semibold.woff2", HashAlgorithm: "sha256", Hash: DashboardFontDemiSHA256},
+		{Name: "Native WEB relay", BundlePath: WebRelayArtifactPath, TargetPath: WebRelayInstallPath, NativeModule: WebRelayCommandModule},
 		{Name: "Caddy", BundlePath: "assets/caddy_2.11.4_linux_amd64.tar.gz", TargetPath: "/usr/local/bin/caddy", ArchiveMember: "caddy", BaselineVersion: "2.11.4", HashAlgorithm: "sha512", Hash: "8220d1f013b6f27510247b2360c9e0ca9f018feebd82515f07635318b34ff9777ccc8fd0b6e6f2486ce3a33fe389fbb7db12d05baa474f4587509fb4f5ebf1c9"},
-		{Name: "MTProto", BundlePath: "assets/mtproto-proxy-linux-amd64", TargetPath: "/opt/MTProxy/objs/bin/mtproto-proxy", ArchiveMember: "", BaselineVersion: "f36d8af769ffaeac36978d38c2c0f6d1104c2137", HashAlgorithm: "sha256", Hash: "fe65da66fefc2501f7d7958044b222b313da25e7a025aa0df6a5236d14fa893a"},
-		{Name: "Relay", BundlePath: "assets/tproxy-server-linux-amd64", TargetPath: "/usr/local/bin/tproxy-server", ArchiveMember: "", BaselineVersion: "52a5feb7fac38f68da5afef9cedd9b3bfc8473ca", HashAlgorithm: "sha256", Hash: "5265aad5c26f88e1029ae5065017e628e1b6d62e15f95d559d1e2f2e79aaebe8"},
+		{Name: "MTProto", BundlePath: CleanMTProxyArtifactPath, TargetPath: "/opt/MTProxy/objs/bin/mtproto-proxy", ArchiveMember: "", BaselineVersion: CleanMTProxyVersion, HashAlgorithm: "sha256", Hash: CleanMTProxySHA256},
 		{Name: "Telegram public proxy config", BundlePath: "assets/mtproxy/proxy-secret", TargetPath: "/etc/mtproxy/proxy-secret", ArchiveMember: "", BaselineVersion: "", HashAlgorithm: "", Hash: ""},
 		{Name: "Telegram public multi config", BundlePath: "assets/mtproxy/proxy-multi.conf", TargetPath: "/etc/mtproxy/proxy-multi.conf", ArchiveMember: "", BaselineVersion: "", HashAlgorithm: "", Hash: ""},
 		{Name: "Xray", BundlePath: "assets/Xray-linux-64.zip", TargetPath: "/opt/onyx-panel/xray/xray", ArchiveMember: "xray", BaselineVersion: "26.7.28", HashAlgorithm: "sha256", Hash: "8195d909f1109b8f3d99eefe401a3c451d7bf4af71f24d3815420f77e5dd2a40"},
 		{Name: "OpenFlux", BundlePath: "assets/OpenFlux-linux-amd64", TargetPath: "/opt/onyx-panel/openflux/openflux", ArchiveMember: "", BaselineVersion: "1.0.0", HashAlgorithm: "sha256", Hash: "c90cb197e4ba7c288a55e864f707f53dc82695c6f66ebc42418aba5e05ad7d58"},
-		{Name: "AmneziaWG", BundlePath: "assets/amneziawg-go-linux-amd64", TargetPath: "/usr/local/bin/amneziawg-go", ArchiveMember: "", BaselineVersion: "v3.1.30260828", HashAlgorithm: "sha256", Hash: "9b8912d203ba7142c1957913047bb9efd6e02c173c1f3bf852c652b16aada60f"},
-		{Name: "AWG tools", BundlePath: "assets/awg-linux-amd64", TargetPath: "/usr/local/bin/awg", ArchiveMember: "", BaselineVersion: "v3.1.30260812", HashAlgorithm: "sha256", Hash: "23d29323258166183eeeb288c1f9f08b879f3707e54591b1bfb2402413f6d8d8"},
-		{Name: "AWG quick", BundlePath: "assets/awg-quick-linux-amd64", TargetPath: "/usr/local/bin/awg-quick", ArchiveMember: "", BaselineVersion: "v3.1.30260812", HashAlgorithm: "sha256", Hash: "f4bb0f5d63665ade87f0cb9f2185c43515cff09868637eb311f98f65a318722c"},
+		{Name: "AmneziaWG", BundlePath: CleanAWGArtifactPath, TargetPath: "/usr/local/bin/amneziawg-go", ArchiveMember: "", BaselineVersion: CleanAWGVersion, HashAlgorithm: "sha256", Hash: CleanAWGSHA256},
+		{Name: "AWG tools", BundlePath: CleanAWGToolsArtifactPath, TargetPath: "/usr/local/bin/awg", ArchiveMember: "", BaselineVersion: CleanAWGToolsVersion, HashAlgorithm: "sha256", Hash: CleanAWGToolsSHA256},
+		{Name: "AWG quick", BundlePath: CleanAWGQuickArtifactPath, TargetPath: "/usr/local/bin/awg-quick", ArchiveMember: "", BaselineVersion: CleanAWGToolsVersion, HashAlgorithm: "sha256", Hash: CleanAWGQuickSHA256},
 		{Name: "TUIC stats-enabled verified core", BundlePath: "assets/sing-box-stats-linux-amd64", TargetPath: TUICCorePath, ArchiveMember: "", BaselineVersion: "1.14.11", HashAlgorithm: "sha256", Hash: tuicDigest},
 	}
 	for i := range assets {
@@ -58,14 +61,15 @@ func BootstrapCoreAssets(tuicDigest string) []CoreAsset {
 		switch a.Name {
 		case "Caddy":
 			a.BaselineSHA256 = "527fbf917c39189a1e3b31d34fa955601680b2d5c8055d2a87b8b9588dec7bb9"
-		case "Pinned relay source":
-			a.BaselineSHA256 = "a5be20394fc01ce1cc985fd6469fff768fc45be94d24e7e2fa64676c12b48318"
 		}
 
 		if a.TargetPath != "" {
 			a.InstallMode = 0755
 			a.Owner = "root"
 			a.Group = "root"
+			if _, ok := dashboardFontPins()[a.BundlePath]; ok {
+				a.InstallMode = 0644
+			}
 			if a.TargetPath == "/etc/mtproxy/proxy-secret" || a.TargetPath == "/etc/mtproxy/proxy-multi.conf" {
 				a.InstallMode = 0640
 				a.Group = "mtproxy"
@@ -86,6 +90,8 @@ type BootstrapBundleReport struct {
 	FilesVerified     int      `json:"files_verified"`
 	ProductionAllowed bool     `json:"production_allowed"`
 	XrayCoreSHA256    string   `json:"xray_core_sha256,omitempty"`
+	WebRelaySHA256    string   `json:"web_relay_sha256,omitempty"`
+	WebRelayToolchain string   `json:"web_relay_toolchain,omitempty"`
 }
 
 func verifyBootstrapAsset(ctx context.Context, source update.DirectoryFetcher, a update.Artifact, pin CoreAsset) error {
@@ -95,27 +101,12 @@ func verifyBootstrapAsset(ctx context.Context, source update.DirectoryFetcher, a
 	}
 	defer r.Close()
 	// Stream at most signed size+1; the signed release hash always covers the
-	// exact compressed/payload object. Baseline tar pin additionally covers
-	// decompression with an independent expansion cap.
+	// exact compressed/payload object. Frozen baseline pins are checked separately.
 	h := sha256.New()
 	h512 := sha512.New()
 	limited := &io.LimitedReader{R: r, N: a.Size + 1}
 	tee := io.TeeReader(limited, io.MultiWriter(h, h512))
-	if pin.HashAlgorithm == "sha256-uncompressed-tar" {
-		gz, e := gzip.NewReader(tee)
-		if e != nil {
-			return errors.New("invalid pinned tar gzip")
-		}
-		rawHash := sha256.New()
-		n, e := io.Copy(rawHash, io.LimitReader(gz, 512<<20+1))
-		closeErr := gz.Close()
-		if e != nil || closeErr != nil || n > 512<<20 || hex.EncodeToString(rawHash.Sum(nil)) != pin.Hash {
-			return errors.New("pinned uncompressed tar digest mismatch")
-		}
-	}
-	// Count all compressed bytes, including unread trailer. For gzip path the
-	// reader above already hashed consumed bytes; verify signed byte count
-	// and digest, not only the compressed baseline digest.
+	// Verify the signed byte count and digest, not only a baseline digest.
 	if _, e = io.Copy(io.Discard, tee); e != nil {
 		return e
 	}
@@ -154,8 +145,17 @@ func VerifyBootstrapBundle(ctx context.Context, dir string, s update.SignedManif
 	}
 	p.ReleaseID = id
 	p.Version = manifest.Version
+	if _, err = exactDashboardFontArtifacts(manifest, false); err != nil {
+		return p, err
+	}
 	byPath := map[string]update.Artifact{}
 	for _, a := range manifest.Files {
+		if legacyRelayArtifact(a) {
+			return p, errors.New("historical WEB relay payload prohibited")
+		}
+		if err = validateCleanSourceArtifact(a); err != nil {
+			return p, err
+		}
 		byPath[a.Path] = a
 	}
 	source := update.DirectoryFetcher{Directory: dir}
@@ -175,6 +175,13 @@ func VerifyBootstrapBundle(ctx context.Context, dir string, s update.SignedManif
 		}
 		if err = verifyBootstrapAsset(ctx, source, a, pin); err != nil {
 			return p, fmt.Errorf("offline asset verification failed: %s", pin.Name)
+		}
+		if pin.NativeModule != "" {
+			p.WebRelayToolchain, err = verifyNativeWebRelayArtifact(ctx, source, a)
+			if err != nil {
+				return p, fmt.Errorf("offline native relay identity verification failed: %w", err)
+			}
+			p.WebRelaySHA256 = a.SHA256
 		}
 		if pin.Name == "Xray" {
 			p.XrayCoreSHA256, err = verifiedXrayArchiveMember(ctx, source, a)
@@ -199,7 +206,7 @@ func VerifyBootstrapBundle(ctx context.Context, dir string, s update.SignedManif
 		}
 		lower := strings.ToLower(a.Path)
 		public := a.Path == "README.md" || a.Path == "LICENSE" || strings.HasPrefix(a.Path, "docs/") || strings.HasPrefix(a.Path, "licenses/")
-		if !public || strings.Contains(lower, "secret") || strings.Contains(lower, "private") || strings.HasSuffix(lower, ".key") || strings.HasSuffix(lower, ".pem") || strings.HasSuffix(lower, ".json") {
+		if !public || strings.Contains(lower, "secret") || strings.Contains(lower, "private") || strings.HasSuffix(lower, ".key") || strings.HasSuffix(lower, ".pem") || strings.HasSuffix(lower, ".json") || legacyRelayArtifact(a) {
 			return p, errors.New("unexpected or private artifact in fresh offline release")
 		}
 		if err = verifyBootstrapAsset(ctx, source, a, CoreAsset{}); err != nil {

@@ -1,22 +1,26 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="onyx-panel-white.svg">
-    <img src="onyx-panel-graphite.svg" width="340" alt="Onyx Panel">
+    <img src="onyx-panel-graphite.svg" width="360" alt="Onyx Panel">
   </picture>
 </p>
 
-<p align="center"><b>Self-hosted VPN control panel for your VPS.</b><br>
-VLESS XHTTP + Reality · Hysteria2 · TUIC 5 · AmneziaWG 2.0/3.1 · MTProto · Telegram Web Proxy · OpenFlux · Panel cascades · Adblock</p>
+<h1 align="center">Onyx Panel 4.0.0 · Go Edition</h1>
+<p align="center"><b>One panel. Your VPS. Your rules.</b><br>
+Manage VPN connections, clients, subscriptions and network infrastructure<br>
+with a familiar interface and a new native Go engine.</p>
 
 <p align="center">
-  <a href="README.md">Русский</a> · <b>English</b>
+  <a href="README.md">Русский</a> · <b>English</b> ·
+  <a href="https://github.com/xCodeOn/Onyx-Panel/releases">Releases</a> ·
+  <a href="https://github.com/xCodeOn/Onyx-Panel/issues">Report an issue</a>
 </p>
 
 <p align="center">
   <img alt="Onyx 4.0.0" src="https://img.shields.io/badge/Onyx-4.0.0-0ea5a4?style=flat-square">
-  <img alt="Go" src="https://img.shields.io/badge/Go-native%20control%20plane-00ADD8?style=flat-square">
-  <img alt="Linux x86_64" src="https://img.shields.io/badge/platform-Linux%20x86__64-475569?style=flat-square">
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-8a97ab?style=flat-square"></a>
+  <img alt="Go" src="https://img.shields.io/badge/engine-native%20Go-00ADD8?style=flat-square">
+  <img alt="Linux AMD64" src="https://img.shields.io/badge/platform-Linux%20AMD64-475569?style=flat-square">
+  <a href="LICENSE"><img alt="First-party MIT license" src="https://img.shields.io/badge/source-MIT-8a97ab?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -24,38 +28,26 @@ VLESS XHTTP + Reality · Hysteria2 · TUIC 5 · AmneziaWG 2.0/3.1 · MTProto · 
 </p>
 
 > [!IMPORTANT]
-> **Onyx Panel 4.0.0 source:** [available preview release](https://github.com/xCodeOn/Onyx-Panel/releases/tag/v4.0.0-verified). Live installation and migration of 4.0.0 have not yet been qualified; the current installer supports safe preflight and planning only. Do not replace an existing live installation with this bundle. The stable release will appear in [Releases](https://github.com/xCodeOn/Onyx-Panel/releases) after signed artifacts and Linux VPS qualification are ready.
+> **Current status: 4.0.0 source under qualification.** The native engine, independent WEB relay and rollback mechanisms have passed extensive isolated tests. However, live installation and automatic migration from existing 3.1.5 deployments are not yet authorized: exact signed artifacts, full deployment/upgrade verification and external dependency qualification are still required. Do not replace a live installation with this bundle. The qualified operational release and its installation command will be available in [Releases](https://github.com/xCodeOn/Onyx-Panel/releases).
 
 ## Familiar Onyx. A new engine.
 
-Onyx Panel manages real network engines through one interface. The Go architecture preserves the original design, Russian and English localization, data structures, and intended client workflows.
+Version 4.0.0 moves the control plane to Go while preserving the original design, Russian and English localization and intended client workflows.
 
-- **Native Go control plane:** embedded UI assets, HTTP service, authentication, schedulers and configuration without a Python runtime requirement for the new engine.
-- **Responsive interface:** bounded caches, gzip, ETag and efficient client-state updates.
-- **Reliable update architecture:** signed packages, SHA-256 checks, atomic version selection and a recovery journal.
-- **Security controls:** account roles, TOTP, separated tokens, configuration validation and explicit failure when a required adapter is unavailable.
-
-## Features
-
-| Area | Interface and ported module capabilities |
-|---|---|
-| Connections | VLESS XHTTP/Reality, Hysteria2, TUIC 5, AmneziaWG 2.0/3.1, MTProto, Telegram Web Proxy, OpenFlux |
-| Clients | Profiles, links, QR codes, invitations, HWID, expiry, quotas, plans, device limits |
-| Networking | Nodes, federation, cascades, failover, routing, WARP, DNS and adblock |
-| Operations | Backups, restore preview, cloud destinations, signed updates, diagnostics and logs |
-| Security | TOTP, admin/observer, CSRF, distinct bearer tokens, rate limits, temporary owned nft bans, public DNS validation |
-| Interface | Responsive dark glass UI, PWA, notifications, command palette, settings and landing editor |
-
-This is a map of module capabilities, not a claim that every external integration is production-ready. Real network services use explicit adapters and engines.
+- **Native control plane:** HTTP, authentication, schedules, configuration and interface assets without Python in the new engine.
+- **Responsive interface:** bounded caches, ETag, gzip and efficient client-state updates.
+- **Signed updates:** SHA-256 checks, atomic version selection, transaction journals and rollback mechanisms.
+- **Independent WEB relay:** a first-party Go implementation, with the historical third-party relay source and binary excluded from the new distribution contract.
+- **Security:** account roles and TOTP, separate tokens, configuration validation and explicit rejection of unqualified operations.
 
 ## Screenshots
 
 <p align="center">
-  <a href="docs/screenshots/dashboard.png"><img src="docs/screenshots/dashboard.png" width="100%" alt="Onyx Panel — dashboard, resources and traffic"></a>
+  <a href="docs/screenshots/dashboard.png"><img src="docs/screenshots/dashboard.png" width="100%" alt="Onyx Panel dashboard, resources and traffic"></a>
 </p>
 <p align="center">
-  <a href="docs/screenshots/users.png"><img src="docs/screenshots/users.png" width="49%" alt="Clients"></a>
-  <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="49%" alt="Settings"></a>
+  <a href="docs/screenshots/users.png"><img src="docs/screenshots/users.png" width="49%" alt="Client management"></a>
+  <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="49%" alt="Panel settings"></a>
 </p>
 <p align="center">
   <a href="docs/screenshots/nodes.png"><img src="docs/screenshots/nodes.png" width="49%" alt="Nodes"></a>
@@ -65,72 +57,140 @@ This is a map of module capabilities, not a claim that every external integratio
   <a href="docs/screenshots/cascade.png"><img src="docs/screenshots/cascade.png" width="64%" alt="Cascades"></a>
   <a href="docs/screenshots/mobile-dashboard.png"><img src="docs/screenshots/mobile-dashboard.png" width="19%" alt="Mobile dashboard"></a>
 </p>
-
 <p align="center">
   <a href="docs/screenshots/login.png"><img src="docs/screenshots/login.png" width="64%" alt="Sign-in screen"></a>
   <a href="docs/screenshots/users-mobile.png"><img src="docs/screenshots/users-mobile.png" width="19%" alt="Mobile clients"></a>
 </p>
 
-*Interface screenshots use demonstration data; no real client records are disclosed.*
+*Screenshots of the actual Go interface in an isolated environment with synthetic test records, not a connected live VPS. [Screenshot provenance](docs/screenshots/README.md).*
 
-## Performance
+## Features
 
-Repeated HTTP measurements on the same Linux test host show faster serving with the Go engine:
+| Area | Interface and ported module capabilities |
+|:--|:--|
+| Connections | VLESS XHTTP/Reality, Hysteria2, TUIC 5, AmneziaWG 2.0/3.1, MTProto, Telegram WEB, OpenFlux |
+| Clients | Profiles, links, QR codes, invitations, HWID, expiry, quotas, plans, device limits |
+| Networking | Nodes, federation, cascades, failover, routing, WARP, DNS and adblock |
+| Operations | Backups, restore preview, cloud destinations, signed updates, diagnostics and audit |
+| Security | TOTP, admin/observer, CSRF, distinct bearer tokens, rate limits, managed temporary nft bans |
+| Interface | Responsive dark glass UI, PWA, notifications, command palette and public-page editor |
+
+This table describes module capabilities, not a claim that every external integration is production-qualified. Separate network engines implement the actual protocols.
+
+## Telegram WEB: a first-party Go relay
+
+The independent `onyx-web-relay` follows the published functional protocol. It forwards to the existing isolated loopback MTProxy backends, rather than replacing them or exposing profile secrets to the operator website.
+
+| Carrier | Implementation |
+|:--|:--|
+| HTTPS | Serialized uploads and parallel long polling with acknowledgements and retries |
+| HTTPS lanes | Independent logical-stream queues and counters |
+| WebSocket | One multiplexed carrier |
+| WebSocket lanes | One carrier per stream with lane-specific failure isolation |
+
+- Retains the familiar link format, separate profiles, backend mapping and traffic accounting.
+- The browser bridge supports native WebView and browser MessagePort boundaries. Both have been exercised in isolated tests.
+- Session counts, queues, frame sizes and waiting times are bounded. Invalid credentials and malformed frames are rejected.
+- The public website remains separate from the transport API. The page editor refreshes a verified site snapshot without restarting active relay sessions.
+
+[Functional specification](docs/WEB-RELAY-FUNCTIONAL-SPEC.md) · [WEB test evidence](docs/WEB-RELAY-QA-RU.md) · [Packaging and migration contract](docs/WEB-RELAY-RELEASE-CONTRACT.md).
+
+## Performance and verification
+
+### Earlier HTTP control-plane benchmark
 
 | Metric | Python 3.1.5 | Go |
-|---|---:|---:|
-| Mixed workload, requests/s | 233 | 988 |
-| Dashboard, requests/s | 116.3 | 651.3 |
-| Startup RSS, MiB | 43.1 | 22.8 |
+|:--|--:|--:|
+| Mixed workload, requests/s | 233 | **988** |
+| Dashboard, requests/s | 116.3 | **651.3** |
+| Mixed workload p95, ms | 86.89 | **22.53** |
+| Startup RSS, MiB | 43.1 | **22.8** |
 
-The measurements used an isolated environment with synthetic data. They are not a promise of identical speed on every VPS: VPN performance depends on hardware, load and network engines. [Methodology and full results](docs/http-performance-current-RU.md).
+On the same isolated Linux test host: **28,420 HTTP requests with no errors**, and 4.24× higher mixed-workload throughput. These measurements describe the HTTP control plane, not VPN throughput. [Methodology, workload and limitations](docs/http-performance-current-RU.md).
+
+**Final panel load retest:** 16,000 HTTP requests, zero errors; up to 32 simultaneous requests, 48 synthetic profiles and eight subscriptions. Peak RSS 83,384 KiB (~81.4 MiB), six open file descriptors both before and after the run, highest measured per-batch throughput about 1,775 requests/s. Exact font bytes and ETags for both Dashboard fonts were verified through HTTP. This short isolated run is not an SLA. [Final performance report](docs/PERFORMANCE-FINAL-RU.md).
+
+### New WEB relay and migration checks
+
+| Test | Verified result |
+|:--|:--|
+| Final expanded full race test run | **1,163 PASS · 0 FAIL · 9 specialized SKIP**, 33 packages PASS |
+| WEB tests with race detector | **122 PASS** in the exact final WEB run |
+| WEB TCP transit | **4/4** carriers through separate local profiles |
+| Caddy and local TLS/SNI | **4/4** through Caddy, another **4/4** through TLS |
+| Chromium and actual Go relay | **8/8**: four carriers × two browser boundaries |
+| UI: Chromium and WebKit | **18/18**: 9 screens in each engine, exact fonts |
+| WEB load test | **80 sessions**, up to 16 concurrent; about 20 MiB in each direction; zero errors and zero remaining sessions/streams |
+| Debian 12 service | **12/12** local checks in an isolated VM, including a real systemd service |
+| WEB service replacement/rollback | **2/2**, two first-party licensed binaries, five protected files unchanged |
+| Old update worker → separate systemd job | **3/3**, real services with an inert fixture action (not production migration) |
+| Python → Go and forced rollback | **2/2**, private fixture root; administrator session, two clients and 17 selected files preserved |
+| Fresh installation and forced rollback | **2/2** in Debian systemd, signed lab bundle; actual panel and WEB service processes |
+
+Additional real local ACME HTTP-01 (Caddy + Pebble), four synthetic-provider OpenFlux transport modes, 21 verified Debian packages with 18/18 system prerequisites, and the signed catalog/transaction engine flow passed locally. [Current qualification summary](docs/FINAL-LOCAL-QUALIFICATION-RU.md). Evidence from isolated tests on 26 December 2026, not a guarantee of behavior on every VPS. The WEB load test used a synthetic TCP backend. Real Telegram clients, public TLS/ACME, complete operational installation and a live legacy-panel upgrade still require qualification. [Full WEB evidence](docs/WEB-RELAY-QA-RU.md) · [3.1.5 migration evidence](docs/LEGACY-UPGRADE-COMPAT-RU.md).
 
 ## Installation and updates
 
-Target platform: Linux x86_64, Ubuntu 22.04/24.04 or Debian 12, working systemd, administrator access, a domain and available ports for selected protocols. Signed artifacts and an independently trusted public key are required for live deployment.
+### Requirements
 
-**One-command inspection directly from GitHub (not installation):** on Linux x86_64 with Go 1.24+ already installed:
+Target platform: Linux x86_64 (Ubuntu 22.04/24.04 or Debian 12), systemd, administrative access, a domain and available ports for the selected protocols. Local source builds and preflight need Go 1.24+, Bash and the project's vendored dependencies. The qualified laboratory WEB artifact was built with Go 1.26.12. Operational deployment requires exact signed packages, independently trusted keys and release qualification, as well as approved external components.
+
+### Quick preflight
+
+One-command inspection directly from GitHub (first authenticate the bootstrap script independently):
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/xCodeOn/Onyx-Panel/main/install.sh) --preflight
 ```
 
-This downloads the pinned source release and runs diagnostics without installing or stopping services. To run a verified local copy: `bash install.sh --preflight`.
+**Inspection, not installation.** The root bootstrap verifies the SHA-256 of its pinned public source snapshot and builds the inspection tool from vendored dependencies. While the bootstrap still points at the previously published snapshot, this remote command does not test the new WEB-relay source in this tree. It does not start or stop services.
 
-The root `install.sh` verifies the pinned public source ZIP SHA-256, builds the inspection tool from vendored dependencies, and runs read-only diagnostics. To check the current tree entirely offline: `bash scripts/install-update-build.sh && bash scripts/install.sh --preflight`.
+To preflight the current source checkout locally, from the project root:
 
-Preflight only reads local inventory; it neither installs software nor stops services. The live installation command will be included in the stable release after qualification.
+```bash
+bash scripts/install-update-build.sh
+bash scripts/install.sh --preflight
+```
 
-### Planned safe upgrade workflow
+The build produces four native Linux AMD64 executables and checksums in `bin/`: the panel, updater, helper and WEB relay.
 
-1. Create a verified independent backup; preserve configuration and keys in protected storage.
-2. Obtain the signed package, verify artifact checksums and obtain the independently trusted public key.
-3. Review the installation or migration plan: `--plan-fresh`, `--plan-migration` or `--plan-update`, according to the existing system.
-4. Once the exact package has been qualified, follow the stable release instructions; confirm that clients are preserved, services start correctly and rollback is ready.
+> [!CAUTION]
+> The installation, migration and operational update entry points reject unqualified deployment. Do not bypass these checks, install laboratory keys or overwrite running service binaries manually. A complete installation command will accompany the exact qualified package in [Releases](https://github.com/xCodeOn/Onyx-Panel/releases).
 
-Planning does not mutate services or replace live verification. [Detailed installer guide](docs/update-INSTALL-RU.md) · [Update architecture](docs/update-ARCHITECTURE-RU.md).
+### Migrating from 3.1.5 without losing data
+
+1. Create an independently verified backup of configuration, client records and keys.
+2. Obtain the signed package, verify its checksums and independently establish trust in the release public key.
+3. Inspect the appropriate `--plan-fresh`, `--plan-migration` or `--plan-update` mode with `--package` and `--public-key`:
+
+```bash
+bash scripts/install.sh --plan-migration \
+  --package /absolute/path/to/signed-package \
+  --public-key /absolute/path/to/trusted/release.pub
+```
+
+4. Perform operational migration only after publication of the exact approved package and complete installation instructions.
+
+Planning does not mutate services, start external cores or replace restoration verification. [Installer guide](docs/update-INSTALL-RU.md) · [Update architecture](docs/update-ARCHITECTURE-RU.md) · [Private setup preparation](docs/BOOTSTRAP-PREPARE-RU.md) · [Signed native catalog](docs/NATIVE-REMOTE-UPDATE-RU.md).
 
 ## Development and documentation
 
-Local development with Go 1.24+:
-
 ```bash
-go test ./...
-go test -race ./...
-go vet ./...
+go vet -mod=vendor ./...
+go test -mod=vendor ./...
+go test -mod=vendor -race ./...
 bash scripts/install-update-build.sh
 ```
 
-Dependencies are included in `vendor`. Use an isolated state directory and demonstration data instead of a live panel.
+Use isolated test data and configurations. Browser tests require verified font assets (see [font provenance](docs/FONT-PROVENANCE.md)). Never include real client secrets or credentials in issue reports.
 
-- [Release qualification status](docs/RELEASE-QUALIFICATION-RU.md) and [architecture notes](docs/RELEASE-4.0.0-DRAFT.md).
 - [Protocol modules](docs/protocols-parity.md), [authentication](docs/auth-migration.md), [backups](docs/durable-restore-RU.md), [federation](docs/federation-migration.md).
-- [All releases](https://github.com/xCodeOn/Onyx-Panel/releases) · [Report an issue](https://github.com/xCodeOn/Onyx-Panel/issues/new/choose).
-- Protect panel URLs, client keys, subscriptions and backups. External providers and engines have their own terms of use; see [component distribution review](docs/THIRD-PARTY-RELEASE-REVIEW.md).
+- [Third-party component and license review](docs/THIRD-PARTY-RELEASE-REVIEW.md).
+- [Release history](https://github.com/xCodeOn/Onyx-Panel/releases) · [Issues and suggestions](https://github.com/xCodeOn/Onyx-Panel/issues/new/choose).
 
 ## Support the project
 
-The panel is free and developed in spare time. If it is useful to you, a star and a donation are the best thanks:
+Onyx is free and developed in spare time. If it is useful to you, a GitHub star and a donation help the project continue.
 
 <p align="center">
   <a href="https://pay.cloudtips.ru/p/22326183"><img alt="Support the project" src="https://img.shields.io/badge/%E2%9D%A4%EF%B8%8F_Support_the_project-CloudTips-8b5cf6?style=for-the-badge"></a>
@@ -138,4 +198,8 @@ The panel is free and developed in spare time. If it is useful to you, a star an
 
 ## License
 
-MIT. See [LICENSE](LICENSE) for details.
+First-party Onyx Panel source code, including the independent WEB relay, is [MIT](LICENSE). External engines, libraries, fonts and other assets have their own terms; the project MIT license does not replace them. See the [distribution review](docs/THIRD-PARTY-RELEASE-REVIEW.md) and [font notices/provenance](docs/FONT-PROVENANCE.md).
+
+### Dashboard font component / Исходники шрифтов
+
+The separately licensed URW Gothic component is distributed under its original AGPL terms. [Exact corresponding source and conversion recipe](https://github.com/xCodeOn/Onyx-Panel/releases/download/4.0.0/URW-Base35-20200910-Corresponding-Source.zip). The original license notices accompany the font files.

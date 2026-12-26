@@ -19,6 +19,25 @@ while IFS= read -r -d '' p; do
     cmp -- "$p" "$TMP/candidate/files/licenses/$p"
 done < <(find vendor -type f \( -iname 'LICENSE*' -o -iname 'PATENTS*' -o -iname 'NOTICE*' -o -iname 'COPYING*' \) -print0)
 test ! -e "$TMP/candidate/release.key"
+test -x "$TMP/candidate/files/bin/onyx-web-relay"
+if [[ -n ${ONYX_EXPECTED_NATIVE_RELAY_SHA256:-} ]]; then
+    printf '%s  %s\n' "$ONYX_EXPECTED_NATIVE_RELAY_SHA256" "$TMP/candidate/files/bin/onyx-web-relay" | sha256sum -c
+fi
+
+grep -Eq '"path"[[:space:]]*:[[:space:]]*"bin/onyx-web-relay"' "$TMP/candidate/manifest.json"
+test -z "$(find "$TMP/candidate/files" -iname 'tproxy-server*' -print -quit)"
+for font in dashboard-sans-normal.woff2 dashboard-sans-semibold.woff2; do
+    cmp -- "font-component/$font" "$TMP/candidate/files/assets/ui-fonts/$font"
+    grep -Eq '"path"[[:space:]]*:[[:space:]]*"assets/ui-fonts/'"$font"'"' "$TMP/candidate/manifest.json"
+done
+
+for notice in URW-COPYING.txt URW-LICENSE.txt OFL-Manrope-4.504.txt OFL-JetBrainsMono-2.211.txt dashboard-sans-LICENSE.txt LICENSE.flag-icons; do
+    cmp -- "docs/licenses/ui/$notice" "$TMP/candidate/files/licenses/ui/$notice"
+done
+cmp -- "$("$GO_BIN" env GOROOT)/LICENSE" "$TMP/candidate/files/licenses/go/LICENSE"
+ONYX_NATIVE_WEB_RELAY_BUILD="$TMP/candidate/files" "$GO_BIN" test -mod=vendor -count=1 -run '^TestRealNativeWebRelayArtifact$' ./internal/migrate
+
+
 mkdir -p "$TMP/fixture/etc" "$TMP/fixture/usr/lib"
 printf 'ID=ubuntu\nVERSION_ID="22.04"\n' > "$TMP/fixture/usr/lib/os-release"
 ln -s ../usr/lib/os-release "$TMP/fixture/etc/os-release"

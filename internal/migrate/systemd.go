@@ -123,6 +123,9 @@ func (r *SystemdRunner) call(ctx context.Context, args ...string) (CommandResult
 	if r.root == "/" && len(args) == 4 && args[0] == "show" && args[2] == "--value" && ((args[1] == "--property=MainPID" && args[3] == PanelService) || ((args[1] == "--property=LoadState" || args[1] == "--property=ActiveState" || args[1] == "--property=UnitFileState") && (args[3] == NativeSystemJobTimerName || args[3] == NativeRestoreJobTimerName))) {
 		allowed = true
 	}
+	if r.root == "/" && len(args) == 4 && args[0] == "show" && args[2] == "--value" && args[3] == "tproxy-server.service" && (args[1] == "--property=MainPID" || args[1] == "--property=ActiveState") {
+		allowed = true
+	}
 	if r.root == "/" && len(args) == 4 && args[0] == "show" && args[2] == "--value" && args[3] == preflightXrayUnit && (args[1] == "--property=MainPID" || args[1] == "--property=ActiveState") {
 		allowed = true
 	}

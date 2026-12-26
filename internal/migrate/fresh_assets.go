@@ -178,7 +178,7 @@ func stageFreshAssets(ctx context.Context, stage string, p BootstrapPlan, m upda
 	}
 	paths := []freshPayload{}
 	for _, pin := range p.CoreAssets {
-		if pin.TargetPath == "" || strings.HasPrefix(pin.BundlePath, "bin/") {
+		if pin.TargetPath == "" || (strings.HasPrefix(pin.BundlePath, "bin/") && pin.BundlePath != WebRelayArtifactPath) {
 			continue
 		}
 		a, ok := by[pin.BundlePath]

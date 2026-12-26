@@ -82,6 +82,13 @@ type App struct {
 }
 
 func New(c Config) (*App, error) {
+	return newWithRenderer(c, func(path, version string) (*ui.Renderer, error) { return ui.NewForRoot(path, version, c.Root) })
+}
+
+// Renderer injection is private; only the fixed root-based constructor is
+// reachable by the production/preview entrypoints. Isolated tests can verify
+// production node-credential branches without reading the real host fonts.
+func newWithRenderer(c Config, newRenderer func(string, string) (*ui.Renderer, error)) (*App, error) {
 	if c.Clock == nil {
 		c.Clock = time.Now
 	}
@@ -90,6 +97,11 @@ func New(c Config) (*App, error) {
 	}
 	if c.Domain == "" || strings.ContainsAny(c.Domain, "/\\\x00\r\n") {
 		return nil, errors.New("invalid domain")
+	}
+	// Exact dashboard fonts must be admitted before any runtime or state setup.
+	view, e := newRenderer(c.Prefix, c.Version)
+	if e != nil {
+		return nil, e
 	}
 	// Existing state must be valid; do not generate default credentials.
 	state, e := store.ReadObject(c.Paths.Data)
@@ -112,10 +124,6 @@ func New(c Config) (*App, error) {
 		return nil, e
 	}
 	lim, e := auth.NewLoginLimiter(c.Paths.LoginBans)
-	if e != nil {
-		return nil, e
-	}
-	view, e := ui.New(c.Prefix, c.Version)
 	if e != nil {
 		return nil, e
 	}

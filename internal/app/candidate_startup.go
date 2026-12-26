@@ -15,10 +15,14 @@ import (
 )
 
 func ValidateCandidate(c Config) error {
+	return validateCandidateWithRenderer(c, func(path, version string) (*ui.Renderer, error) { return ui.NewForRoot(path, version, c.Root) })
+}
+
+func validateCandidateWithRenderer(c Config, newRenderer func(string, string) (*ui.Renderer, error)) error {
 	if c.Domain == "" || strings.ContainsAny(c.Domain, "/\\:@?#\r\n\x00") {
 		return errors.New("invalid candidate domain")
 	}
-	if _, e := ui.New(c.Prefix, c.Version); e != nil {
+	if _, e := newRenderer(c.Prefix, c.Version); e != nil {
 		return errors.New("candidate UI unavailable")
 	}
 	state, e := store.ReadObject(c.Paths.Data)

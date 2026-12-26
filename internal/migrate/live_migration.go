@@ -278,6 +278,9 @@ func (x migrationExecutor) Run(ctx context.Context, c CommandSpec) (CommandResul
 		field := args[1]
 		allowed = (field == "--property=LoadState" || field == "--property=ActiveState" || field == "--property=UnitFileState") && (u == PanelService || containsName(maintenanceTimers, u) || containsName(writeServices, u) || (u == NativeSystemJobTimerName || u == NativeRestoreJobTimerName)) || field == "--property=MainPID" && u == PanelService
 	}
+	if len(args) == 4 && args[0] == "show" && args[2] == "--value" && args[3] == "tproxy-server.service" && (args[1] == "--property=MainPID" || args[1] == "--property=ActiveState") {
+		allowed = true
+	}
 	if len(args) == 4 && args[0] == "show" && args[2] == "--value" && args[3] == preflightXrayUnit && (args[1] == "--property=MainPID" || args[1] == "--property=ActiveState") {
 		allowed = true
 	}
@@ -310,14 +313,42 @@ func (x migrationExecutor) Run(ctx context.Context, c CommandSpec) (CommandResul
 
 type liveReleaseRunner struct {
 	*SystemdRunner
-	ctl       *qualifiedUpdateController
-	panelPath string
-	provision migrationMetadataProvision
+	ctl               *qualifiedUpdateController
+	panelPath         string
+	provision         migrationMetadataProvision
+	preservedRelayPID int
 }
 
 var _ FullReleaseRunner = (*liveReleaseRunner)(nil)
 
+func (r *liveReleaseRunner) verifyPreservedRelay(ctx context.Context) error {
+	active, e := r.call(ctx, "show", "--property=ActiveState", "--value", "tproxy-server.service")
+	if e != nil || strings.TrimSpace(string(active.Stdout)) != "active" {
+		return errors.New("preserved legacy relay not active")
+	}
+	raw, e := r.call(ctx, "show", "--property=MainPID", "--value", "tproxy-server.service")
+	if e != nil {
+		return e
+	}
+	pid, e := strconv.Atoi(strings.TrimSpace(string(raw.Stdout)))
+	if e != nil || pid <= 0 {
+		return errors.New("preserved legacy relay PID unavailable")
+	}
+	digest, e := runningDigest(pid)
+	if e != nil || digest != LegacyWebRelaySHA256 {
+		return errors.New("preserved legacy relay executable identity mismatch")
+	}
+	if r.preservedRelayPID != 0 && r.preservedRelayPID != pid {
+		return errors.New("preserved legacy relay PID changed during migration")
+	}
+	r.preservedRelayPID = pid
+	return nil
+}
+
 func (r *liveReleaseRunner) CaptureMaintenance(ctx context.Context) (MaintenanceState, error) {
+	if e := r.verifyPreservedRelay(ctx); e != nil {
+		return MaintenanceState{}, e
+	}
 	m, e := r.SystemdRunner.CaptureMaintenance(ctx)
 	if e != nil {
 		return m, e
@@ -443,6 +474,9 @@ func (r *liveReleaseRunner) RestoreMaintenance(ctx context.Context, m Maintenanc
 	return r.SystemdRunner.RestoreMaintenance(ctx, m)
 }
 func (r *liveReleaseRunner) FinalHealth(ctx context.Context, c Candidate) error {
+	if e := r.verifyPreservedRelay(ctx); e != nil {
+		return e
+	}
 	if c.Generation != "next" {
 		return errors.New("native final health generation required")
 	}
@@ -461,6 +495,9 @@ func (r *liveReleaseRunner) FinalHealth(ctx context.Context, c Candidate) error 
 	return r.ctl.probe(ctx, v, "/__health")
 }
 func (r *liveReleaseRunner) Health(ctx context.Context, c Candidate) error {
+	if e := r.verifyPreservedRelay(ctx); e != nil {
+		return e
+	}
 	if c.Generation == "next" {
 		dir, e := filepath.EvalSymlinks(filepath.Dir(filepath.Dir(c.Binary)))
 		if e != nil {
@@ -587,6 +624,16 @@ func NewQualifiedReleaseMigration(request ReleaseMigrationRequest, releaseKey, q
 	if !ok {
 		return zero, errors.New("only trusted local offline migration package allowed")
 	}
+	// Panel-only migration never silently upgrades a live relay. Preserve
+	// only the exact independently qualified historical executable; a later
+	// native relay switch requires its own supervised health/rollback job.
+	if e = verifyLegacyRelayPreservation(context.Background(), f, m, id, qualificationKey); e != nil {
+		return zero, e
+	}
+	if e = verifyLegacyDashboardFontProvision(context.Background(), f, m, id, qualificationKey); e != nil {
+		return zero, e
+	}
+
 	b, e := trustedRootFile(filepath.Join(f.Directory, "bin/onyx-panel"), maxBinary)
 	if e != nil || hash(b) != panel.SHA256 || int64(len(b)) != panel.Size {
 		return zero, errors.New("qualified migration executable mismatch")
