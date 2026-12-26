@@ -1,0 +1,14 @@
+[
+  "'on' if adblock_on else ''",
+  "'включена' if adblock_on else 'выключена'",
+  "card_expand()",
+  "'ok' if adblock_on else ''",
+  "esc(adblock_status)",
+  "PANEL_PATH",
+  "token",
+  "'checked' if adblock_on else ''",
+  "esc(chr(10).join(adblock_cfg['deny']))",
+  "esc(chr(10).join(adblock_cfg['allow']))",
+  "adblock_update_btn",
+  "adblock_update_form"
+]

@@ -1,0 +1,95 @@
+{
+  "fork": [
+    {
+      "tag_name": "v1.2.0",
+      "assets": [
+        {
+          "name": "openflux-linux-amd64"
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.1.1",
+      "assets": [
+        {
+          "name": "android.apk"
+        }
+      ]
+    },
+    {
+      "tag_name": "v1.0.0",
+      "assets": [
+        {
+          "name": "openflux-linux-amd64"
+        }
+      ]
+    },
+    {
+      "tag_name": "nightly-ignored",
+      "assets": [
+        {
+          "name": "openflux-linux-amd64"
+        }
+      ]
+    }
+  ],
+  "upstream": [
+    {
+      "tag_name": "v2.0.0",
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "openflux-linux-amd64"
+        }
+      ]
+    },
+    {
+      "tag_name": "node-v1.2.0",
+      "prerelease": false,
+      "assets": [
+        {
+          "name": "openflux-linux-amd64"
+        }
+      ]
+    },
+    {
+      "tag_name": "nightly-20261004-f9d4d75",
+      "prerelease": true,
+      "assets": [
+        {
+          "name": "openflux-linux-amd64"
+        }
+      ]
+    },
+    {
+      "tag_name": "nightly-20261005-ignored",
+      "prerelease": true,
+      "assets": [
+        {
+          "name": "other"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "suitable": [
+      "v1.2.0",
+      "v1.0.0"
+    ],
+    "unsuitable": [
+      "v1.1.1"
+    ],
+    "prerelease": [
+      {
+        "tag": "node-v1.2.0",
+        "url": "https://github.com/p1neappleXpress/OpenFlux/releases/download/node-v1.2.0/openflux-linux-amd64"
+      },
+      {
+        "tag": "nightly-20261004-f9d4d75",
+        "url": "https://github.com/p1neappleXpress/OpenFlux/releases/download/nightly-20261004-f9d4d75/openflux-linux-amd64"
+      }
+    ]
+  },
+  "version": "3.1.5",
+  "source_commit": "47c476d093623ec70ab6494b3dd66ceacb708399"
+}

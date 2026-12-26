@@ -1,0 +1,8 @@
+[
+  "str(bool(failover)).lower()",
+  "help_note",
+  "failover_note",
+  "listing",
+  "add_dialog",
+  "CASCADE_JS.replace('@@PATH@@', json.dumps(path)).replace('@@CSRF@@', json.dumps(csrf))"
+]

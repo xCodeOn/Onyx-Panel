@@ -1,0 +1,128 @@
+<div class="page-head"><div><h1>Каскад</h1><p>Выпуск трафика через другие панели</p></div><div class="actions"><label class="failover-toggle" title="Автопереключение на резервный каскад при сбое активного"><button type="button" class="access-switch" data-failover-switch role="switch" aria-label="Автопереключение при сбое" aria-checked="false"></button><span>Автопереключение</span></label><button class="primary" id="addCascade">＋ Добавить каскад</button></div></div><details class="note cascade-help"><summary>Как работает каскад</summary><p>Каскад — это аутбаунд Xray: клиенты по-прежнему подключаются к <code>local.test</code>, но их трафик уходит в интернет через верхнюю панель. Отключение каскада мгновенно возвращает прямое подключение. Каскадируются <b>VLESS и Hysteria2</b>; UDP внутри Hysteria2 едет через каскад как UDP-over-TCP — на обеих панелях должен быть современный Xray (в Onyx он такой). AmneziaWG, MTProto, WEB Proxy и OpenFlux идут напрямую всегда: их трафик технически не проходит через Xray.</p><p>Режим «Все VLESS и Hysteria2» перенаправляет клиентов обоих протоколов, «Только выбранные» — отмеченных. Если несколько каскадов претендуют на один и тот же трафик, работает тот, что выше в списке, а правило по конкретному клиенту сильнее общего режима.</p><p>Не направляйте две панели друг на друга в режиме «Все» — получится петля: на ответственной панели включите режим выбранных клиентов и не выбирайте ключ, который обслуживает нижнюю панель. Цепочка из трёх и более панелей собирается сама, если у верхней панели настроен собственный каскад.</p></details><section class="card empty">Каскадов нет. Вставьте vless:// ключ клиента верхней панели — трафик этой панели начнёт выходить через неё.</section><dialog id="cascadeAdd"><div class="dialog-head"><div><h2>Новый каскад</h2><small>Ключ клиента верхней панели</small></div><button type="button" data-close-dialog aria-label="Закрыть">×</button></div><form id="cascadeAddForm"><input type="hidden" name="csrf" value="a123b456"><label for="cascadeLink">vless:// ключ</label><textarea id="cascadeLink" name="link" rows="4" required spellcheck="false" placeholder="vless://…"></textarea><label for="cascadeName">Название — необязательно</label><input id="cascadeName" name="name" maxlength="80" autocomplete="off" placeholder="Из метки ключа или адрес сервера"><p class="note">Скопируйте ключ в разделе «Пользователи» верхней панели Onyx или в любой другой Xray-панели. Понимаются транспорты TCP, WebSocket, gRPC, XHTTP, HTTPUpgrade и HTTP/2, защита TLS и Reality. После добавления каскад сразу включается в режиме «Все VLESS и Hysteria2» и проверяется живым запросом.</p><p class="cascade-status" data-form-status role="status"></p><div class="actions create-actions"><button type="button" data-close-dialog>Отмена</button><button class="primary">Проверить и добавить</button></div></form></dialog><script>
+(()=>{const PATH="/panel-test-1234",CSRF="a123b456";
+async function post(action,data){
+  const body=new URLSearchParams(data);body.set('csrf',CSRF);
+  const r=await fetch(PATH+'/'+action,{method:'POST',headers:{'X-Onyx-Async':'1'},body});
+  if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+  let res;try{res=await r.json()}catch(e){throw new Error('Панель вернула некорректный ответ.')}
+  if(!r.ok||!res.ok)throw new Error(res.message||'Операция не выполнена.');
+  return res;}
+/* Long work (probe + Xray restart) runs in the background on the server.
+   The live poller fetches /cascade-state every few seconds and patches each
+   card in place: badge, switch, check result and the job status line. */
+function statePatch(d){
+  const card=document.querySelector('[data-cascade="'+window.CSS.escape(d.id)+'"]');
+  if(!card)return false;
+  const badge=card.querySelector('.cascade-meta .badge');
+  if(badge){badge.textContent=d.state_text;badge.className='badge '+(d.state_class||'')}
+  const sw=card.querySelector('.access-switch');
+  if(sw){sw.setAttribute('aria-checked',d.switch_checked);sw.setAttribute('title',d.switch_title);
+    const form=sw.closest('form'),op=form&&form.querySelector('[name=operation]');
+    if(op)op.value=d.switch_checked==='true'?'disable':'enable'}
+  const check=card.querySelector('[data-check]');
+  if(check){const tpl=document.createElement('template');tpl.innerHTML=d.check_html;
+    if(tpl.content.firstElementChild)check.replaceWith(tpl.content.firstElementChild)}
+  const job=card.querySelector('[data-job]');
+  if(job)job.innerHTML=d.job_html||'';
+  const speed=card.querySelector('[data-speed]');
+  if(speed&&d.speed_html!==undefined)speed.innerHTML=d.speed_html||'';
+  return true}
+let liveTimer=null;
+function startLive(){
+  if(liveTimer)return;
+  liveTimer=setInterval(async()=>{
+    if(document.hidden)return;
+    try{const r=await fetch(PATH+'/cascade-state',{cache:'no-store'});
+      if(!r.ok||r.redirected)return;
+      const d=await r.json(),list=d.cascades||[];
+      let unknown=false;
+      list.forEach(c=>{if(!statePatch(c))unknown=true});
+      document.querySelectorAll('[data-cascade]').forEach(el=>{
+        if(!list.some(c=>c.id===el.dataset.cascade))el.remove()});
+      if(unknown)location.reload();
+    }catch(e){}},3000);}
+startLive();
+const failoverSwitch=document.querySelector('[data-failover-switch]');
+if(failoverSwitch)failoverSwitch.addEventListener('click',async()=>{
+  if(failoverSwitch.disabled)return;
+  const previous=failoverSwitch.getAttribute('aria-checked');
+  failoverSwitch.disabled=true;
+  try{const res=await post('failover-toggle',{enabled:previous==='true'?'0':'1'});
+    failoverSwitch.setAttribute('aria-checked',previous==='true'?'false':'true');
+    if(window.onyxToast)onyxToast(res.message||'Сохранено.');}
+  catch(e){if(window.onyxToast)onyxToast(e.message,'err')}
+  finally{failoverSwitch.disabled=false}});
+document.querySelectorAll('[data-cascade-speed]').forEach(button=>{
+  button.addEventListener('click',async()=>{
+    if(button.disabled)return;
+    const card=button.closest('[data-cascade]'),out=card.querySelector('[data-speed]');
+    const old=button.innerHTML;button.disabled=true;button.textContent='Замеряю…';
+    if(out)out.innerHTML='<span class="cascade-latency">Замер скорости выполняется — до 30 секунд…</span>';
+    try{await post('cascade-speed',{id:card.dataset.cascade});}
+    catch(e){if(window.onyxToast)onyxToast(e.message,'err');
+      if(out)out.innerHTML='<span class="cascade-latency err">'+String(e.message).replace(/[&<>]/g,'')+'</span>'}
+    finally{button.disabled=false;button.innerHTML=old}});
+});
+document.querySelectorAll('[data-cascade-ping]').forEach(button=>{
+  button.addEventListener('click',async()=>{
+    if(button.disabled)return;
+    const card=button.closest('[data-cascade]'),out=card.querySelector('[data-check]');
+    const old=button.innerHTML;button.disabled=true;button.textContent='Проверяю…';
+    if(out)out.textContent='Проверка выполняется…';
+    try{const res=await post('cascade-ping',{id:card.dataset.cascade});
+      if(window.onyxToast)onyxToast(res.message||'Проверка запущена.');}
+    catch(e){if(window.onyxToast)onyxToast(e.message,'err');
+      if(out){out.textContent=e.message;out.classList.add('err');out.classList.remove('ok')}}
+    finally{button.disabled=false;button.innerHTML=old}});
+});
+document.querySelectorAll('form[data-cascade-toggle]').forEach(form=>{
+  const button=form.querySelector('button');
+  button.addEventListener('click',async()=>{
+    if(button.disabled)return;
+    const previous=button.getAttribute('aria-checked');
+    button.disabled=true;button.setAttribute('aria-checked',previous==='true'?'false':'true');
+    try{const res=await post('cascade-toggle',new URLSearchParams(new FormData(form)));
+      if(window.onyxToast)onyxToast(res.message||'Сохранено — применяется в фоне…')}
+    catch(e){button.setAttribute('aria-checked',previous);
+      if(window.onyxToast)onyxToast(e.message,'err')}
+    finally{button.disabled=false}});
+});
+document.querySelectorAll('form[data-cascade-users]').forEach(form=>{
+  const block=form.querySelector('[data-users-block]'),boxes=[...form.querySelectorAll('input[name=users]')],
+        count=form.querySelector('[data-users-count]');
+  const sync=()=>{if(block)block.hidden=form.querySelector('input[name=mode]:checked').value!=='users'};
+  const counter=()=>{if(count)count.textContent=boxes.filter(b=>b.checked).length+' из '+boxes.length};
+  boxes.forEach(b=>b.addEventListener('change',counter));
+  form.querySelectorAll('[data-users-all],[data-users-none]').forEach(btn=>btn.addEventListener('click',()=>{
+    const on=btn.hasAttribute('data-users-all');boxes.forEach(b=>b.checked=on);counter()}));
+  form.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',sync));
+  sync();counter();
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const status=form.querySelector('[data-form-status]'),button=form.querySelector('button.primary');
+    button.disabled=true;status.textContent='Сохраняю…';status.classList.remove('err');
+    /* The backend flattens repeated fields, so selected clients travel as one
+       comma-joined value instead of several "users" checkboxes. */
+    const payload={id:form.querySelector('[name=id]').value,
+      mode:form.querySelector('input[name=mode]:checked').value,
+      users:boxes.filter(b=>b.checked).map(b=>b.value).join(',')};
+    try{const res=await post('cascade-users',payload);
+      status.textContent='';if(window.onyxToast)onyxToast(res.message||'Сохранено — применяется в фоне…')}
+    catch(err){status.textContent=err.message;status.classList.add('err');
+      if(window.onyxToast)onyxToast(err.message,'err')}
+    finally{button.disabled=false}});
+});
+const dialog=document.getElementById('cascadeAdd');
+if(dialog){
+  const open=document.getElementById('addCascade'),form=document.getElementById('cascadeAddForm');
+  if(open)open.addEventListener('click',()=>{form.reset();dialog.showModal();form.querySelector('textarea').focus()});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const status=form.querySelector('[data-form-status]'),button=form.querySelector('button.primary');
+    button.disabled=true;status.textContent='Добавляю каскад…';status.classList.remove('err');
+    try{const res=await post('cascade-add',new URLSearchParams(new FormData(form)));
+      if(window.onyxToast)onyxToast(res.message||'Каскад добавлен.');location.reload()}
+    catch(err){status.textContent=err.message;status.classList.add('err');
+      if(window.onyxToast)onyxToast(err.message,'err');button.disabled=false}});
+}})();
+</script>

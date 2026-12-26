@@ -1,0 +1,24 @@
+# Native signed component manager and worker
+
+Legacy reference: `onyx_components.py`, Onyx-Panel 3.1.5.
+
+Composition: `components.New("/var/lib/onyx-panel-components/status.json", &app.NativeComponentController{Root: "/", Commands: typedExecutor, Permit: permit})`. Worker composition separately supplies `Runtime: &app.NativeComponentServiceRuntime{Services: ..., Validator: ..., UnitInventory: ..., Drain: ...}`. The worker must run externally, not inside HTTP. The source-preview CLI `run-component-job` remains production-gated. Source-level qualified worker composition is provided separately by `app.RunQualifiedComponentJob(ctx)`.
+
+## Package format
+Each component/tag directory below `/var/lib/onyx-panel-components/packages/` contains:
+- `manifest.json`: canonical compact JSON of exported `app.ComponentManifest` fields in Go marshal order, format=1, component (xray/openflux/awg/mtproto), tag, version, SHA-256, byte size and prerelease flag.
+- `manifest.sig`: detached raw 64-byte Ed25519 signature of exactly those bytes; verification key is the installed release public key.
+- `binary`: exact prebuilt Linux AMD64 ELF with matching signed size and digest.
+
+The catalog verifies signatures and all byte digests, accepts only supported component IDs/tags, and never fetches a GitHub URL or executes unverified downloads. User-visible versions are tied to the installed binary's actual digest, not a mutable stamp. An unknown legacy binary is marked installed/unknown, rather than inventing a version. Identical artifacts with ambiguous different versions are not assigned a guessed version.
+
+The fixed target paths are those in the legacy component catalog. Xray and OpenFlux packages replace only the signed core binary. AWG and MTProto use signed **prebuilt binaries** (MTProto tag refresh), not arbitrary on-host source downloads/builds and not a full refresh of unrelated MTProxy settings. This is a deliberate restricted workflow; native source builds and unsafe old shell installer behavior are not claimed.
+
+## Transaction
+The panel persists exact scoped job, starts only bootstrap's approved `onyx-panel-component-update.service` via typed systemd allowlist, and needs observable queued/active acknowledgement or exact worker receipt. Unknown launch remains queued, blocking concurrent requests. Worker takes shared root-owned `/run/lock/onyx-panel.lock` with bounded nofollow flock (also used by external signed updater), requires no conflicting maintenance marker, creates private `native-maintenance.json` before snapshot, drains active operations through explicit runtime callback, validates candidate compatibility, snapshots affected service state, backs up old binary and ownership, journals prepared state, then makes atomic verified binary replacement. Typed runtime verifies affected Xray/MTProto or complete OpenFlux/AWG units without panel restart. Failure restores prior hash and ownership and service snapshot; incomplete rollback leaves maintenance/journal and an interrupted receipt. Completion requires actual runtime confirmation and installed digest, terminal receipt, then journal/marker cleanup. Existing binary must exist for rollback-safe update; first install is bootstrap.
+
+Six component test groups and installer lock tests cover signed install, tampered binary/rollback, catalog, interrupted recovery and maintenance retention, uncertain queue overlap prevention, typed service runtime (counter snapshots and disallowed panel injection), concurrent lock refusal and symlink protection. Targeted race tests and vet passed. No live core, host services, external sources or repositories were changed.
+
+The actual qualified drain check can be composed as `NativeComponentServiceRuntime.Drain = app.ComponentDrainProbe{Root:"/", Permit:permit, Domain:domain, Prefix:prefix, Version:version, BinarySHA256:digest}.Verify`. It pins direct HTTP to loopback port 8090, does not redirect or use proxies, checks exact maintenance ID, running version and binary digest, plain OK body, and waits only within a bounded deadline. No terminal status is inferred from a marker or timer alone.
+
+Xray-specific transition now journals the exact old private Xray pin alongside the binary, captures old counters before switch, atomically publishes each verified binary and signed digest while maintenance is active, rebinds the external service and traffic collector to the new digest, then verifies activation. Rollback restores exact old pin and binary and rebinds the old runtime. Committed proof contains the original signed component manifest and signature, survives later unrelated component updates, and is verified before accepting a changed pin or terminal Xray success. Targeted transition/recovery/race and counterfeit-proof rejection tests pass. No live Xray component swap was performed.

@@ -1,0 +1,315 @@
+{
+  "users": [
+    {
+      "id": "0123456789abcdef",
+      "protocol": "awg31",
+      "secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "public_key": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+      "preshared_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=",
+      "server_private_key": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD=",
+      "server_public_key": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE=",
+      "backend_port": 52000,
+      "awg_network": "10.80.1.0/30",
+      "address": "10.80.1.2/32",
+      "server_address": "10.80.1.1/30",
+      "awg_interface": "wa0123456789a",
+      "awg_schema": 2,
+      "awg_parameters": {
+        "Jc": 4,
+        "Jmin": 50,
+        "Jmax": 100,
+        "S1": 30,
+        "S2": 90,
+        "S3": 20,
+        "S4": 15,
+        "H1": 100,
+        "H2": 200,
+        "H3": 300,
+        "H4": 400,
+        "I1": "<r 64>",
+        "HeaderProtectionKey": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF=",
+        "ContentPaddingAddition": "8-20",
+        "RekeyAfterTime": "100-140",
+        "RekeyTimeout": "3-7",
+        "RejectAfterTime": "170-200",
+        "KeepaliveTimeout": "8-11",
+        "MaxHandshakeAttempts": "15-30",
+        "RandomTrailers": "on",
+        "DisableCookies": "on"
+      }
+    },
+    {
+      "id": "0123456789abcdef",
+      "protocol": "awg20",
+      "secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "public_key": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+      "preshared_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=",
+      "server_private_key": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD=",
+      "server_public_key": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE=",
+      "backend_port": 52000,
+      "awg_network": "10.80.1.0/30",
+      "address": "10.80.1.2/32",
+      "server_address": "10.80.1.1/30",
+      "awg_interface": "wa0123456789a",
+      "awg_schema": 2,
+      "awg_parameters": {
+        "Jc": 4,
+        "Jmin": 50,
+        "Jmax": 100,
+        "S1": 30,
+        "S2": 90,
+        "S3": 20,
+        "S4": 15,
+        "H1": 100,
+        "H2": 200,
+        "H3": 300,
+        "H4": 400
+      }
+    }
+  ],
+  "cases": [
+    {
+      "user": {
+        "protocol": "web",
+        "secret": "fixtureweb",
+        "name": "Имя"
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "safari",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "output": "https://t.me/webproxy?server=panel.example.test&secret=fixtureweb"
+    },
+    {
+      "user": {
+        "protocol": "mtproto",
+        "secret": "00000000000000000000000000000000",
+        "backend_port": 2398
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "firefox",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "output": "https://t.me/proxy?server=192.0.2.44&port=2398&secret=dd00000000000000000000000000000000"
+    },
+    {
+      "user": {
+        "protocol": "mtproto",
+        "secret": "dd00000000000000000000000000000000",
+        "backend_port": 2399
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "chrome",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "output": "https://t.me/proxy?server=192.0.2.44&port=2399&secret=dd00000000000000000000000000000000"
+    },
+    {
+      "user": {
+        "protocol": "vless",
+        "secret": "placeholder-1",
+        "id": "fixture-vless",
+        "name": "Сервер"
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "safari",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "output": "vless://placeholder-1@panel.example.test:443?encryption=none&security=tls&sni=panel.example.test&fp=safari&type=xhttp&host=panel.example.test&path=%2Fvless-0123456789abcdef01234567&mode=auto&alpn=h2#%F0%9F%87%A9%F0%9F%87%AA%20%D0%93%D0%B5%D1%80%D0%BC%D0%B0%D0%BD%D0%B8%D1%8F%20%C2%B7%20%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%84%D1%83%D1%80%D1%82%20%C2%B7%20VLESS"
+    },
+    {
+      "user": {
+        "protocol": "vless",
+        "secret": "placeholder-2",
+        "id": "fixture-vless-two",
+        "name": "🌐 Особое"
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "safari",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "output": "vless://placeholder-2@panel.example.test:443?encryption=none&security=tls&sni=panel.example.test&fp=safari&type=xhttp&host=panel.example.test&path=%2Fvless-0123456789abcdef01234567&mode=auto&alpn=h2#%F0%9F%8C%90%20%D0%9E%D1%81%D0%BE%D0%B1%D0%BE%D0%B5"
+    },
+    {
+      "user": {
+        "protocol": "hysteria",
+        "secret": "placeholder-3",
+        "name": "🇩🇪 Custom label"
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "safari",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "output": "hysteria2://placeholder-3@panel.example.test:8443/?sni=panel.example.test&alpn=h3#%F0%9F%87%A9%F0%9F%87%AA%20Custom%20label"
+    },
+    {
+      "user": {
+        "protocol": "tuic",
+        "secret": "placeholder-4",
+        "name": "Имя"
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "safari",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "output": "tuic://placeholder-4:placeholder-4@panel.example.test:9443?sni=panel.example.test&alpn=h3&congestion_control=bbr&udp_relay_mode=native#%F0%9F%87%A9%F0%9F%87%AA%20%D0%93%D0%B5%D1%80%D0%BC%D0%B0%D0%BD%D0%B8%D1%8F%20%C2%B7%20%D0%A4%D1%80%D0%B0%D0%BD%D0%BA%D1%84%D1%83%D1%80%D1%82%20%C2%B7%20TUIC%205"
+    },
+    {
+      "user": {
+        "id": "0123456789abcdef",
+        "protocol": "awg31",
+        "secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "public_key": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+        "preshared_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=",
+        "server_private_key": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD=",
+        "server_public_key": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE=",
+        "backend_port": 52000,
+        "awg_network": "10.80.1.0/30",
+        "address": "10.80.1.2/32",
+        "server_address": "10.80.1.1/30",
+        "awg_interface": "wa0123456789a",
+        "awg_schema": 2,
+        "awg_parameters": {
+          "Jc": 4,
+          "Jmin": 50,
+          "Jmax": 100,
+          "S1": 30,
+          "S2": 90,
+          "S3": 20,
+          "S4": 15,
+          "H1": 100,
+          "H2": 200,
+          "H3": 300,
+          "H4": 400,
+          "I1": "<r 64>",
+          "HeaderProtectionKey": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF=",
+          "ContentPaddingAddition": "8-20",
+          "RekeyAfterTime": "100-140",
+          "RekeyTimeout": "3-7",
+          "RejectAfterTime": "170-200",
+          "KeepaliveTimeout": "8-11",
+          "MaxHandshakeAttempts": "15-30",
+          "RandomTrailers": "on",
+          "DisableCookies": "on"
+        }
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "firefox",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "output": "# 🇩🇪 Германия · Франкфурт · AWG 3.1\n[Interface]\nPrivateKey = AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAddress = 10.80.1.2/32\nDNS = 1.1.1.1, 1.0.0.1\nMTU = 1100\nJc = 4\nJmin = 50\nJmax = 100\nS1 = 30\nS2 = 90\nS3 = 20\nS4 = 15\nH1 = 100\nH2 = 200\nH3 = 300\nH4 = 400\nI1 = <r 64>\nHeaderProtectionKey = FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF=\nContentPaddingAddition = 8-20\nRekeyAfterTime = 100-140\nRekeyTimeout = 3-7\nRejectAfterTime = 170-200\nKeepaliveTimeout = 8-11\nMaxHandshakeAttempts = 15-30\nRandomTrailers = on\nDisableCookies = on\n\n[Peer]\nPublicKey = EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE=\nPresharedKey = CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=\nEndpoint = panel.example.test:52000\nAllowedIPs = 0.0.0.0/0\nPersistentKeepalive = 25\n"
+    },
+    {
+      "user": {
+        "id": "0123456789abcdef",
+        "protocol": "awg20",
+        "secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "public_key": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+        "preshared_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=",
+        "server_private_key": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD=",
+        "server_public_key": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE=",
+        "backend_port": 52000,
+        "awg_network": "10.80.1.0/30",
+        "address": "10.80.1.2/32",
+        "server_address": "10.80.1.1/30",
+        "awg_interface": "wa0123456789a",
+        "awg_schema": 2,
+        "awg_parameters": {
+          "Jc": 4,
+          "Jmin": 50,
+          "Jmax": 100,
+          "S1": 30,
+          "S2": 90,
+          "S3": 20,
+          "S4": 15,
+          "H1": 100,
+          "H2": 200,
+          "H3": 300,
+          "H4": 400
+        }
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "firefox",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "output": "# 🇩🇪 Германия · Франкфурт · AWG 2.0\n[Interface]\nPrivateKey = AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAddress = 10.80.1.2/32\nDNS = 1.1.1.1, 1.0.0.1\nMTU = 1280\nJc = 4\nJmin = 50\nJmax = 100\nS1 = 30\nS2 = 90\nS3 = 20\nS4 = 15\nH1 = 100\nH2 = 200\nH3 = 300\nH4 = 400\n\n[Peer]\nPublicKey = EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE=\nPresharedKey = CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=\nEndpoint = panel.example.test:52000\nAllowedIPs = 0.0.0.0/0\nPersistentKeepalive = 25\n"
+    },
+    {
+      "user": {
+        "protocol": "unknown",
+        "secret": "x"
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "chrome",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "error": "Неизвестный протокол"
+    },
+    {
+      "user": {
+        "protocol": "awg31",
+        "secret": "missing"
+      },
+      "config": {
+        "Domain": "panel.example.test",
+        "MTProtoHost": "192.0.2.44",
+        "XrayPath": "/vless-0123456789abcdef01234567",
+        "LocationPrefix": "🇩🇪 Германия · Франкфурт",
+        "Fingerprint": "firefox",
+        "HysteriaPort": 8443,
+        "TUICPort": 9443
+      },
+      "error": "Профиль AWG не найден"
+    }
+  ]
+}

@@ -1,0 +1,980 @@
+{
+  "version": "3.1.5",
+  "source_commit": "47c476d093623ec70ab6494b3dd66ceacb708399",
+  "now": 1700000000,
+  "cases": [
+    {
+      "action": "alerts-save",
+      "form": {
+        "enabled": "1",
+        "cpu": "88,5",
+        "load": "0,1",
+        "cooldown": "100"
+      },
+      "initial": {
+        "alert_marks": {
+          "a": 1
+        },
+        "unknown": {
+          "a": 2
+        }
+      },
+      "expected": {
+        "alert_marks": {
+          "a": 1
+        },
+        "unknown": {
+          "a": 2
+        },
+        "alerts": {
+          "enabled": true,
+          "cpu": 88.5,
+          "ram": 90.0,
+          "disk": 85.0,
+          "load": 0.1,
+          "cooldown": 600
+        },
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "alerts-save",
+            "target": "",
+            "details": "включены: CPU 88%, RAM 90%, диск 85%, load 0.1"
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "message": "Пороги сохранены."
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "alerts-save",
+      "form": {
+        "enabled": "0"
+      },
+      "initial": {
+        "alert_marks": {
+          "a": 1
+        }
+      },
+      "expected": {
+        "alerts": {
+          "enabled": false,
+          "cpu": 90.0,
+          "ram": 90.0,
+          "disk": 85.0,
+          "load": 4.0,
+          "cooldown": 3600
+        },
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "alerts-save",
+            "target": "",
+            "details": "выключены"
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "message": "Пороги сохранены."
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "alerts-save",
+      "form": {
+        "cpu": "101"
+      },
+      "initial": {
+        "alerts": {
+          "a": 1
+        }
+      },
+      "expected": {
+        "alerts": {
+          "a": 1
+        }
+      },
+      "response": {
+        "body": {
+          "message": "Порог «cpu» — от 10 до 100."
+        },
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "alerts-save",
+      "form": {
+        "ram": "invalid"
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "body": {
+          "message": "Порог «ram» — число."
+        },
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "alerts-save",
+      "form": {
+        "cooldown": "oops"
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "body": {
+          "message": "invalid literal for int() with base 10: 'oops'"
+        },
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "backups-save",
+      "form": {
+        "mode": "telegram",
+        "hour": "23",
+        "keep": "30"
+      },
+      "initial": {
+        "backups": {
+          "cloud": {
+            "gdrive": {
+              "enabled": true
+            }
+          },
+          "last": {
+            "ok": true
+          }
+        }
+      },
+      "expected": {
+        "backups": {
+          "cloud": {
+            "gdrive": {
+              "enabled": true
+            }
+          },
+          "last": {
+            "ok": true
+          },
+          "mode": "telegram",
+          "hour": 23,
+          "keep": 30
+        },
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "backups-save",
+            "target": "",
+            "details": "telegram · 23:00"
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "message": "Расписание автобэкапа сохранено."
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "backups-save",
+      "form": {
+        "mode": "off"
+      },
+      "initial": {},
+      "expected": {
+        "backups": {
+          "mode": "off",
+          "hour": 4,
+          "keep": 7
+        },
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "backups-save",
+            "target": "",
+            "details": "off · 4:00"
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "message": "Автобэкап выключен."
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "backups-save",
+      "form": {
+        "mode": "bad"
+      },
+      "initial": {
+        "backups": {
+          "hour": 1
+        }
+      },
+      "expected": {
+        "backups": {
+          "hour": 1
+        }
+      },
+      "response": {
+        "body": {
+          "ok": false,
+          "message": "Некорректные параметры расписания."
+        },
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "plans-save",
+      "form": {
+        "operation": "create",
+        "name": " Pro ",
+        "days": "30",
+        "max_devices": "0",
+        "vless": "1",
+        "tuic": "1",
+        "limit_gb": "1000000"
+      },
+      "initial": {
+        "unknown": "preserve"
+      },
+      "expected": {
+        "unknown": "preserve",
+        "plans": [
+          {
+            "id": "abababab",
+            "name": "Pro",
+            "days": 30,
+            "max_devices": 0,
+            "protocols": [
+              "vless",
+              "tuic"
+            ],
+            "limit_gb": 1000000,
+            "enabled": true,
+            "created_at": 1700000000
+          }
+        ],
+        "trial": {}
+      },
+      "response": {
+        "redirect": "/settings",
+        "status": 303
+      },
+      "effects": []
+    },
+    {
+      "action": "plans-save",
+      "form": {
+        "operation": "delete",
+        "id": "delete"
+      },
+      "initial": {
+        "plans": [
+          {
+            "id": "keep"
+          },
+          {
+            "id": "delete"
+          }
+        ],
+        "trial": {
+          "custom": 10
+        }
+      },
+      "expected": {
+        "plans": [
+          {
+            "id": "keep"
+          }
+        ],
+        "trial": {
+          "custom": 10
+        }
+      },
+      "response": {
+        "redirect": "/settings",
+        "status": 303
+      },
+      "effects": []
+    },
+    {
+      "action": "plans-save",
+      "form": {
+        "operation": "trial",
+        "enabled": "1",
+        "days": "365",
+        "max_devices": "0"
+      },
+      "initial": {
+        "trial": {
+          "preserve": true
+        }
+      },
+      "expected": {
+        "trial": {
+          "preserve": true,
+          "enabled": true,
+          "days": 365,
+          "max_devices": 0
+        },
+        "plans": []
+      },
+      "response": {
+        "redirect": "/settings",
+        "status": 303
+      },
+      "effects": []
+    },
+    {
+      "action": "plans-save",
+      "form": {
+        "operation": "create",
+        "name": "x",
+        "days": "0"
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "html": "Срок тарифа: число дней от 1 до 3650.",
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "plans-save",
+      "form": {
+        "operation": "create",
+        "name": "x",
+        "vless": "1",
+        "limit_gb": "-1"
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "html": "Лимит должен быть от 0 до 1000000 ГБ; 0 — без лимита.",
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "plans-save",
+      "form": {
+        "operation": "create",
+        "name": "x"
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "html": "Выберите хотя бы один протокол.",
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "audit-clear",
+      "form": {},
+      "initial": {
+        "audit": [
+          {
+            "id": "old"
+          }
+        ],
+        "other": 1
+      },
+      "expected": {
+        "other": 1
+      },
+      "response": {
+        "body": {
+          "ok": true
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "promo-create",
+      "form": {
+        "code": " save ",
+        "bonus_days": "20",
+        "max_uses": "-1",
+        "expires_ts": "",
+        "note": "x"
+      },
+      "initial": {
+        "promo": {
+          "codes": {
+            "SAVE": {
+              "bonus_days": 10,
+              "max_uses": 20,
+              "used": 4
+            }
+          }
+        }
+      },
+      "expected": {
+        "promo": {
+          "codes": {
+            "SAVE": {
+              "bonus_days": 20,
+              "max_uses": 0,
+              "used": 4,
+              "expires_ts": 0,
+              "note": "x"
+            }
+          }
+        },
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "promo-create",
+            "target": "save",
+            "details": "+20 дней"
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "message": "Промокод save создан."
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "promo-delete",
+      "form": {
+        "code": "save"
+      },
+      "initial": {
+        "promo": {
+          "codes": {
+            "SAVE": {
+              "bonus_days": 10,
+              "max_uses": 20,
+              "used": 4
+            }
+          }
+        }
+      },
+      "expected": {
+        "promo": {
+          "codes": {}
+        },
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "promo-delete",
+            "target": "save",
+            "details": ""
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "message": "Промокод удалён."
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "promo-create",
+      "form": {
+        "code": "xx",
+        "bonus_days": "1"
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "body": {
+          "ok": false,
+          "message": "Код: 3-32 символа, латиница, цифры, дефис и подчёркивание."
+        },
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "invite-action",
+      "form": {
+        "operation": "create",
+        "name": " Test ",
+        "max_devices": "0",
+        "ttl_days": "500",
+        "max_uses": "100"
+      },
+      "initial": {
+        "invites": []
+      },
+      "expected": {
+        "invites": [
+          {
+            "id": "abababababababab",
+            "token": "abababababababababababababababab",
+            "name": "Test",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ],
+            "max_devices": 0,
+            "ttl_days": 365,
+            "max_uses": 50,
+            "uses": 0,
+            "enabled": true,
+            "created_at": 1700000000,
+            "expires_at": 1731536000,
+            "claimed": []
+          }
+        ],
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "invite-create",
+            "target": "abababababababab",
+            "details": "Test · 365 дн."
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "invite": {
+            "id": "abababababababab",
+            "token": "abababababababababababababababab"
+          }
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "invite-action",
+      "form": {
+        "operation": "toggle",
+        "id": "existing"
+      },
+      "initial": {
+        "invites": [
+          {
+            "id": "existing",
+            "name": "test"
+          }
+        ]
+      },
+      "expected": {
+        "invites": [
+          {
+            "id": "existing",
+            "name": "test",
+            "enabled": false
+          }
+        ],
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "invite-toggle",
+            "target": "existing",
+            "details": "test"
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "invite-action",
+      "form": {
+        "operation": "delete",
+        "id": "existing"
+      },
+      "initial": {
+        "invites": [
+          {
+            "id": "existing",
+            "name": "test",
+            "enabled": false
+          }
+        ]
+      },
+      "expected": {
+        "invites": [],
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "invite-delete",
+            "target": "existing",
+            "details": "test"
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "invite-action",
+      "form": {
+        "operation": "create",
+        "name": "x"
+      },
+      "initial": {
+        "invites": "bad"
+      },
+      "expected": {
+        "invites": "bad"
+      },
+      "response": {
+        "body": {
+          "message": "Повреждён реестр приглашений."
+        },
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "invite-action",
+      "form": {
+        "operation": "create",
+        "name": "x",
+        "max_devices": "21"
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "body": {
+          "message": "Лимит должен быть от 0 до 20; 0 — без HWID-привязки."
+        },
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "custom-preset",
+      "form": {
+        "operation": "create",
+        "name": "Custom",
+        "html": "<html>ok</html>"
+      },
+      "initial": {
+        "presets": []
+      },
+      "expected": {
+        "presets": [
+          {
+            "id": "custom-abababababababab",
+            "name": "Custom",
+            "description": "Пользовательская заглушка",
+            "html": "<html>ok</html>",
+            "custom": true
+          }
+        ]
+      },
+      "response": {
+        "redirect": "/settings",
+        "status": 303
+      },
+      "effects": []
+    },
+    {
+      "action": "custom-preset",
+      "form": {
+        "operation": "save",
+        "preset": "custom-ab",
+        "name": "New",
+        "description": "Changed",
+        "html": "<p>new</p>"
+      },
+      "initial": {
+        "presets": [
+          {
+            "id": "custom-ab",
+            "name": "Old",
+            "description": "old",
+            "html": "<p>old</p>",
+            "custom": true
+          }
+        ]
+      },
+      "expected": {
+        "presets": [
+          {
+            "id": "custom-ab",
+            "name": "New",
+            "description": "Changed",
+            "html": "<p>new</p>",
+            "custom": true
+          }
+        ]
+      },
+      "response": {
+        "redirect": "/settings",
+        "status": 303
+      },
+      "effects": []
+    },
+    {
+      "action": "custom-preset",
+      "form": {
+        "operation": "delete",
+        "preset": "custom-ab"
+      },
+      "initial": {
+        "presets": [
+          {
+            "id": "custom-ab",
+            "name": "Old",
+            "description": "old",
+            "html": "old"
+          }
+        ]
+      },
+      "expected": {
+        "presets": []
+      },
+      "response": {
+        "redirect": "/settings",
+        "status": 303
+      },
+      "effects": []
+    },
+    {
+      "action": "custom-preset",
+      "form": {
+        "operation": "delete",
+        "preset": "builtin"
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "html": "Ошибка сохранения заглушки: Встроенный пресет удалить нельзя.",
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "custom-preset",
+      "form": {
+        "operation": "create",
+        "name": "x",
+        "html": "  "
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "html": "Ошибка сохранения заглушки: HTML не может быть пустым",
+        "status": 400
+      },
+      "effects": []
+    },
+    {
+      "action": "telegram-save",
+      "form": {
+        "action": "save",
+        "token": "",
+        "quiet_enabled": "1",
+        "quiet_from": "-1",
+        "quiet_to": "99",
+        "event_expiry": "1"
+      },
+      "initial": {
+        "telegram": {
+          "token": "old"
+        }
+      },
+      "expected": {
+        "telegram": {
+          "token": "",
+          "chat": "",
+          "events": {
+            "expiry": true,
+            "logins": false,
+            "cascades": false,
+            "backups": false,
+            "openflux": false,
+            "alerts": false,
+            "limits": false,
+            "censorship": false,
+            "scanners": false
+          },
+          "quiet": {
+            "enabled": true,
+            "from": 0,
+            "to": 23
+          }
+        },
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "telegram-save",
+            "target": "",
+            "details": "Уведомления выключены: токен не задан."
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "message": "Уведомления выключены: токен не задан."
+        },
+        "status": 200
+      },
+      "effects": []
+    },
+    {
+      "action": "telegram-save",
+      "form": {
+        "action": "save",
+        "token": "fake",
+        "quiet_from": "invalid",
+        "quiet_to": "12"
+      },
+      "initial": {},
+      "expected": {
+        "telegram": {
+          "token": "fake",
+          "chat": "",
+          "events": {
+            "expiry": false,
+            "logins": false,
+            "cascades": false,
+            "backups": false,
+            "openflux": false,
+            "alerts": false,
+            "limits": false,
+            "censorship": false,
+            "scanners": false
+          },
+          "quiet": {
+            "enabled": false,
+            "from": 0,
+            "to": 0
+          }
+        },
+        "audit": [
+          {
+            "ts": 1700000000,
+            "actor": "admin",
+            "action": "telegram-save",
+            "target": "",
+            "details": "Настройки уведомлений сохранены."
+          }
+        ]
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "message": "Настройки уведомлений сохранены."
+        },
+        "status": 200
+      },
+      "effects": [
+        "telegram_get_me"
+      ]
+    },
+    {
+      "action": "telegram-save",
+      "form": {
+        "action": "test",
+        "token": "fake",
+        "chat": "fixture",
+        "event_alerts": "1"
+      },
+      "initial": {},
+      "expected": {
+        "telegram": {
+          "token": "fake",
+          "chat": "fixture",
+          "events": {
+            "expiry": false,
+            "logins": false,
+            "cascades": false,
+            "backups": false,
+            "openflux": false,
+            "alerts": true,
+            "limits": false,
+            "censorship": false,
+            "scanners": false
+          },
+          "quiet": {
+            "enabled": false,
+            "from": 23,
+            "to": 7
+          }
+        }
+      },
+      "response": {
+        "body": {
+          "ok": true,
+          "message": "Тестовое сообщение отправлено в Telegram."
+        },
+        "status": 200
+      },
+      "effects": [
+        "telegram_send_test"
+      ]
+    },
+    {
+      "action": "telegram-save",
+      "form": {
+        "action": "test",
+        "token": "fake"
+      },
+      "initial": {},
+      "expected": {},
+      "response": {
+        "body": {
+          "ok": false,
+          "message": "Укажите Chat ID — некуда отправлять проверку."
+        },
+        "status": 400
+      },
+      "effects": []
+    }
+  ]
+}

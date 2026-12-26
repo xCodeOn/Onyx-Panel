@@ -1,0 +1,1856 @@
+{
+  "initial": {
+    "users": [
+      {
+        "id": "legacy",
+        "name": "Legacy",
+        "backend_port": 2399,
+        "stats_port": 8889,
+        "secret": "00000000000000000000000000000000"
+      },
+      {
+        "id": "old-vless",
+        "protocol": "vless",
+        "backend_port": 11111,
+        "transport": "legacy",
+        "name": "VLESS",
+        "secret": "fixture"
+      },
+      {
+        "id": "old-mieru",
+        "protocol": "mieru"
+      },
+      {
+        "id": "subweb",
+        "protocol": "web",
+        "subscription_id": "id"
+      },
+      {
+        "id": "sub-vless",
+        "protocol": "vless",
+        "subscription_id": "id",
+        "secret": "fixture"
+      }
+    ],
+    "subscriptions": [
+      {
+        "id": "id",
+        "protocols": [
+          "naive",
+          "vless"
+        ]
+      },
+      {
+        "id": "other",
+        "protocols": []
+      }
+    ],
+    "unknown": {
+      "keep": true
+    }
+  },
+  "normalized": {
+    "users": [
+      {
+        "id": "legacy",
+        "name": "Legacy",
+        "backend_port": 2399,
+        "stats_port": 8889,
+        "secret": "00000000000000000000000000000000",
+        "protocol": "web"
+      },
+      {
+        "id": "old-vless",
+        "protocol": "vless",
+        "backend_port": 443,
+        "name": "VLESS",
+        "secret": "fixture"
+      },
+      {
+        "id": "sub-vless",
+        "protocol": "vless",
+        "subscription_id": "id",
+        "secret": "fixture",
+        "backend_port": 443
+      }
+    ],
+    "subscriptions": [
+      {
+        "id": "id",
+        "protocols": [
+          "vless"
+        ]
+      },
+      {
+        "id": "other",
+        "protocols": [
+          "vless",
+          "hysteria"
+        ]
+      }
+    ],
+    "unknown": {
+      "keep": true
+    },
+    "traffic": {}
+  },
+  "occupied": [
+    2400,
+    3000,
+    8890
+  ],
+  "cases": [
+    {
+      "op": "add",
+      "request": {
+        "protocol": "web",
+        "name": " Тест web ",
+        "devices": "3",
+        "port": 3001
+      },
+      "result": {
+        "id": "0001020304050607",
+        "name": "Тест web",
+        "protocol": "web",
+        "enabled": true,
+        "created_at": 1700000000,
+        "secret": "08090a0b0c0d0e0f1011121314151617",
+        "backend_port": 2401,
+        "stats_port": 8891
+      },
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Тест web",
+            "protocol": "web",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "mtproto",
+        "name": " Тест mtproto ",
+        "devices": "3",
+        "port": 3001
+      },
+      "result": {
+        "id": "18191a1b1c1d1e1f",
+        "name": "Тест mtproto",
+        "protocol": "mtproto",
+        "enabled": true,
+        "created_at": 1700000000,
+        "secret": "202122232425262728292a2b2c2d2e2f",
+        "backend_port": 3001,
+        "stats_port": 8892,
+        "max_devices": 3,
+        "device_secrets": [
+          "202122232425262728292a2b2c2d2e2f",
+          "303132333435363738393a3b3c3d3e3f",
+          "404142434445464748494a4b4c4d4e4f"
+        ]
+      },
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Тест web",
+            "protocol": "web",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "vless",
+        "name": " Тест vless ",
+        "devices": "3",
+        "port": 3001
+      },
+      "result": {
+        "id": "5051525354555657",
+        "name": "Тест vless",
+        "protocol": "vless",
+        "enabled": true,
+        "created_at": 1700000000,
+        "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+        "backend_port": 443
+      },
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Тест web",
+            "protocol": "web",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "hysteria",
+        "name": " Тест hysteria ",
+        "devices": "3",
+        "port": 3001
+      },
+      "result": {
+        "id": "68696a6b6c6d6e6f",
+        "name": "Тест hysteria",
+        "protocol": "hysteria",
+        "enabled": true,
+        "created_at": 1700000000,
+        "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+        "backend_port": 8443
+      },
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Тест web",
+            "protocol": "web",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "tuic",
+        "name": " Тест tuic ",
+        "devices": "3",
+        "port": 3001
+      },
+      "result": {
+        "id": "8081828384858687",
+        "name": "Тест tuic",
+        "protocol": "tuic",
+        "enabled": true,
+        "created_at": 1700000000,
+        "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+        "backend_port": 9443
+      },
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Тест web",
+            "protocol": "web",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "edit",
+      "request": {
+        "uid": "0001020304050607",
+        "name": " Новое имя "
+      },
+      "result": {
+        "ok": true
+      },
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "edit",
+      "request": {
+        "uid": "0001020304050607",
+        "enabled": false
+      },
+      "result": {
+        "ok": true
+      },
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": false,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "edit",
+      "request": {
+        "uid": "sub-vless",
+        "enabled": false
+      },
+      "error": "Отдельный пользователь не найден или недоступен для изменения.",
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": false,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "mtproto",
+        "name": "MT",
+        "port": 3000
+      },
+      "error": "Этот порт уже занят. Выберите другой порт MTProto.",
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": false,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "mtproto",
+        "name": "MT",
+        "devices": 21
+      },
+      "error": "Для MTProto можно создать от 1 до 20 отдельных ключей устройств.",
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": false,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "mtproto",
+        "name": "MT",
+        "port": "wrong"
+      },
+      "error": "Порт MTProto должен быть числом от 1024 до 65535.",
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": false,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "mtproto",
+        "name": "MT",
+        "port": 600
+      },
+      "error": "Порт MTProto должен быть в диапазоне 1024–65535.",
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": false,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "unknown",
+        "name": "T"
+      },
+      "error": "Unknown proxy protocol",
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": false,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "add",
+      "request": {
+        "protocol": "web",
+        "name": ""
+      },
+      "error": "Укажите имя длиной от 1 до 80 символов.",
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": false,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "delete",
+      "request": {
+        "uid": "sub-vless"
+      },
+      "error": "Управляйте этим профилем через вкладку Подписки.",
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "0001020304050607",
+            "name": "Новое имя",
+            "protocol": "web",
+            "enabled": false,
+            "created_at": 1700000000,
+            "secret": "08090a0b0c0d0e0f1011121314151617",
+            "backend_port": 2401,
+            "stats_port": 8891
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "delete",
+      "request": {
+        "uid": "0001020304050607"
+      },
+      "result": {
+        "deleted": true
+      },
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    },
+    {
+      "op": "delete",
+      "request": {
+        "uid": "0001020304050607"
+      },
+      "result": {
+        "deleted": false
+      },
+      "state": {
+        "users": [
+          {
+            "id": "legacy",
+            "name": "Legacy",
+            "backend_port": 2399,
+            "stats_port": 8889,
+            "secret": "00000000000000000000000000000000",
+            "protocol": "web"
+          },
+          {
+            "id": "old-vless",
+            "protocol": "vless",
+            "backend_port": 443,
+            "name": "VLESS",
+            "secret": "fixture"
+          },
+          {
+            "id": "sub-vless",
+            "protocol": "vless",
+            "subscription_id": "id",
+            "secret": "fixture",
+            "backend_port": 443
+          },
+          {
+            "id": "18191a1b1c1d1e1f",
+            "name": "Тест mtproto",
+            "protocol": "mtproto",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "202122232425262728292a2b2c2d2e2f",
+            "backend_port": 3001,
+            "stats_port": 8892,
+            "max_devices": 3,
+            "device_secrets": [
+              "202122232425262728292a2b2c2d2e2f",
+              "303132333435363738393a3b3c3d3e3f",
+              "404142434445464748494a4b4c4d4e4f"
+            ]
+          },
+          {
+            "id": "5051525354555657",
+            "name": "Тест vless",
+            "protocol": "vless",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "58595a5b-5c5d-4e5f-a061-626364656667",
+            "backend_port": 443
+          },
+          {
+            "id": "68696a6b6c6d6e6f",
+            "name": "Тест hysteria",
+            "protocol": "hysteria",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "70717273-7475-4677-b879-7a7b7c7d7e7f",
+            "backend_port": 8443
+          },
+          {
+            "id": "8081828384858687",
+            "name": "Тест tuic",
+            "protocol": "tuic",
+            "enabled": true,
+            "created_at": 1700000000,
+            "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+            "backend_port": 9443
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "id",
+            "protocols": [
+              "vless"
+            ]
+          },
+          {
+            "id": "other",
+            "protocols": [
+              "vless",
+              "hysteria"
+            ]
+          }
+        ],
+        "unknown": {
+          "keep": true
+        },
+        "traffic": {}
+      }
+    }
+  ]
+}

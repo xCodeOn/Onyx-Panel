@@ -1,0 +1,26 @@
+<div class="page-head"><div><h1>Маршрутизация</h1><p>Прямые подключения, IPv4 и блокировки</p></div><div class="actions"><button class="primary" id="routingSave">ZZONYXSET000zzСохранить правила</button></div></div>ZZONYXSET001zz
+<section class="card">
+<div class="routing-row"><div><h3>Прямые IP-адреса</h3><small>Трафик на эти адреса и сети уходит напрямую, минуя каскад. Пресеты добавляют geoip-списки Xray.</small></div>ZZONYXSET002zz</div>
+<div class="routing-row"><div><h3>Прямые домены</h3><small>Домены в формате Xray: domain:example.com, geosite:cn или regexp:… Совпавшие запросы идут напрямую.</small></div>ZZONYXSET003zz</div>
+<div class="routing-row"><div><h3>Правила IPv4</h3><small>Эти параметры позволяют клиентам обращаться к перечисленным доменам только через IPv4.</small></div>ZZONYXSET004zz</div>
+</section>
+<section class="card" id="warpCard">
+<div class="card-title"><div><h2>Выход через WARP</h2><p>Не-хостинговый IP Cloudflare для выбранных клиентов</p></div><span class="pill" data-warp-pill>ZZONYXSET005zz</span></div>
+<p class="note" data-warp-status role="status">ZZONYXSET006zz</p>
+<div class="actions">ZZONYXSET007zz</div>
+<details class="warp-manual"><summary>Вставить WireGuard-конфиг вручную (wgcf)</summary><textarea data-warp-config rows="5" spellcheck="false" autocomplete="off" placeholder="[Interface]&#10;PrivateKey = …&#10;Address = 172.16.0.2/32&#10;&#10;[Peer]&#10;PublicKey = …&#10;Endpoint = engage.cloudflareclient.com:2408"></textarea><div class="actions"><button type="button" class="primary" data-warp-config-apply>Применить конфиг</button></div></details>
+<p class="muted" style="font-size:10.5px;margin:12px 0 0">Включение по клиентам — кнопкой-облаком в списке «Клиенты» (VLESS и Hysteria2). Сила правил: блок торрентов и прямые списки → WARP → каскады. Действует для подключений к этой панели; на нодах WARP не применяется.</p>
+</section>
+<section class="card" id="realityCard">
+<div class="card-title"><div><h2>Reality-вход</h2><p>VLESS поверх TLS белого сайта — для сетей с белыми списками</p></div><span class="pill" data-reality-pill>ZZONYXSET008zz</span></div>
+<p class="note" data-reality-status role="status">ZZONYXSET009zz</p>
+<div class="reality-fields"><div><label>Порт</label><input data-reality-port value="ZZONYXSET010zz" inputmode="numeric" autocomplete="off"></div><div><label>Сайт-маска (dest)</label><input data-reality-dest value="ZZONYXSET011zz" spellcheck="false" autocomplete="off" placeholder="www.wildberries.ru:443"></div></div>
+<div class="actions reality-actions">
+<button type="button" class="ZZONYXSET012zz" data-reality-action="enable">ZZONYXSET013zzZZONYXSET014zz</button>
+<button type="button" data-reality-action="test-mask">Проверить маску</button>
+ZZONYXSET015zz
+ZZONYXSET016zz
+</div>
+<p class="muted" style="font-size:10.5px;margin:12px 0 0">Сила правил: блок торрентов и прямые списки → WARP → каскады — Reality-трафик идёт через те же правила. Действует для подключений к этой панели; на нодах не создаётся. Смена маски или повторное включение генерирует новые ключи — старые ссылки клиентов обновятся после обновления подписки.</p>
+</section>
+<section class="card"><div class="card-title"><h2>Блокировки</h2></div><div class="routing-row" style="border-top:0;padding-top:4px"><div><h3>Заблокировать Торренты</h3><small>BitTorrent-трафик распознаётся сниффером Xray и блокируется. Работает для VLESS и Hysteria2.</small></div><div class="routing-switch-row"><button type="button" class="access-switch" data-routing-torrent role="switch" aria-label="Заблокировать торренты" aria-checked="ZZONYXSET017zz" title="ZZONYXSET018zz"></button></div></div></section>ZZONYXSET019zz

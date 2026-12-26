@@ -1,0 +1,719 @@
+{
+  "parse": [
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?type=raw&security=tls&sni=front.example.com&fp=chrome&flow=xtls-rprx-vision#Primary",
+      "expected": {
+        "uuid": "12345678-1234-1234-1234-123456789abc",
+        "address": "node.example.com",
+        "port": 443,
+        "network": "tcp",
+        "security": "tls",
+        "flow": "xtls-rprx-vision",
+        "stream": {
+          "tlsSettings": {
+            "serverName": "front.example.com",
+            "fingerprint": "chrome"
+          }
+        },
+        "label": "Primary"
+      },
+      "transport_label": "TCP · TLS",
+      "outbound": {
+        "tag": "test",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "node.example.com",
+              "port": 443,
+              "users": [
+                {
+                  "id": "12345678-1234-1234-1234-123456789abc",
+                  "encryption": "none",
+                  "level": 0,
+                  "flow": "xtls-rprx-vision"
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "tcp",
+          "security": "tls",
+          "tlsSettings": {
+            "serverName": "front.example.com",
+            "fingerprint": "chrome"
+          }
+        }
+      }
+    },
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?type=ws&path=%2Fa%3Fed%3D2048&host=front.example.com&security=tls&alpn=h2,http%2F1.1#Web",
+      "expected": {
+        "uuid": "12345678-1234-1234-1234-123456789abc",
+        "address": "node.example.com",
+        "port": 443,
+        "network": "ws",
+        "security": "tls",
+        "flow": "",
+        "stream": {
+          "wsSettings": {
+            "path": "/a",
+            "headers": {
+              "Host": "front.example.com"
+            },
+            "maxEarlyData": 2048,
+            "earlyDataHeaderName": "Sec-WebSocket-Protocol"
+          },
+          "tlsSettings": {
+            "serverName": "node.example.com",
+            "alpn": [
+              "h2",
+              "http/1.1"
+            ]
+          }
+        },
+        "label": "Web"
+      },
+      "transport_label": "WebSocket · TLS",
+      "outbound": {
+        "tag": "test",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "node.example.com",
+              "port": 443,
+              "users": [
+                {
+                  "id": "12345678-1234-1234-1234-123456789abc",
+                  "encryption": "none",
+                  "level": 0
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "ws",
+          "security": "tls",
+          "wsSettings": {
+            "path": "/a",
+            "headers": {
+              "Host": "front.example.com"
+            },
+            "maxEarlyData": 2048,
+            "earlyDataHeaderName": "Sec-WebSocket-Protocol"
+          },
+          "tlsSettings": {
+            "serverName": "node.example.com",
+            "alpn": [
+              "h2",
+              "http/1.1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?type=httpupgrade&host=example.com&path=%2Fconnect",
+      "expected": {
+        "uuid": "12345678-1234-1234-1234-123456789abc",
+        "address": "node.example.com",
+        "port": 443,
+        "network": "httpupgrade",
+        "security": "none",
+        "flow": "",
+        "stream": {
+          "httpupgradeSettings": {
+            "path": "/connect",
+            "host": "example.com"
+          }
+        },
+        "label": ""
+      },
+      "transport_label": "HTTPUpgrade",
+      "outbound": {
+        "tag": "test",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "node.example.com",
+              "port": 443,
+              "users": [
+                {
+                  "id": "12345678-1234-1234-1234-123456789abc",
+                  "encryption": "none",
+                  "level": 0
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "httpupgrade",
+          "security": "none",
+          "httpupgradeSettings": {
+            "path": "/connect",
+            "host": "example.com"
+          }
+        }
+      }
+    },
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?type=grpc&serviceName=tunnel&mode=multi&security=reality&pbk=fixture&sid=1234&spx=%2Fabc",
+      "expected": {
+        "uuid": "12345678-1234-1234-1234-123456789abc",
+        "address": "node.example.com",
+        "port": 443,
+        "network": "grpc",
+        "security": "reality",
+        "flow": "",
+        "stream": {
+          "grpcSettings": {
+            "serviceName": "tunnel",
+            "multiMode": true
+          },
+          "realitySettings": {
+            "serverName": "node.example.com",
+            "publicKey": "fixture",
+            "shortId": "1234",
+            "fingerprint": "chrome",
+            "spiderX": "/abc"
+          }
+        },
+        "label": ""
+      },
+      "transport_label": "gRPC · Reality",
+      "outbound": {
+        "tag": "test",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "node.example.com",
+              "port": 443,
+              "users": [
+                {
+                  "id": "12345678-1234-1234-1234-123456789abc",
+                  "encryption": "none",
+                  "level": 0
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "grpc",
+          "security": "reality",
+          "grpcSettings": {
+            "serviceName": "tunnel",
+            "multiMode": true
+          },
+          "realitySettings": {
+            "serverName": "node.example.com",
+            "publicKey": "fixture",
+            "shortId": "1234",
+            "fingerprint": "chrome",
+            "spiderX": "/abc"
+          }
+        }
+      }
+    },
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?type=splithttp&path=%2Ftest&host=test.example.com&mode=packet-up",
+      "expected": {
+        "uuid": "12345678-1234-1234-1234-123456789abc",
+        "address": "node.example.com",
+        "port": 443,
+        "network": "xhttp",
+        "security": "none",
+        "flow": "",
+        "stream": {
+          "xhttpSettings": {
+            "path": "/test",
+            "mode": "packet-up",
+            "host": "test.example.com"
+          }
+        },
+        "label": ""
+      },
+      "transport_label": "XHTTP",
+      "outbound": {
+        "tag": "test",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "node.example.com",
+              "port": 443,
+              "users": [
+                {
+                  "id": "12345678-1234-1234-1234-123456789abc",
+                  "encryption": "none",
+                  "level": 0
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "xhttp",
+          "security": "none",
+          "xhttpSettings": {
+            "path": "/test",
+            "mode": "packet-up",
+            "host": "test.example.com"
+          }
+        }
+      }
+    },
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?type=h2&path=%2F&host=a.example.com,b.example.com",
+      "expected": {
+        "uuid": "12345678-1234-1234-1234-123456789abc",
+        "address": "node.example.com",
+        "port": 443,
+        "network": "http",
+        "security": "none",
+        "flow": "",
+        "stream": {
+          "httpSettings": {
+            "path": "/",
+            "host": [
+              "a.example.com",
+              "b.example.com"
+            ]
+          }
+        },
+        "label": ""
+      },
+      "transport_label": "HTTP/2",
+      "outbound": {
+        "tag": "test",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "node.example.com",
+              "port": 443,
+              "users": [
+                {
+                  "id": "12345678-1234-1234-1234-123456789abc",
+                  "encryption": "none",
+                  "level": 0
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "http",
+          "security": "none",
+          "httpSettings": {
+            "path": "/",
+            "host": [
+              "a.example.com",
+              "b.example.com"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?type=tcp&headerType=http&path=%2Ffoo,%2Fbar&host=a.example.com,b.example.com",
+      "expected": {
+        "uuid": "12345678-1234-1234-1234-123456789abc",
+        "address": "node.example.com",
+        "port": 443,
+        "network": "tcp",
+        "security": "none",
+        "flow": "",
+        "stream": {
+          "tcpSettings": {
+            "header": {
+              "type": "http",
+              "request": {
+                "path": [
+                  "/foo",
+                  "/bar"
+                ],
+                "headers": {
+                  "Host": [
+                    "a.example.com",
+                    "b.example.com"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "label": ""
+      },
+      "transport_label": "TCP",
+      "outbound": {
+        "tag": "test",
+        "protocol": "vless",
+        "settings": {
+          "vnext": [
+            {
+              "address": "node.example.com",
+              "port": 443,
+              "users": [
+                {
+                  "id": "12345678-1234-1234-1234-123456789abc",
+                  "encryption": "none",
+                  "level": 0
+                }
+              ]
+            }
+          ]
+        },
+        "streamSettings": {
+          "network": "tcp",
+          "security": "none",
+          "tcpSettings": {
+            "header": {
+              "type": "http",
+              "request": {
+                "path": [
+                  "/foo",
+                  "/bar"
+                ],
+                "headers": {
+                  "Host": [
+                    "a.example.com",
+                    "b.example.com"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?type=kcp",
+      "error": "Тип транспорта «kcp» в каскаде не поддерживается."
+    },
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?security=none&flow=xtls-rprx-vision",
+      "error": "Flow требует TLS или Reality — в ключе защита отключена."
+    },
+    {
+      "link": "vless://12345678-1234-1234-1234-123456789abc@node.example.com:443?security=reality",
+      "error": "В Reality-ключе нет публичного ключа (pbk)."
+    }
+  ],
+  "users": [
+    {
+      "id": "0000000000000001",
+      "protocol": "vless"
+    },
+    {
+      "id": "0000000000000002",
+      "protocol": "hysteria"
+    },
+    {
+      "id": "0000000000000003",
+      "protocol": "tuic"
+    },
+    {
+      "id": "0000000000000004",
+      "protocol": "awg"
+    },
+    {
+      "id": "0000000000000005",
+      "protocol": "vless",
+      "enabled": false
+    }
+  ],
+  "cascades": [
+    {
+      "id": "a",
+      "name": "A",
+      "uuid": "12345678-1234-1234-1234-123456789abc",
+      "address": "node.example.com",
+      "port": 443,
+      "network": "tcp",
+      "security": "tls",
+      "flow": "xtls-rprx-vision",
+      "stream": {
+        "tlsSettings": {
+          "serverName": "front.example.com",
+          "fingerprint": "chrome"
+        }
+      },
+      "enabled": true,
+      "mode": "users",
+      "users": [
+        "0000000000000001",
+        "0000000000000002",
+        "0000000000000004",
+        "0000000000000005"
+      ],
+      "created_at": 123,
+      "last_check": null,
+      "pending": false,
+      "op_error": ""
+    },
+    {
+      "id": "b",
+      "name": "B",
+      "uuid": "12345678-1234-1234-1234-123456789abc",
+      "address": "node.example.com",
+      "port": 443,
+      "network": "ws",
+      "security": "tls",
+      "flow": "",
+      "stream": {
+        "wsSettings": {
+          "path": "/a",
+          "headers": {
+            "Host": "front.example.com"
+          },
+          "maxEarlyData": 2048,
+          "earlyDataHeaderName": "Sec-WebSocket-Protocol"
+        },
+        "tlsSettings": {
+          "serverName": "node.example.com",
+          "alpn": [
+            "h2",
+            "http/1.1"
+          ]
+        }
+      },
+      "enabled": true,
+      "mode": "all",
+      "users": [
+        "0000000000000001",
+        "0000000000000003"
+      ],
+      "created_at": 123,
+      "last_check": null,
+      "pending": false,
+      "op_error": ""
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "uuid": "12345678-1234-1234-1234-123456789abc",
+      "address": "node.example.com",
+      "port": 443,
+      "network": "httpupgrade",
+      "security": "none",
+      "flow": "",
+      "stream": {
+        "httpupgradeSettings": {
+          "path": "/connect",
+          "host": "example.com"
+        }
+      },
+      "enabled": true,
+      "mode": "users",
+      "users": [
+        "0000000000000001",
+        "0000000000000003"
+      ],
+      "created_at": 123,
+      "last_check": null,
+      "pending": false,
+      "op_error": ""
+    },
+    {
+      "id": "d",
+      "name": "D",
+      "uuid": "12345678-1234-1234-1234-123456789abc",
+      "address": "node.example.com",
+      "port": 443,
+      "network": "grpc",
+      "security": "reality",
+      "flow": "",
+      "stream": {
+        "grpcSettings": {
+          "serviceName": "tunnel",
+          "multiMode": true
+        },
+        "realitySettings": {
+          "serverName": "node.example.com",
+          "publicKey": "fixture",
+          "shortId": "1234",
+          "fingerprint": "chrome",
+          "spiderX": "/abc"
+        }
+      },
+      "enabled": false,
+      "mode": "all",
+      "users": [
+        "0000000000000001",
+        "0000000000000003"
+      ],
+      "created_at": 123,
+      "last_check": null,
+      "pending": false,
+      "op_error": ""
+    }
+  ],
+  "by_tag": {
+    "cascade-a": [
+      "panel:0000000000000001",
+      "panel:0000000000000002"
+    ],
+    "cascade-c": [
+      "panel:0000000000000003"
+    ]
+  },
+  "all_tag": "cascade-b",
+  "carries": {
+    "a": true,
+    "b": true,
+    "c": true
+  },
+  "outbounds": [
+    {
+      "tag": "cascade-a",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "node.example.com",
+            "port": 443,
+            "users": [
+              {
+                "id": "12345678-1234-1234-1234-123456789abc",
+                "encryption": "none",
+                "level": 0,
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "front.example.com",
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "cascade-b",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "node.example.com",
+            "port": 443,
+            "users": [
+              {
+                "id": "12345678-1234-1234-1234-123456789abc",
+                "encryption": "none",
+                "level": 0
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "ws",
+        "security": "tls",
+        "wsSettings": {
+          "path": "/a",
+          "headers": {
+            "Host": "front.example.com"
+          },
+          "maxEarlyData": 2048,
+          "earlyDataHeaderName": "Sec-WebSocket-Protocol"
+        },
+        "tlsSettings": {
+          "serverName": "node.example.com",
+          "alpn": [
+            "h2",
+            "http/1.1"
+          ]
+        }
+      }
+    },
+    {
+      "tag": "cascade-c",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "node.example.com",
+            "port": 443,
+            "users": [
+              {
+                "id": "12345678-1234-1234-1234-123456789abc",
+                "encryption": "none",
+                "level": 0
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "httpupgrade",
+        "security": "none",
+        "httpupgradeSettings": {
+          "path": "/connect",
+          "host": "example.com"
+        }
+      }
+    }
+  ],
+  "rules": [
+    {
+      "type": "field",
+      "user": [
+        "panel:0000000000000001",
+        "panel:0000000000000002"
+      ],
+      "outboundTag": "cascade-a"
+    },
+    {
+      "type": "field",
+      "user": [
+        "panel:0000000000000003"
+      ],
+      "outboundTag": "cascade-c"
+    },
+    {
+      "type": "field",
+      "inboundTag": [
+        "vless-xhttp",
+        "hysteria2",
+        "tuic5"
+      ],
+      "balancerTag": "cascade-pool"
+    }
+  ],
+  "balancer": {
+    "observatory": {
+      "subject": [
+        "outbound:cascade-a",
+        "outbound:cascade-b",
+        "outbound:cascade-c"
+      ],
+      "enable": true,
+      "probeURL": "http://www.gstatic.com/generate_204",
+      "probeInterval": "60s"
+    },
+    "balancer": [
+      {
+        "tag": "cascade-pool",
+        "selector": {
+          "tag": [
+            "cascade-"
+          ]
+        },
+        "strategy": {
+          "type": "leastPing"
+        }
+      }
+    ]
+  }
+}

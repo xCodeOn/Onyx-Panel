@@ -1,0 +1,79 @@
+<script>
+(()=>{const PATH=@@PATH@@,CSRF=@@CSRF@@;
+const post=async(url,data)=>{const r=await fetch(url,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(data)});
+let res;try{res=await r.json()}catch(e){throw new Error("Панель вернула некорректный ответ.")}
+if(!r.ok||!res.ok)throw new Error(res.message||"Операция не выполнена.");return res};
+["tgForm","backupForm","observerForm"].forEach(id=>{const f=document.getElementById(id);if(!f)return;const s=document.getElementById(id.replace("Form","Status"));
+f.addEventListener("submit",async e=>{e.preventDefault();s.className="panel-setting-status";s.textContent="Применяю…";
+const fd=new FormData(f),payload={};fd.forEach((v,k)=>payload[k]=v);
+try{const res=await post(f.getAttribute("action"),payload);s.className="panel-setting-status ok";s.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"Сохранено.")}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}})});
+const totpSetupBtn=document.getElementById("totpSetupBtn"),totpDialog=document.getElementById("totpDialog");
+if(totpSetupBtn){const s=document.getElementById("totpDialogStatus"),codeHidden=document.getElementById("totpCode");
+const cells=Array.from(document.querySelectorAll("#totpCells input"));
+const syncCode=()=>{codeHidden.value=cells.map(c=>c.value).join("")};
+cells.forEach((cell,i)=>{cell.addEventListener("input",()=>{cell.value=cell.value.replace(/\D/g,"").slice(0,1);if(cell.value&&i<cells.length-1)cells[i+1].focus();syncCode()});cell.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!cell.value&&i>0){cells[i-1].focus();cells[i-1].value="";syncCode();e.preventDefault()}});cell.addEventListener("paste",e=>{const digits=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"");if(!digits)return;e.preventDefault();digits.split("").slice(0,cells.length).forEach((d,j)=>cells[j].value=d);cells[Math.min(digits.length,cells.length-1)].focus();syncCode()})});
+totpSetupBtn.addEventListener("click",async()=>{s.className="panel-setting-status";s.textContent="Готовлю секрет…";
+try{const res=await post(PATH+"/totp-setup",{csrf:CSRF});
+document.getElementById("totpSecret").textContent=res.secret||"";
+const img=document.getElementById("totpQr");if(res.qr){img.src=res.qr;img.hidden=false}else img.hidden=true;
+const dstatus=document.getElementById("totpDialogStatus");dstatus.textContent="";dstatus.className="totp-status";
+cells.forEach(c=>c.value="");codeHidden.value="";cells[0].focus();totpDialog.showModal()}catch(err){s.className="panel-setting-status err";s.textContent=err.message}});}
+const totpConfirm=document.getElementById("totpConfirm");
+if(totpConfirm)totpConfirm.addEventListener("click",async()=>{
+const s=document.getElementById("totpDialogStatus");s.className="totp-status";s.textContent="Проверяю код…";
+try{const res=await post(PATH+"/totp-enable",{csrf:CSRF,code:document.getElementById("totpCode").value.trim()});
+s.className="panel-setting-status ok";s.textContent=res.message;document.getElementById("totpDialog").close();setTimeout(()=>location.reload(),900)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message}});
+const totpDisableBtn=document.getElementById("totpDisableBtn");
+if(totpDisableBtn){const dcells=Array.from(document.querySelectorAll("#totpDisableCells input")),dHidden=document.getElementById("totpDisableCode"),dStatus=document.getElementById("totpDisableStatus"),dDialog=document.getElementById("totpDisableDialog"),dConfirm=document.getElementById("totpDisableConfirm");
+const dSync=()=>{dHidden.value=dcells.map(c=>c.value).join("")};
+dcells.forEach((cell,i)=>{cell.addEventListener("input",()=>{cell.value=cell.value.replace(/\D/g,"").slice(0,1);if(cell.value&&i<dcells.length-1)dcells[i+1].focus();dSync()});cell.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!cell.value&&i>0){dcells[i-1].focus();dcells[i-1].value="";dSync();e.preventDefault()}});cell.addEventListener("paste",e=>{const digits=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"");if(!digits)return;e.preventDefault();digits.split("").slice(0,dcells.length).forEach((d,j)=>dcells[j].value=d);dcells[Math.min(digits.length,dcells.length-1)].focus();dSync()})});
+totpDisableBtn.addEventListener("click",()=>{dStatus.textContent="";dStatus.className="totp-status";dcells.forEach(c=>c.value="");dHidden.value="";dDialog.showModal();setTimeout(()=>dcells[0].focus(),30)});
+dConfirm.addEventListener("click",async()=>{
+if(dHidden.value.trim().length!==6){dStatus.className="totp-status err";dStatus.textContent="Введите 6 цифр из приложения.";return}
+const s=document.getElementById("totpStatus");dConfirm.disabled=true;dConfirm.textContent="Выключаем…";dStatus.className="totp-status";dStatus.textContent="Выключаю…";dDialog.classList.add("working");
+try{const res=await post(PATH+"/totp-disable",{csrf:CSRF,code:dHidden.value.trim()});
+dDialog.classList.remove("working");dDialog.classList.add("done");
+dStatus.className="panel-setting-status ok";dStatus.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"2FA выключена.");
+setTimeout(()=>{dDialog.close();location.reload()},900)}
+catch(err){dStatus.className="totp-status err";dStatus.textContent=err.message}
+finally{dConfirm.disabled=false;dConfirm.textContent="Выключить"}});
+dDialog.addEventListener("close",()=>dDialog.classList.remove("working","done"));}
+const apiKeyForm=document.getElementById("apiKeyForm"),apiKeyDialog=document.getElementById("apiKeyDialog");
+if(apiKeyForm){const s=document.getElementById("apiKeyStatus");
+apiKeyForm.addEventListener("submit",async e=>{e.preventDefault();s.className="panel-setting-status";s.textContent="Создаю…";
+const fd=new FormData(apiKeyForm),payload={};fd.forEach((v,k)=>payload[k]=v);
+try{const res=await post(apiKeyForm.getAttribute("action"),payload);s.textContent="";
+document.getElementById("apiKeyToken").value=res.token||"";apiKeyDialog.showModal();apiKeyForm.reset()}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message}});}
+const copyBtn=document.getElementById("apiKeyCopy");
+if(copyBtn)copyBtn.addEventListener("click",()=>{const t=document.getElementById("apiKeyToken");t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}});
+
+// --- Обход ТСПУ и защита ---
+const bypassPost=async(url,data)=>{const r=await fetch(url,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(data)});let j;try{j=await r.json()}catch(e){throw new Error("Панель недоступна. Обновите страницу.")}if(!r.ok||!j.ok)throw new Error(j.message||"Операция не выполнена.");return j};
+const bypassForm=document.getElementById("bypassForm");
+if(bypassForm){const s=document.getElementById("bypassStatus");
+bypassForm.addEventListener("submit",async e=>{e.preventDefault();s.className="panel-setting-status";s.textContent="Применяю…";
+const fd=new FormData(bypassForm),payload={};fd.forEach((v,k)=>payload[k]=v);["fp_rotation","least_ping","ipv6","honeypot","unbound"].forEach(k=>{if(!(k in payload))payload[k]=""});
+try{const r=await fetch(bypassForm.getAttribute("action"),{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(payload)});
+let j;try{j=await r.json()}catch(err){throw new Error("Панель недоступна. Обновите страницу.")}
+if(!r.ok||!j.ok)throw new Error(j.message||"Не удалось сохранить.");
+s.className="panel-setting-status ok";s.textContent=j.message||"Сохранено. Xray применяет в фоне…";if(window.onyxToast)onyxToast(j.message||"Сохранено.");setTimeout(()=>location.reload(),1400)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}});}
+document.querySelectorAll("[data-preset]").forEach(btn=>{btn.addEventListener("click",async()=>{
+const s=document.getElementById("presetStatus");s.className="panel-setting-status";s.textContent="Применяю пресет…";
+document.querySelectorAll("[data-preset]").forEach(b=>b.disabled=true);
+try{const res=await bypassPost("{PANEL_PATH}/security-preset",{csrf:"{token}",level:btn.dataset.preset});
+s.className="panel-setting-status ok";s.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"Пресет применён.");setTimeout(()=>location.reload(),700)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}
+finally{document.querySelectorAll("[data-preset]").forEach(b=>b.disabled=false)}});});
+// --- Промокоды (карточка «Тарифы и триал») ---
+const promoForm=document.getElementById("promoForm");
+if(promoForm){const s=document.getElementById("promoStatus");
+promoForm.addEventListener("submit",async e=>{e.preventDefault();s.className="panel-setting-status";s.textContent="Создаю…";
+try{const fd=new FormData(promoForm),payload={};fd.forEach((v,k)=>payload[k]=v);
+const res=await bypassPost(promoForm.getAttribute("action"),payload);if(window.onyxToast)onyxToast(res.message||"Промокод создан.");setTimeout(()=>location.reload(),500)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}});}
+})();
+</script>

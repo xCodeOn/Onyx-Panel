@@ -1,0 +1,278 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f2028"><title>Клиенты · Onyx Panel</title><link rel="preload" href="/panel-test-1234/__font/dashboard-sans-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/panel-test-1234/__font/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" type="image/png" href="/panel-test-1234/__favicon"><link rel="manifest" href="/panel-test-1234/__/manifest.webmanifest"><link rel="apple-touch-icon" href="/panel-test-1234/__favicon"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Onyx Panel"><link rel="stylesheet" href="/panel-test-1234/__static/app.css?v=3.1.5"></head><body data-role="observer" data-ui-version="3.1.5"><div class="shell"><aside class="sidebar" aria-label="Навигация панели"><a class="brand" href="/panel-test-1234/dashboard" aria-label="Onyx Panel — на главную"><img src="/panel-test-1234/__logo" alt="" width="30" height="30"></a><nav class="nav-primary" aria-label="Разделы панели"><a class="nav-button" href="/panel-test-1234/dashboard" data-tip="Дашборд" aria-label="Дашборд"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 16V9m5 8V6m5 10v-6"/></svg></a><a class="nav-button active" href="/panel-test-1234/users" data-tip="Клиенты" aria-label="Клиенты" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 4v3"/></svg></a><a class="nav-button" href="/panel-test-1234/nodes" data-tip="Ноды" aria-label="Ноды"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></svg></a><a class="nav-button" href="/panel-test-1234/cascade" data-tip="Каскад" aria-label="Каскад"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2-10 5 10 5 10-5-10-5Z"/><path d="m2 12.5 10 5 10-5"/><path d="m2 17.5 10 5 10-5"/></svg></a><a class="nav-button" href="/panel-test-1234/routing" data-tip="Маршрутизация" aria-label="Маршрутизация"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h6a4 4 0 0 0 4-4V9"/><path d="m17 6 3-3 2 4-5-1Z"/></svg></a><a class="nav-button" href="/panel-test-1234/updates" data-tip="Обновления" aria-label="Обновления"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.8 13.8 0 0 1 3.6 9 13.8 13.8 0 0 1-3.6 9 13.8 13.8 0 0 1-3.6-9 13.8 13.8 0 0 1 3.6-9z"/></svg></a><a class="nav-button" href="/panel-test-1234/settings" data-tip="Настройки" aria-label="Настройки"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3 1-2h4l1 2 2 1 2-.5 2 3-1 2v3l1 2-2 3-2-.5-2 1-1 3h-4l-1-3-2-1-2 .5-2-3 1-2v-3l-1-2 2-3 2 .5Z" transform="translate(0 1) scale(1 .95)"/><circle cx="12" cy="11.5" r="3.5"/></svg></a></nav><div class="nav-bottom"><button type="button" class="nav-button" data-service-restart="panel" data-url="/panel-test-1234/service-restart" data-csrf="a123b456" data-tip="Перезапустить панель" aria-label="Перезапустить панель"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 14 6M4 12a8 8 0 0 0 14 6"/></svg></button><button type="button" class="nav-button" data-service-restart="modules" data-url="/panel-test-1234/service-restart" data-csrf="a123b456" data-tip="Перезапустить модули — Xray, релей, MTProxy" aria-label="Перезапустить модули"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4.6" rx="1.5"/><rect x="3" y="10.7" width="18" height="4.6" rx="1.5"/><rect x="3" y="17.4" width="18" height="4.6" rx="1.5"/><path d="M6.6 6.3h.01M6.6 13h.01M6.6 19.7h.01"/></svg></button><a class="nav-button" href="/panel-test-1234/logout" data-tip="Выйти" aria-label="Выйти"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6m4-12 4 4-4 4m-6-4h10"/></svg></a></div></aside><main><aside id="releaseBanner" class="release-banner" role="status" hidden><span class="release-banner-mark"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 14 6M4 12a8 8 0 0 0 14 6"/></svg></span><div class="release-banner-copy"><b>Доступна новая версия Onyx Panel</b><small>Обновление можно установить с автоматической резервной копией</small></div><span id="releaseBannerVersion" class="release-banner-version"></span><div class="release-banner-actions"><a class="btn primary" href="/panel-test-1234/updates">Посмотреть</a><button type="button" id="releaseBannerClose" class="release-banner-close" aria-label="Скрыть уведомление">×</button></div></aside><div>observer</div></main></div><template id="headCluster"><button type="button" class="head-search" data-head-search aria-label="Поиск (Ctrl+K)" title="Поиск (Ctrl+K)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><span class="head-avatar" title="Onyx Panel"><img src="/panel-test-1234/__logo" alt="" width="22" height="22"></span></template><dialog id="paletteDialog" class="palette-dialog" aria-label="Командная палитра"><div class="palette-box"><input id="paletteInput" placeholder="Поиск: клиенты, функции, разделы…" autocomplete="off" spellcheck="false"><div id="paletteResults" class="palette-results" role="listbox"></div><div class="palette-hint">Ctrl+K — открыть · ↑↓ — выбрать · Enter — перейти · Esc — закрыть</div></div></dialog><dialog id="pwaInstall" class="pwa-dialog" aria-labelledby="pwaTitle">
+<div class="pwa-head"><img src="/panel-test-1234/__logo" alt="" width="44" height="44"><div><b id="pwaTitle">Установить Onyx Panel</b><small>Откроется как приложение — без адресной строки, с иконкой на экране</small></div></div>
+<ol class="pwa-steps" id="pwaSteps"></ol>
+<div class="pwa-actions"><button type="button" class="btn quiet" id="pwaLater">Не сейчас</button><button type="button" class="btn primary install" id="pwaGo" hidden>Установить</button></div>
+</dialog><script src="/panel-test-1234/__static/app.js?v=3.1.5"></script><script>
+(()=>{if(!("serviceWorker" in navigator))return;
+// После обновления панели worker активируется (skipWaiting+claim) и начинает
+// управлять страницей: перезагружаем её ровно один раз, чтобы UI совпал с
+// бэкендом. Саму навигацию делает страница — не worker: clients.navigate()
+// из активации подвешивает загрузку в Safari.
+if(navigator.serviceWorker.controller){let reloaded=false;
+navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload()})}
+window.addEventListener("load",()=>{navigator.serviceWorker.register("/panel-test-1234/__/sw.js",{scope:"/panel-test-1234"+"/"}).catch(()=>{})});
+})();
+</script><script>
+(()=>{try{if(localStorage.getItem("onyx-pwa-hint")==="1")return}catch(e){}
+if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)return;
+if(navigator.standalone)return;
+const ua=navigator.userAgent||"";
+const ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(!ios&&!/android|mobile/i.test(ua))return;
+const dlg=document.getElementById("pwaInstall");if(!dlg)return;
+const steps=document.getElementById("pwaSteps"),go=document.getElementById("pwaGo");
+const done=()=>{try{localStorage.setItem("onyx-pwa-hint","1")}catch(e){}};
+document.getElementById("pwaLater").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("close",done);
+window.addEventListener("appinstalled",done);
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;go.hidden=false});
+const li=(n,text)=>{const el=document.createElement("li");el.innerHTML="<i>"+n+"</i><span>"+text+"</span>";steps.append(el)};
+if(ios){
+ li(1,"Нажмите кнопку <b>«Поделиться»</b> на панели Safari");
+ li(2,"Выберите в списке <b>«На экран “Домой”»</b>");
+ li(3,"Нажмите <b>«Добавить»</b> — панель откроется как приложение");
+}else{
+ li(1,"Нажмите <b>«Установить»</b> ниже — или меню браузера <b>⋮</b> → «Установить приложение»");
+ li(2,"Иконка панели появится на домашнем экране и в списке приложений");
+}
+setTimeout(()=>{try{dlg.showModal()}catch(e){}},2500);
+})();
+</script><script>
+(()=>{const cluster=document.getElementById('headCluster');if(!cluster)return;
+const head=document.querySelector('.page-head');if(!head)return;
+let row=head.querySelector('.actions');if(!row){row=document.createElement('div');row.className='actions';head.appendChild(row)}
+// Кластер (колокольчик · поиск · аватар) оборачивается в один span, чтобы на
+// мобильных он прижимался вправо как единый блок и не растягивался на всю строку.
+const wrap=document.createElement('span');wrap.className='head-cluster';wrap.append(cluster.content);
+row.append(wrap);
+const search=row.querySelector('[data-head-search]');
+if(search)search.addEventListener('click',()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}))});
+})();
+</script><script>
+(()=>{const PATH="/panel-test-1234",CSRF="a123b456",dialog=document.getElementById('paletteDialog');
+if(!dialog)return;
+const input=document.getElementById('paletteInput'),box=document.getElementById('paletteResults');
+let clients=null,cursor=0,items=[];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sections=[['Дашборд','/dashboard','Раздел'],['Клиенты','/users','Раздел'],['Ноды и локации','/nodes','Раздел'],['Каскад','/cascade','Раздел'],['Маршрутизация','/routing','Раздел'],['Обновления','/updates','Раздел'],['Настройки','/settings','Раздел']];
+const actions=[
+ ['Создать клиента','/users','Клиенты · кнопка «Добавить доступ»'],
+ ['Подписки и устройства','/users','Клиенты'],
+ ['OpenFlux — туннель через Яндекс и Mail.ru','/users','Клиенты'],
+ ['Подключить ноду','/nodes','Ноды и локации'],
+ ['Reality-вход (маска под белый список)','/routing','Маршрутизация'],
+ ['Выход через WARP (IP Cloudflare)','/routing','Маршрутизация'],
+ ['Прямые IP-адреса и домены','/routing','Маршрутизация'],
+ ['Блокировка торрентов','/routing','Маршрутизация'],
+ ['Добавить каскад','/cascade','Каскад'],
+ ['Автопереключение каскадов','/cascade','Каскад'],
+ ['Проверить каскад','/cascade','Каскад'],
+ ['Ключи API','/settings','Настройки'],
+ ['Двухфакторная аутентификация','/settings','Настройки'],
+ ['Журнал входов','/settings','Настройки'],
+ ['Резервная копия и восстановление','/settings','Настройки'],
+ ['Сменить адрес панели','/settings','Настройки'],
+ ['Сменить логин и пароль','/settings','Настройки'],
+ ['Обновление компонентов','/settings','Настройки'],
+ ['Редактор главной страницы','/settings','Настройки'],
+ ['Telegram-уведомления','/settings','Настройки'],
+ ['Журналы служб (live)','/logs','Диагностика'],
+ ['Диагностика сервера','/diagnostics','Диагностика'],
+ ['Приглашения для гостей','/users','Клиенты'],
+ ['Проверить обновление панели','/updates','Обновления'],
+ ['Выйти из панели','/logout','Сессия']];
+async function loadClients(){if(clients)return;try{const r=await fetch(PATH+'/clients-state',{cache:'no-store'});if(!r.ok||r.redirected)return;const d=await r.json();clients=(d.clients||[]).slice(0,80)}catch(e){}}
+const kindLabel=c=>c.kind==='subscription'?('Подписка · '+(c.devices||0)+' устр. · '+(c.protocols||[]).join(', ')):c.kind==='openflux'?'OpenFlux':'Клиент · '+(c.protocols||[]).join(', ');
+loadClients();
+function render(q){
+  q=(q||'').trim().toLowerCase();items=[];
+  const push=(title,sub,path,act)=>{if(!q||(title+' '+(sub||'')).toLowerCase().includes(q))items.push({title,sub,path,act})};
+  sections.forEach(([t,p,s])=>push(t,s,PATH+p));
+  (clients||[]).forEach(c=>{const canToggle=(c.kind==='subscription'||c.kind==='direct');push(c.name,kindLabel(c),PATH+'/users#account-'+c.id,canToggle?{label:c.enabled?'Выкл':'Вкл',id:c.id,kind:c.kind,enabled:c.enabled?0:1}:null)});
+  actions.forEach(([t,p,s])=>push(t,s,PATH+p));
+  const shown=items.slice(0,12);cursor=Math.max(0,Math.min(cursor,shown.length-1));
+  box.innerHTML=shown.map((it,i)=>'<button type="button" class="'+(i===cursor?'selected':'')+'" data-i="'+i+'"><b>'+esc(it.title)+'</b><small>'+esc(it.sub||'')+'</small>'+(it.act?'<span class="palette-act" data-act="'+i+'">'+esc(it.act.label)+'</span>':'')+'</button>').join('')||'<p class="palette-empty">Ничего не найдено</p>';}
+async function toggleClient(i){const it=items[i];if(!it||!it.act)return;try{const r=await fetch(PATH+'/client-action',{method:'POST',headers:{'X-Onyx-Async':'1'},body:new URLSearchParams({csrf:CSRF,id:it.act.id,kind:it.act.kind,operation:'state',enabled:String(it.act.enabled)})});let d=null;try{d=await r.json()}catch(e){}if(!r.ok||!d||d.ok===false)throw new Error((d&&d.message)||'Не выполнено');const c=(clients||[]).find(x=>x.id===it.act.id);if(c)c.enabled=!!it.act.enabled;if(window.onyxToast)onyxToast(it.act.enabled?'Доступ включён.':'Доступ отключён.');render(input.value)}catch(e){if(window.onyxToast)onyxToast(e.message||'Ошибка.','err')}}
+function go(i){const it=items[Math.min(items.length,12)-1]&&items[i];if(!it)return;dialog.close();location.href=it.path}
+function open(){if(dialog.open)return;dialog.showModal();input.value='';cursor=0;render();input.focus();loadClients().then(()=>render(input.value))}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();dialog.open?dialog.close():open()}});
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+input.addEventListener('input',()=>{cursor=0;render(input.value)});
+input.addEventListener('keydown',e=>{
+  const max=Math.min(items.length,12)-1;
+  if(e.key==='ArrowDown'){e.preventDefault();cursor=Math.min(cursor+1,max);render(input.value)}
+  else if(e.key==='ArrowUp'){e.preventDefault();cursor=Math.max(cursor-1,0);render(input.value)}
+  else if(e.key==='Enter'&&items[cursor]){e.preventDefault();go(cursor)}});
+box.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a){e.stopPropagation();toggleClient(Number(a.dataset.act));return}const b=e.target.closest('[data-i]');if(!b)return;go(Number(b.dataset.i))});
+})();
+</script><script>
+(()=>{const PATH="/panel-test-1234",CSRF="a123b456";
+const overlay=document.createElement('div');overlay.className='move-overlay';overlay.hidden=true;
+overlay.innerHTML='<div class="move-card" id="onyxPanelCard"><div class="move-ring" id="onyxPanelRing"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" cx="28" cy="28" r="24"/></svg><b id="onyxPanelRingText">↑</b></div><h3 id="onyxPanelTitle">Обновление панели</h3><p id="onyxPanelText"></p><div class="actions upd-actions" id="onyxPanelActions" hidden><button type="button" class="primary" id="onyxPanelGo">Обновить</button><button type="button" id="onyxPanelCancel">Отмена</button></div></div>';
+document.body.append(overlay);
+const card=overlay.querySelector('#onyxPanelCard'),ringText=overlay.querySelector('#onyxPanelRingText'),title=overlay.querySelector('#onyxPanelTitle'),text=overlay.querySelector('#onyxPanelText'),actions=overlay.querySelector('#onyxPanelActions'),goBtn=overlay.querySelector('#onyxPanelGo'),cancelBtn=overlay.querySelector('#onyxPanelCancel');
+let target='',goResolve=null,watchRun=0;
+function hide(){overlay.classList.remove('show');setTimeout(()=>{overlay.hidden=true},260);goResolve=null}
+function confirmState(value){
+ card.classList.remove('spin','time','upd-done','upd-err');actions.hidden=false;ringText.textContent='↑';
+ title.textContent='Обновить панель?';
+ text.textContent='Версия '+String(value).replace(/^v/,'')+' установится поверх текущей. Резервная копия создаётся автоматически, панель и подключения кратко прервутся.';
+ overlay.hidden=false;requestAnimationFrame(()=>overlay.classList.add('show'));
+}
+function runningState(message){
+ card.classList.remove('upd-done','upd-err');card.classList.add('spin','time');actions.hidden=true;
+ title.textContent='Обновляем панель';text.textContent=message||'Устанавливаем обновление…';
+ overlay.hidden=false;requestAnimationFrame(()=>overlay.classList.add('show'));
+}
+function fail(message){
+ card.classList.remove('spin','time');card.classList.add('upd-err');ringText.textContent='!';
+ title.textContent='Обновление не удалось';text.textContent=message||'Проверьте журнал через Onyx или SSH и попробуйте ещё раз.';
+ setTimeout(hide,8000);
+}
+function watchLoop(){
+ const started=Date.now(),my=++watchRun;
+ const clock=setInterval(()=>{if(my!==watchRun)return;const s=Math.floor((Date.now()-started)/1000);ringText.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+ (async()=>{
+  let down=false;
+  while(Date.now()-started<15*60*1000){
+   if(my!==watchRun){clearInterval(clock);return}
+   await new Promise(res=>setTimeout(res,2000));
+   let d=null;
+   try{const r=await fetch(PATH+'/update-status',{cache:'no-store',signal:window.AbortSignal?AbortSignal.timeout(10000):undefined});if(r.ok&&!r.redirected)d=await r.json()}catch(e){}
+   if(my!==watchRun){clearInterval(clock);return}
+   if(!d){if(!down){down=true;text.textContent='Панель перезапускается — ждём возвращения…'}continue}
+   if(down&&['queued','running'].includes(d.phase))down=false;
+   if(['queued','running'].includes(d.phase)){text.textContent=d.message||'Устанавливаем обновление…';continue}
+   clearInterval(clock);
+   if(d.phase==='done'){
+    card.classList.remove('spin','time');card.classList.add('upd-done');ringText.textContent='✓';
+    title.textContent='Панель обновлена';text.textContent='Обновляем страницу…';
+    let left=5;ringText.textContent=left;
+    const cd=setInterval(()=>{if(my!==watchRun){clearInterval(cd);return}left-=1;if(left>0)ringText.textContent=left;else{clearInterval(cd);location.reload()}},1000);
+   }else fail(d.message||'Обновление завершилось ошибкой.');
+   return;
+  }
+  clearInterval(clock);
+  if(my===watchRun)fail('Обновление слишком долго не отвечает. Проверьте статус на странице «Обновления».');
+ })();
+}
+async function start(){
+ runningState('Создаём резервную копию и устанавливаем обновление…');
+ try{
+  const r=await fetch(PATH+'/update-start',{method:'POST',body:new URLSearchParams({csrf:CSRF,target}),
+      signal:window.AbortSignal?AbortSignal.timeout(30000):undefined});
+  if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+  let d;try{d=await r.json()}catch(e){throw new Error('Панель не отвечает')}
+  if(!r.ok)throw new Error(d.message||'Не удалось запустить обновление.');
+ }catch(e){fail(e.message||'Не удалось запустить обновление.');return}
+ watchLoop();
+}
+goBtn.addEventListener('click',()=>{const r=goResolve;goResolve=null;if(r)r(true)});
+cancelBtn.addEventListener('click',()=>{const r=goResolve;goResolve=null;hide();if(r)r(false)});
+window.ONYXPanelModal={confirmAndStart(value){target=value;confirmState(value);goResolve=go=>{if(go)start()}}};
+// Если обновление уже идёт (запущено с другой страницы) — показать модалку.
+// На странице «Обновлений» у модалки своя реализация, там не дублируем.
+(async()=>{
+ if(document.getElementById('updOverlay'))return;
+ try{
+  const r=await fetch(PATH+'/update-status',{cache:'no-store',signal:window.AbortSignal?AbortSignal.timeout(10000):undefined});
+  if(!r.ok||r.redirected)return;
+  const d=await r.json();
+  if(['queued','running'].includes(d.phase)){runningState(d.message||'Обновление уже выполняется…');watchLoop()}
+ }catch(e){}
+})();
+})();
+</script><script>
+(()=>{const PATH="/panel-test-1234",CSRF='a123b456';
+const btn=document.querySelector('[data-bell]');if(!btn)return;
+const bellWrap=btn.parentElement,menu=bellWrap.querySelector('[data-bell-menu]'),list=menu.querySelector('[data-bell-list]'),count=btn.querySelector('[data-bell-count]');
+let items=[],unread=0,open=false,watching=false;
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ts=>{try{return new Date(ts*1000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const short=v=>String(v||'').replace(/^v/,'');
+function badge(){count.hidden=unread<1;count.textContent=unread>99?'99+':unread}
+function itemHTML(it){
+  const fresh=it.read?'':' fresh';
+  if(it.kind==='available'){
+    return '<div class="bell-item'+fresh+'"><div class="bell-item-head"><b>Доступна новая версия '+esc(short(it.version))+'</b><small>'+esc(fmt(it.created))+'</small></div><p>Установлена '+esc(short(it.current))+'. Перед заменой панель создаст резервную копию; подключения кратко прервутся.</p><button type="button" class="primary" data-bell-update="'+esc(it.version)+'">Обновить</button></div>'}
+  if(it.kind==='changelog'){
+    const rows=(it.changes||[]).map(s=>'<li>'+esc(s)+'</li>').join('');
+    const link=it.link?'<a class="bell-link" target="_blank" rel="noopener" href="'+esc(it.link)+'">Все изменения релиза на GitHub</a>':'';
+    return '<div class="bell-item'+fresh+'"><div class="bell-item-head"><b>Onyx Panel '+esc(short(it.version))+' установлена</b><small>'+esc(fmt(it.created))+'</small></div>'+(rows?'<ul class="bell-changes">'+rows+'</ul>':'<p>Список изменений не загрузился — подробности в релизе на GitHub.</p>')+link+'</div>'}
+  if(it.kind==='openflux'){
+    const rows=(it.changes||[]).map(s=>'<li>'+esc(s)+'</li>').join('');
+    return '<div class="bell-item'+fresh+'"><div class="bell-item-head"><b>OpenFlux · '+esc(short(it.version))+'</b><small>'+esc(fmt(it.created))+'</small></div>'+(rows?'<ul class="bell-changes">'+rows+'</ul>':'<p>Событие транспорта OpenFlux.</p>')+'</div>'}
+  if(it.kind==='alert'){
+    const rows=(it.changes||[]).map(s=>'<li>'+esc(s)+'</li>').join('');
+    return '<div class="bell-item'+fresh+'"><div class="bell-item-head"><b>Сервер</b><small>'+esc(fmt(it.created))+'</small></div>'+(rows?'<ul class="bell-changes">'+rows+'</ul>':'<p>Событие наблюдения за сервером.</p>')+'</div>'}
+  if(it.kind==='limit'){
+    const rows=(it.changes||[]).map(s=>'<li>'+esc(s)+'</li>').join('');
+    return '<div class="bell-item'+fresh+'"><div class="bell-item-head"><b>Лимит трафика</b><small>'+esc(fmt(it.created))+'</small></div>'+(rows?'<ul class="bell-changes">'+rows+'</ul>':'<p>Событие месячного лимита.</p>')+'</div>'}
+  return ''}
+function render(){
+  if(!items.length){list.innerHTML='<div class="bell-empty"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b>Уведомлений нет</b><p>Здесь появятся новые версии панели, изменения после обновления и события сервера.</p></div>';return}
+  list.innerHTML=items.map(itemHTML).join('')}
+async function load(){try{const r=await fetch(PATH+'/notifications',{cache:'no-store'});if(!r.ok||r.redirected)return;const d=await r.json();const fresh=(Array.isArray(d.items)?d.items.slice():[]).reverse();const known=new Set(items.map(i=>i.kind+':'+i.version+':'+i.created));notifyNew(fresh.filter(i=>!i.read&&!known.has(i.kind+':'+i.version+':'+i.created)));items=fresh;unread=Number(d.unread)||0;badge();if(open)render()}catch(e){}}
+function notifyNew(fresh){if(!fresh.length||!('Notification' in window)||Notification.permission!=='granted')return;fresh.slice(0,3).forEach(it=>{const title=it.kind==='alert'?'Сервер':it.kind==='limit'?'Лимит трафика':'Onyx Panel';const body=((it.changes||[])[0])||(it.kind==='available'?('Доступна версия '+short(it.version)):'Новое событие');try{const n=new Notification(title,{body:body.slice(0,160),tag:it.kind+':'+it.version});n.onclick=()=>{window.focus();n.close()}}catch(e){}})}
+function markRead(){if(unread<1)return;unread=0;badge();items.forEach(i=>i.read=true);if(open)render();fetch(PATH+'/notifications-read',{method:'POST',body:new URLSearchParams({csrf:CSRF})}).catch(()=>{})}
+(function(){const b=document.querySelector('[data-bell-notify]');if(!b||!('Notification' in window)||Notification.permission!=='default')return;b.hidden=false;b.addEventListener('click',()=>{Notification.requestPermission().then(p=>{if(p!=='default'){b.hidden=true;onyxPushSync()}})});
+/* Web Push колокольчика: при выданном разрешении держим подписку актуальной,
+   чтобы события приходили, даже когда PWA закрыт (push-пинг будит service worker). */
+async function onyxPushSync(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+  if(Notification.permission!=='granted')return;
+  try{
+    const reg=await navigator.serviceWorker.getRegistration(PATH+'/');
+    if(!reg||!reg.pushManager)return;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      const cfg=await fetch(PATH+'/push-config',{cache:'no-store'}).then(r=>r.ok&&!r.redirected?r.json():null).catch(()=>null);
+      if(!cfg||!cfg.publicKey)return;
+      const raw=atob(cfg.publicKey.replace(/-/g,'+').replace(/_/g,'/'));
+      const key=Uint8Array.from(raw,c=>c.charCodeAt(0));
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    }
+    await fetch(PATH+'/push-subscribe',{method:'POST',body:new URLSearchParams({csrf:CSRF,endpoint:sub.endpoint,keys:JSON.stringify(sub.toJSON().keys||{})})}).catch(()=>{});
+  }catch(e){}
+}
+onyxPushSync();})();
+function setOpen(state){if(state===open)return;open=state;if(state&&innerWidth<=760){menu.style.position='fixed';menu.style.left='12px';menu.style.right='12px';menu.style.top=Math.max(Math.round(btn.getBoundingClientRect().bottom)+9,80)+'px';menu.style.width='auto';menu.style.maxWidth='none';if(menu.parentElement!==document.body)document.body.append(menu)}else{menu.style.position='';menu.style.left='';menu.style.right='';menu.style.top='';menu.style.width='';menu.style.maxWidth='';if(menu.parentElement!==bellWrap)bellWrap.append(menu)}menu.hidden=!state;if(state){render();load().then(markRead)}}
+btn.addEventListener('click',e=>{e.stopPropagation();setOpen(!open)});
+document.addEventListener('click',e=>{if(open&&!e.target.closest('.bell-wrap')&&!e.target.closest('[data-bell-menu]'))setOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)setOpen(false)});
+function watch(){if(watching)return;watching=true;let down=false;
+  const tick=setInterval(async()=>{let d=null;
+    try{const r=await fetch(PATH+'/update-status',{cache:'no-store'});if(r.ok&&!r.redirected)d=await r.json()}catch(e){}
+    if(!d){down=true;return}
+    if(down&&['queued','running'].includes(d.phase)){down=false;return}
+    if(['queued','running'].includes(d.phase))return;
+    clearInterval(tick);watching=false;
+    if(d.phase==='done')setTimeout(()=>location.reload(),1200);
+    else if(d.phase==='failed'||d.phase==='interrupted')onyxToast(d.message||'Обновление завершилось ошибкой.','err');
+  },5000)}
+menu.addEventListener('click',async e=>{
+  if(e.target.closest('[data-bell-clear]')){
+    try{await fetch(PATH+'/notifications-clear',{method:'POST',body:new URLSearchParams({csrf:CSRF})})}catch(err){}
+    items=[];unread=0;badge();render();return}
+  const upd=e.target.closest('[data-bell-update]');
+  if(!upd||upd.disabled)return;
+  const target=upd.dataset.bellUpdate;
+  setOpen(false);
+  if(window.ONYXPanelModal){ONYXPanelModal.confirmAndStart(target);return}
+  if(!(await onyxConfirm('Установить версию '+short(target)+'? Будет создана резервная копия. Панель и подключения могут временно прерваться.',{title:'Установка обновления',ok:'Обновить'})))return;
+  upd.disabled=true;
+  try{
+    const r=await fetch(PATH+'/update-start',{method:'POST',body:new URLSearchParams({csrf:CSRF,target})});
+    if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+    const d=await r.json();if(!r.ok)throw new Error(d.message||'Не удалось запустить обновление.');
+    setOpen(false);onyxToast('Обновление запущено. Панель перезапустится через несколько минут.','ok');watch();
+  }catch(err){onyxToast(err.message||'Ошибка обновления.','err');upd.disabled=false}
+});
+load();setInterval(load,30000);
+// Автопроверка новой версии панели раз в 10 минут: сервер сам троттлит проверку,
+// здесь просто раз в 10 минут просим его посмотреть репозиторий и обновляем колокольчик.
+setInterval(async()=>{if(document.hidden)return;try{await fetch(PATH+'/update-check',{method:'POST',body:new URLSearchParams({csrf:CSRF})})}catch(e){}load()},600000);
+})();
+</script><script>(()=>{const banner=document.getElementById('releaseBanner'),version=document.getElementById('releaseBannerVersion'),close=document.getElementById('releaseBannerClose');if(!banner)return;function dismissed(v){try{return localStorage.getItem('onyx-release-banner:'+v)==='1'}catch(e){return false}}function show(d){if(!d||!d.available||!d.latest||dismissed(d.latest)){banner.hidden=true;return}banner.dataset.version=d.latest;version.textContent=(d.current||'—')+' → '+d.latest;banner.hidden=false}async function check(){try{const r=await fetch('/panel-test-1234/update-status',{cache:'no-store'});if(!r.ok||r.redirected)return;const d=await r.json();const mine=document.body.dataset.uiVersion;if(d.current&&mine&&d.current!==mine&&!['queued','running'].includes(d.phase)){location.reload();return}show(d)}catch(e){}}close.addEventListener('click',()=>{const v=banner.dataset.version;if(v)try{localStorage.setItem('onyx-release-banner:'+v,'1')}catch(e){}banner.hidden=true});window.addEventListener('onyx-update-status',e=>show(e.detail));check();setInterval(check,30000)})();</script></body></html>

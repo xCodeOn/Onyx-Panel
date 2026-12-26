@@ -1,0 +1,135 @@
+<div class="page-head"><div><h1>Маршрутизация</h1><p>Прямые подключения, IPv4 и блокировки</p></div><div class="actions"><button class="primary" id="routingSave"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 14 6M4 12a8 8 0 0 0 14 6"/></svg>Сохранить правила</button></div></div><p class="note"><b>Прямое соединение</b> означает, что определённый трафик не будет перенаправлен через другой сервер. Правила из этой вкладки проверяются <b>до</b> каскада: совпавший трафик всегда уходит с этого сервера напрямую. При сохранении правила автоматически применяются и к подключённым нодам — трафик, который выходит через ноду, следует той же политике.</p>
+<section class="card">
+<div class="routing-row"><div><h3>Прямые IP-адреса</h3><small>Трафик на эти адреса и сети уходит напрямую, минуя каскад. Пресеты добавляют geoip-списки Xray.</small></div><div class="chip-editor" data-list="direct_ips" data-initial=""><div class="routing-presets"><button type="button" class="routing-preset" data-entries="geoip:private">🏠 Приватные</button><button type="button" class="routing-preset" data-entries="geoip:ir">🇮🇷 Иран</button><button type="button" class="routing-preset" data-entries="geoip:cn">🇨🇳 Китай</button><button type="button" class="routing-preset" data-entries="geoip:ru">🇷🇺 Россия</button><button type="button" class="routing-preset" data-entries="geoip:vn">🇻🇳 Вьетнам</button><button type="button" class="routing-preset" data-entries="geoip:es">🇪🇸 Испания</button><button type="button" class="routing-preset" data-entries="geoip:id">🇮🇩 Индонезия</button><button type="button" class="routing-preset" data-entries="geoip:ua">🇺🇦 Украина</button></div><div class="routing-chips" data-chips></div><div class="routing-add"><input class="routing-input" placeholder="geoip:cn, 1.2.3.4 или 10.0.0.0/8" spellcheck="false" autocomplete="off"><button type="button" class="routing-add-btn">Добавить</button></div></div></div>
+<div class="routing-row"><div><h3>Прямые домены</h3><small>Домены в формате Xray: domain:example.com, geosite:cn или regexp:… Совпавшие запросы идут напрямую.</small></div><div class="chip-editor" data-list="direct_domains" data-initial=""><div class="routing-presets"><button type="button" class="routing-preset" data-entries="geosite:private">🏠 Локальные</button><button type="button" class="routing-preset" data-entries="domain:ir,geosite:ir">🇮🇷 Иран</button><button type="button" class="routing-preset" data-entries="domain:cn,geosite:cn">🇨🇳 Китай</button><button type="button" class="routing-preset" data-entries="domain:ru,domain:su,domain:рф,domain:xn--p1ai">🇷🇺 Россия</button><button type="button" class="routing-preset" data-entries="domain:vn,geosite:vn">🇻🇳 Вьетнам</button><button type="button" class="routing-preset" data-entries="domain:ua,geosite:ua">🇺🇦 Украина</button><button type="button" class="routing-preset" data-entries="domain:es,geosite:es">🇪🇸 Испания</button><button type="button" class="routing-preset" data-entries="domain:id,geosite:id">🇮🇩 Индонезия</button></div><div class="routing-chips" data-chips></div><div class="routing-add"><input class="routing-input" placeholder="domain:example.com, geosite:cn" spellcheck="false" autocomplete="off"><button type="button" class="routing-add-btn">Добавить</button></div></div></div>
+<div class="routing-row"><div><h3>Правила IPv4</h3><small>Эти параметры позволяют клиентам обращаться к перечисленным доменам только через IPv4.</small></div><div class="chip-editor" data-list="ipv4_domains" data-initial=""><div class="routing-presets"><button type="button" class="routing-preset" data-entries="geosite:private">🏠 Локальные</button><button type="button" class="routing-preset" data-entries="domain:ir,geosite:ir">🇮🇷 Иран</button><button type="button" class="routing-preset" data-entries="domain:cn,geosite:cn">🇨🇳 Китай</button><button type="button" class="routing-preset" data-entries="domain:ru,domain:su,domain:рф,domain:xn--p1ai">🇷🇺 Россия</button><button type="button" class="routing-preset" data-entries="domain:vn,geosite:vn">🇻🇳 Вьетнам</button><button type="button" class="routing-preset" data-entries="domain:ua,geosite:ua">🇺🇦 Украина</button><button type="button" class="routing-preset" data-entries="domain:es,geosite:es">🇪🇸 Испания</button><button type="button" class="routing-preset" data-entries="domain:id,geosite:id">🇮🇩 Индонезия</button></div><div class="routing-chips" data-chips></div><div class="routing-add"><input class="routing-input" placeholder="domain:example.com" spellcheck="false" autocomplete="off"><button type="button" class="routing-add-btn">Добавить</button></div></div></div>
+</section>
+<section class="card" id="warpCard">
+<div class="card-title"><div><h2>Выход через WARP</h2><p>Не-хостинговый IP Cloudflare для выбранных клиентов</p></div><span class="pill" data-warp-pill>не настроен</span></div>
+<p class="note" data-warp-status role="status">WARP не настроен. Зарегистрируйте устройство Cloudflare или вставьте конфиг от wgcf.</p>
+<div class="actions"><button type="button" class="primary" data-warp-action="register"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 18a4.5 4.5 0 1 1 .9-8.9A6 6 0 0 1 19 10.5 3.75 3.75 0 0 1 18 18Z"/><path d="M12 12v6m0 0-2.2-2.2M12 18l2.2-2.2"/></svg>Зарегистрировать WARP</button></div>
+<details class="warp-manual"><summary>Вставить WireGuard-конфиг вручную (wgcf)</summary><textarea data-warp-config rows="5" spellcheck="false" autocomplete="off" placeholder="[Interface]&#10;PrivateKey = …&#10;Address = 172.16.0.2/32&#10;&#10;[Peer]&#10;PublicKey = …&#10;Endpoint = engage.cloudflareclient.com:2408"></textarea><div class="actions"><button type="button" class="primary" data-warp-config-apply>Применить конфиг</button></div></details>
+<p class="muted" style="font-size:10.5px;margin:12px 0 0">Включение по клиентам — кнопкой-облаком в списке «Клиенты» (VLESS и Hysteria2). Сила правил: блок торрентов и прямые списки → WARP → каскады. Действует для подключений к этой панели; на нодах WARP не применяется.</p>
+</section>
+<section class="card" id="realityCard">
+<div class="card-title"><div><h2>Reality-вход</h2><p>VLESS поверх TLS белого сайта — для сетей с белыми списками</p></div><span class="pill" data-reality-pill>выключен</span></div>
+<p class="note" data-reality-status role="status">Укажите порт и сайт-маску из белого списка оператора, затем включите. Ссылки появятся в подписках автоматически.</p>
+<div class="reality-fields"><div><label>Порт</label><input data-reality-port value="2053" inputmode="numeric" autocomplete="off"></div><div><label>Сайт-маска (dest)</label><input data-reality-dest value="www.wildberries.ru:443" spellcheck="false" autocomplete="off" placeholder="www.wildberries.ru:443"></div></div>
+<div class="actions reality-actions">
+<button type="button" class="primary" data-reality-action="enable">Включить</button>
+<button type="button" data-reality-action="test-mask">Проверить маску</button>
+
+
+</div>
+<p class="muted" style="font-size:10.5px;margin:12px 0 0">Сила правил: блок торрентов и прямые списки → WARP → каскады — Reality-трафик идёт через те же правила. Действует для подключений к этой панели; на нодах не создаётся. Смена маски или повторное включение генерирует новые ключи — старые ссылки клиентов обновятся после обновления подписки.</p>
+</section>
+<section class="card"><div class="card-title"><h2>Блокировки</h2></div><div class="routing-row" style="border-top:0;padding-top:4px"><div><h3>Заблокировать Торренты</h3><small>BitTorrent-трафик распознаётся сниффером Xray и блокируется. Работает для VLESS и Hysteria2.</small></div><div class="routing-switch-row"><button type="button" class="access-switch" data-routing-torrent role="switch" aria-label="Заблокировать торренты" aria-checked="false" title="Включить блокировку торрентов"></button></div></div></section><script>
+(()=>{const PATH="/panel-test-1234",CSRF="a123b456",LISTS=['direct_ips','direct_domains','ipv4_domains'],state={};
+function escHtml(v){return String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(list){
+  const box=document.querySelector('.chip-editor[data-list="'+list+'"] [data-chips]');
+  if(!box)return;
+  box.innerHTML=state[list].map((v,i)=>'<span class="routing-chip"><span>'+escHtml(v)+'</span><button type="button" data-i="'+i+'" aria-label="Убрать">×</button></span>').join('');}
+function addEntries(list,raw){
+  const parts=String(raw||'').split(',').map(s=>s.trim()).filter(Boolean);
+  let added=0;
+  parts.forEach(p=>{if(p.length<200&&!state[list].some(v=>v.toLowerCase()===p.toLowerCase())){state[list].push(p);added++}});
+  if(added)render(list);
+  return added;}
+LISTS.forEach(list=>{
+  const ed=document.querySelector('.chip-editor[data-list="'+list+'"]');
+  if(!ed)return;
+  state[list]=(ed.dataset.initial||'').split(',').filter(Boolean);
+  render(list);
+  ed.querySelectorAll('[data-entries]').forEach(btn=>btn.addEventListener('click',()=>{
+    const n=addEntries(list,btn.dataset.entries);
+    if(window.onyxToast)onyxToast(n?'Пресет добавлен — не забудьте сохранить':'Эти значения уже в списке');}));
+  const input=ed.querySelector('.routing-input'),addBtn=ed.querySelector('.routing-add-btn');
+  const submit=()=>{if(!input.value.trim())return;
+    const n=addEntries(list,input.value);
+    if(n)input.value='';else if(window.onyxToast)onyxToast('Некорректно или уже добавлено','err')};
+  addBtn.addEventListener('click',submit);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
+  ed.querySelector('[data-chips]').addEventListener('click',e=>{
+    const b=e.target.closest('[data-i]');if(!b)return;
+    state[list].splice(Number(b.dataset.i),1);render(list)});
+});
+const save=document.getElementById('routingSave');
+if(save)save.addEventListener('click',async()=>{
+  if(save.disabled)return;
+  save.disabled=true;const old=save.innerHTML;save.textContent='Сохраняю…';
+  try{const payload={};LISTS.forEach(l=>payload[l]=state[l].join(','));
+    const tsw=document.querySelector('[data-routing-torrent]');
+    if(tsw)payload.block_torrents=tsw.getAttribute('aria-checked')==='true'?'1':'0';
+    const r=await fetch(PATH+'/routing-save',{method:'POST',headers:{'X-Onyx-Async':'1'},
+      body:new URLSearchParams({csrf:CSRF,...payload})});
+    if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+    let res;try{res=await r.json()}catch(e){throw new Error('Панель вернула некорректный ответ.')}
+    if(!r.ok||!res.ok)throw new Error(res.message||'Операция не выполнена.');
+    if(window.onyxToast)onyxToast(res.message||'Правила сохранены — применяются в фоне…');}
+  catch(e){if(window.onyxToast)onyxToast(e.message,'err')}
+  finally{save.disabled=false;save.innerHTML=old}});
+const sw=document.querySelector('[data-routing-torrent]');
+if(sw)sw.addEventListener('click',async()=>{
+  if(sw.disabled)return;
+  const previous=sw.getAttribute('aria-checked');
+  sw.disabled=true;sw.setAttribute('aria-checked',previous==='true'?'false':'true');
+  try{const r=await fetch(PATH+'/routing-torrent',{method:'POST',headers:{'X-Onyx-Async':'1'},
+      body:new URLSearchParams({csrf:CSRF,enabled:previous==='true'?'0':'1'})});
+    if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+    let res;try{res=await r.json()}catch(e){throw new Error('Панель вернула некорректный ответ.')}
+    if(!r.ok||!res.ok)throw new Error(res.message||'Операция не выполнена.');
+    if(window.onyxToast)onyxToast(res.message||'Сохранено — применяется в фоне…');}
+  catch(e){sw.setAttribute('aria-checked',previous);if(window.onyxToast)onyxToast(e.message,'err')}
+  finally{sw.disabled=false}});
+async function rPostReality(operation,extra){const body=new URLSearchParams({csrf:CSRF,operation,...(extra||{})});
+  const r=await fetch(PATH+'/reality-setup',{method:'POST',headers:{'X-Onyx-Async':'1'},body});
+  if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+  let res;try{res=await r.json()}catch(e){throw new Error('Панель вернула некорректный ответ.')}
+  if(!r.ok||!res.ok)throw new Error(res.message||'Операция не выполнена.');
+  return res}
+async function warpPost(operation,extra){const body=new URLSearchParams({csrf:CSRF,operation,...(extra||{})});
+  const r=await fetch(PATH+'/routing-warp',{method:'POST',headers:{'X-Onyx-Async':'1'},body});
+  if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+  let res;try{res=await r.json()}catch(e){throw new Error('Панель вернула некорректный ответ.')}
+  if(!r.ok||!res.ok)throw new Error(res.message||'Операция не выполнена.');
+  return res}
+const warpCard=document.getElementById('warpCard');
+if(warpCard){
+  warpCard.querySelectorAll('[data-warp-action]').forEach(b=>b.addEventListener('click',async()=>{
+    if(b.disabled)return;
+    const op=b.dataset.warpAction;
+    if(op==='disable'&&window.onyxConfirm&&!(await onyxConfirm('Удалить конфигурацию WARP? Включённым клиентам вернётся обычный выход с сервера.',{danger:true})))return;
+    b.disabled=true;const old=b.innerHTML;b.textContent='…';
+    try{const res=await warpPost(op);
+      if(op==='disable')location.reload();
+      else{const st=warpCard.querySelector('[data-warp-status]');
+        if(op==='test'&&res.exit_ip&&st)st.textContent='Выходной IP: '+res.exit_ip+' · проверено только что';
+        if(window.onyxToast)onyxToast(res.message||'Готово')}}
+    catch(e){if(window.onyxToast)onyxToast(e.message,'err')}
+    finally{b.disabled=false;b.innerHTML=old}}));
+  const apply=warpCard.querySelector('[data-warp-config-apply]');
+  if(apply)apply.addEventListener('click',async()=>{
+    const ta=warpCard.querySelector('[data-warp-config]');
+    if(!ta||!ta.value.trim()){if(window.onyxToast)onyxToast('Вставьте содержимое WireGuard-конфига.','err');return}
+    if(apply.disabled)return;apply.disabled=true;const old=apply.innerHTML;apply.textContent='Применяю…';
+    try{await warpPost('config',{config:ta.value});location.reload()}
+    catch(e){if(window.onyxToast)onyxToast(e.message,'err')}
+    finally{apply.disabled=false;apply.innerHTML=old}})}
+const realityCard=document.getElementById('realityCard');
+if(realityCard){
+  realityCard.querySelectorAll('[data-reality-action]').forEach(b=>b.addEventListener('click',async()=>{
+    if(b.disabled)return;
+    const op=b.dataset.realityAction;
+    if(op==='disable'&&window.onyxConfirm&&!(await onyxConfirm('Отключить Reality-вход? Reality-ссылки исчезнут из подписок клиентов.',{danger:true})))return;
+    const extra={};
+    if(op==='enable'||op==='test-mask'){extra.dest=realityCard.querySelector('[data-reality-dest]').value.trim()}
+    if(op==='enable'){extra.port=realityCard.querySelector('[data-reality-port]').value.trim()}
+    b.disabled=true;const old=b.innerHTML;b.textContent='…';
+    try{const res=await rPostReality(op,extra);
+      if(op==='enable'||op==='disable')location.reload();
+      else if(window.onyxToast)onyxToast(res.message||'Готово')}
+    catch(e){if(window.onyxToast)onyxToast(e.message,'err')}
+    finally{b.disabled=false;b.innerHTML=old}}));}
+})();
+</script>

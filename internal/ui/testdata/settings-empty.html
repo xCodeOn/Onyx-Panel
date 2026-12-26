@@ -1,0 +1,577 @@
+<div class="page-head"><div><span class="eyebrow">Панель · v3.1.5</span><h1>Настройки</h1><p>Уведомления, резервные копии, безопасность и обход — всё в одном месте.</p></div></div>
+<style>
+.settings-flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;margin-bottom:18px}
+.settings-flow>.settings-col{display:grid;gap:18px;min-width:0;align-content:start}
+.settings-flow>.settings-col>.card{margin:0}
+.card.collapsible:not(.open) .card-body{display:none}
+.card.collapsible:not(.open) .card-title{margin-bottom:0}
+.choice-card input[type=checkbox],.checks input[type=checkbox]{appearance:none;-webkit-appearance:none;width:17px;height:17px;flex:0 0 auto;border:1.5px solid color-mix(in srgb,var(--text) 40%,transparent);border-radius:5px;background:transparent;cursor:pointer;position:relative;transition:border-color .15s ease,background .15s ease}
+.choice-card input[type=checkbox]:hover,.checks input[type=checkbox]:hover{border-color:var(--accent)}
+.choice-card input[type=checkbox]:checked,.checks input[type=checkbox]:checked{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6.5 9.5 17 4.5 11.5'/%3E%3C/svg%3E") center/12px 12px no-repeat}
+.choice-card input[type=checkbox]:disabled,.checks input[type=checkbox]:disabled{opacity:.4;cursor:default}
+.choice-card:has(input[type=checkbox]:checked){border-color:var(--accent)}
+.card-expand{width:34px;height:34px;padding:0;flex:0 0 auto;display:grid;place-items:center;border:1px solid var(--line-soft);border-radius:12px;background:var(--raised);color:var(--muted);transition:all .3s var(--ease-spring)}
+.card-expand svg{width:15px;height:15px;transition:transform .35s var(--ease-spring)}
+.card-expand:hover{color:var(--text);border-color:var(--line)}
+.card.open .card-expand{color:var(--accent)}
+.card.open .card-expand svg{transform:rotate(180deg)}
+.head-lock .card-title .actions{flex-wrap:nowrap;flex:0 0 auto}
+.head-lock .card-title .actions button{white-space:nowrap}
+.head-lock .card-title>div:first-child{min-width:0}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+@media(max-width:640px){.choice-grid{grid-template-columns:1fr}}
+@media(max-width:1100px){.settings-flow{grid-template-columns:1fr}}
+/* Uniform card headers: the description always reserves two lines, so every
+   header — and every collapsed card — is the same height whether its subtitle
+   wraps to one line or two. */
+.settings-flow .card>.card-title>div:first-child>p{min-height:42px;min-height:2lh}
+.settings-flow .card>.card-title>div:first-child{flex:1 1 auto;min-width:0}
+.settings-flow .card>.card-title .actions{margin-left:auto}
+/* Mobile: single column, wide tables scroll horizontally instead of crushing
+   their columns, and inline form rows stack. */
+@media(max-width:700px){
+  /* Narrow screens wrap more subtitles to three lines — reserve three so the
+     cards stay uniform here too. */
+  .settings-flow .card>.card-title>div:first-child>p{min-height:63px;min-height:3lh}
+  .settings-flow .card>.card-title{align-items:flex-start}
+  .settings-flow .card>.card-title .actions{flex-wrap:wrap;justify-content:flex-end}
+  .fw-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .limit-field{flex-wrap:wrap}
+  .limit-field input{max-width:none;flex:1 1 100%}
+  .limit-field select{flex:1 1 auto}
+  .limit-field .btn{flex:1 1 100%;justify-content:center}
+}
+.panel-setting+.panel-setting{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.audit-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.audit-filter select{font-size:11px;width:auto;max-width:230px;padding:8px 28px 8px 10px}
+.audit-filter button:not(.selx-trigger){font-size:11px;padding:8px 11px}
+.audit-filter .selx-trigger{font-size:11px;padding:9px 14px 9px 12px}
+.audit-filter .selx-label{flex:0 1 auto}
+.audit-filter .selx-caret{position:static}
+.audit-filter .selx-pop{right:auto;width:max-content;min-width:100%}
+@media(max-width:760px){.audit-filter .selx{flex-shrink:0}.audit-filter .selx-trigger{font-size:10px;padding:9px 12px 9px 10px}.audit-filter button:not(.selx-trigger){flex:1 1 auto;padding:10px;font-size:11px;white-space:nowrap}}
+.audit-table{width:100%;border-collapse:collapse;font-size:11px}
+.audit-table td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.audit-table tr:last-child td{border-bottom:0}
+.audit-table .audit-action{color:var(--accent);font:10px ui-monospace,monospace;white-space:nowrap}
+.audit-table .audit-target{overflow-wrap:anywhere}
+.login-failed td{color:var(--red)}
+.limit-bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:9px}
+.limit-bar i{display:block;height:100%;background:var(--green);border-radius:4px;transition:width .3s}
+.limit-bar-warn i{background:var(--amber)}
+.limit-bar-over i{background:var(--red)}
+.limit-note{display:block;font-size:9px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.spark{display:block;margin-top:7px}
+.diag-grid{display:grid;gap:10px}
+.diag-row{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--input)}
+.diag-mark{display:grid;place-items:center;width:24px;height:24px;flex:0 0 auto;border-radius:8px;background:var(--line);color:var(--muted);font-size:12px;font-weight:600}
+.diag-row.ok .diag-mark{background:color-mix(in srgb,var(--green) 22%,transparent);color:var(--green)}
+.diag-row.err .diag-mark{background:color-mix(in srgb,var(--red) 20%,transparent);color:var(--red)}
+.diag-row.run .diag-mark{background:var(--tint);color:var(--accent)}
+.diag-row b{display:block;font-size:12px}
+.diag-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
+.logs-shell{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:#060d12;overflow:hidden;margin-bottom:18px}
+.logs-bar{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.logs-bar select{font-size:11px;width:auto;padding:8px 28px 8px 10px}
+.logs-bar input{font-size:11px;max-width:190px;padding:8px 11px}
+.logs-bar .logs-live{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--green)}
+.logs-bar .logs-live i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:onyx-pulse 1.6s ease-in-out infinite}
+.logs-bar .logs-live.off{color:var(--red)}.logs-bar .logs-live.off i{background:var(--red);animation:none}
+@keyframes onyx-pulse{50%{opacity:.35}}
+.logs-view{height:min(58dvh,620px);overflow:auto;padding:13px 15px;font:11px/1.75 ui-monospace,Consolas,monospace;color:#b7ccd4;white-space:pre-wrap;overflow-wrap:anywhere}
+.logs-view .hit{background:color-mix(in srgb,var(--amber) 22%,transparent);border-radius:3px}
+.logs-empty{color:var(--muted)}
+.cloud-provider{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.cloud-provider:first-of-type{border-top:0;padding-top:2px;margin-top:0}
+.cloud-provider .choice-card{align-items:center}
+.cloud-provider .choice-card input{margin-top:0}
+.cloud-provider .choice-card small{overflow-wrap:anywhere}
+.cloud-connect{display:grid;gap:9px;margin-top:11px}
+.cloud-connect-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cloud-connect .actions{margin:2px 0 0}
+.cloud-connect input{min-width:0}
+.cloud-hint{display:block;font-size:10.5px;color:var(--muted);margin-top:7px;overflow-wrap:anywhere}
+#cloudForm{margin-top:18px}
+@media(max-width:640px){.cloud-connect-fields{grid-template-columns:1fr}}
+.cloud-state{font-size:10px;color:var(--muted);display:block;margin-top:3px}
+.cloud-state.on{color:var(--green)}.cloud-state.err{color:var(--red)}
+.fw-table{width:100%;border-collapse:collapse;font-size:11px;margin:10px 0 0}
+.fw-table th{text-align:left;font-size:9.5px;font-weight:500;letter-spacing:.04em;color:var(--muted);padding:7px 8px;border-bottom:1px solid var(--line)}
+.fw-table td{padding:9px 8px;border-bottom:1px solid var(--line)}
+.fw-table tr:last-child td{border-bottom:0}
+.fw-port{font:11px ui-monospace,monospace}
+.backup-modal{width:min(430px,calc(100vw - 28px));padding:24px 24px 20px;border-radius:22px}
+.backup-modal::backdrop{background:rgba(4,9,13,.62);backdrop-filter:blur(3px)}
+.backup-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.backup-modal-head h2{font-size:17px;margin:5px 0 0}
+.backup-close{width:32px;height:32px;padding:0;flex:0 0 auto;background:transparent;color:var(--muted);font-size:17px}
+.backup-close:hover{color:var(--text)}
+.backup-steps{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.backup-step{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--input);transition:border-color .2s ease,opacity .2s ease}
+.backup-step.pending{opacity:.45}
+.backup-step.active{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.backup-step.done{border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.backup-step.fail{border-color:color-mix(in srgb,var(--red) 55%,transparent)}
+.backup-mark{display:grid;place-items:center;width:26px;height:26px;flex:0 0 auto;border-radius:9px;background:var(--raised);color:var(--muted);font:600 12px/1 ui-monospace,monospace}
+.backup-step.active .backup-mark{background:var(--tint);color:var(--accent)}
+.backup-step.done .backup-mark{background:color-mix(in srgb,var(--green) 20%,transparent);color:var(--green)}
+.backup-step.fail .backup-mark{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}
+.backup-mark .ring{width:15px;height:15px;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 30%,transparent);border-top-color:var(--accent);animation:onyx-spin .8s linear infinite}
+@keyframes onyx-spin{to{transform:rotate(360deg)}}
+.backup-step-info{min-width:0;flex:1}
+.backup-step-info b{display:block;font-size:12.5px;font-weight:550}
+.backup-step-info small{display:block;margin-top:3px;font-size:10.5px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.backup-step.fail .backup-step-info small{color:var(--red)}
+.backup-step.done .backup-step-info small{color:var(--text)}
+.backup-progress{height:5px;border-radius:5px;background:var(--input);margin:16px 0 0;overflow:hidden}
+.backup-progress i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--green)));transition:width .45s cubic-bezier(.4,0,.2,1)}
+.backup-progress.err i{background:var(--red)}
+.backup-summary{margin:13px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.backup-summary.ok{color:var(--green)}
+.backup-summary.err{color:var(--red)}
+.backup-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}
+</style>
+<div class="settings-flow">
+<div class="settings-col">
+<div class="card settings-card collapsible"><div class="card-title"><div><h2>Панель</h2><p>Адрес входа и учётные данные администратора</p></div><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div class="card-body">
+<section class="panel-setting"><div class="panel-setting-info"><b>Адрес панели</b><small>Секретный путь входа — любой, от 4 символов: /xray, /my-vpn, /ab12. Меняйте его, если ссылка стала известна посторонним. После смены панель перезапустится — входите заново по новому адресу.</small></div><form id="panelPathForm" action="/panel-test-1234/panel-path"><p class="panel-current"><span>Текущий адрес</span><code>https://local.test/panel-test-1234</code></p><input type=hidden name=csrf value="a123b456"><label for="panelPathInput">Новый путь</label><input id="panelPathInput" name="path" value="/panel-test-1234" spellcheck="false" autocomplete="off" required><div class="actions"><button type="submit" class="btn primary">Сменить адрес</button></div><p class="panel-setting-status" id="panelPathStatus" role="status"></p></form></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Логин и пароль</b><small>Данные для входа в панель. Смена пароля завершает все сессии — вход по новому паролю.</small></div><form id="panelAccessForm" data-login="/panel-test-1234/panel-login" data-password="/panel-test-1234/panel-password" data-goto="/panel-test-1234/login"><input type=hidden name=csrf value="a123b456"><div class="admin-access-grid"><div><label for="panelLoginInput">Логин</label><input id="panelLoginInput" name="user" value="admin" maxlength="64" autocomplete="username" required><small>От 1 до 64 символов</small></div><div><label for="panelPasswordInput">Новый пароль</label><input id="panelPasswordInput" type=password name="a" minlength="3" autocomplete="new-password" placeholder="Оставить текущий"><small>Минимум 3 символа</small></div></div><div class="actions"><button type="submit" class="btn primary">Изменить доступ</button></div><p class="panel-setting-status" id="panelAccessStatus" role="status"></p></form></section>
+</div>
+<div class="move-overlay" id="moveOverlay" hidden><div class="move-card"><div class="move-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="move-ring-bg" cx="50" cy="50" r="44"/><circle class="move-ring-fg" id="moveRing" cx="50" cy="50" r="44"/></svg><b id="moveSecs">8</b></div><h3>Панель переезжает</h3><p id="moveText">Адрес изменён. Caddy и панель перезапускаются — сейчас откроется новый адрес входа. Войдите на нём заново.</p><code id="moveUrl"></code><a class="btn primary" id="moveLink" href="#">Перейти сейчас</a></div></div>
+</div>
+<div class="card collapsible"><div class="card-title"><div><h2>Уведомления Telegram</h2><p>Истечение доступов, входы, каскады и автобэкапы — в ваш чат</p></div><span class="badge ">не настроено</span><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div class="card-body">
+<section class="panel-setting"><form id="tgForm" action="/panel-test-1234/telegram-save"><input type="hidden" name="csrf" value="a123b456"><div class="admin-access-grid"><div><label for="tgToken">Токен бота</label><input id="tgToken" name="token" value="" placeholder="123456:ABC-DEF…" spellcheck="false" autocomplete="off"></div><div><label for="tgChat">Chat ID</label><input id="tgChat" name="chat" value="" placeholder="123456789 или @channel" spellcheck="false" autocomplete="off"></div></div><div class="checks choice-grid"><label class="choice-card"><input type="checkbox" name="event_expiry" value="1" checked><span><strong>Истечение доступов</strong></span></label><label class="choice-card"><input type="checkbox" name="event_logins" value="1" checked><span><strong>Входы в панель</strong></span></label><label class="choice-card"><input type="checkbox" name="event_cascades" value="1" checked><span><strong>Каскады</strong></span></label><label class="choice-card"><input type="checkbox" name="event_backups" value="1" checked><span><strong>Автобэкапы</strong></span></label><label class="choice-card"><input type="checkbox" name="event_openflux" value="1" checked><span><strong>OpenFlux: документы</strong></span></label><label class="choice-card"><input type="checkbox" name="event_alerts" value="1" checked><span><strong>Состояние сервера</strong></span></label><label class="choice-card"><input type="checkbox" name="event_limits" value="1" checked><span><strong>Лимиты трафика</strong></span></label></div><div class="admin-access-grid"><div><label class="check"><input type="checkbox" name="quiet_enabled" value="1" >Тихие часы (только аварии)</label></div><div style="display:flex;gap:8px"><div><label for="quietFrom">С</label><input id="quietFrom" name="quiet_from" type="number" min="0" max="23" value="23"></div><div><label for="quietTo">До</label><input id="quietTo" name="quiet_to" type="number" min="0" max="23" value="7"></div></div></div><div class="actions"><button type="submit" class="btn primary" name="action" value="save">Сохранить</button><button type="submit" class="btn" name="action" value="test">Проверить</button></div><p class="panel-setting-status" id="tgStatus" role="status"></p></form></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Автобэкап по расписанию</b><small>Раз в сутки архив с настройками и клиентами уходит в Telegram (если настроен) и хранится локально в /var/lib/onyx-panel/backups. Копий пока не было.</small></div><form id="backupForm" action="/panel-test-1234/backups-save"><input type="hidden" name="csrf" value="a123b456"><div class="admin-access-grid"><div><label for="backupMode">Режим</label><select id="backupMode" name="mode"><option value="off" selected>Выключен</option><option value="telegram" >Ежедневно</option></select></div><div><label for="backupHour">Время</label><select id="backupHour" name="hour"><option value="0" >00:00</option><option value="1" >01:00</option><option value="2" >02:00</option><option value="3" >03:00</option><option value="4" selected>04:00</option><option value="5" >05:00</option><option value="6" >06:00</option><option value="7" >07:00</option><option value="8" >08:00</option><option value="9" >09:00</option><option value="10" >10:00</option><option value="11" >11:00</option><option value="12" >12:00</option><option value="13" >13:00</option><option value="14" >14:00</option><option value="15" >15:00</option><option value="16" >16:00</option><option value="17" >17:00</option><option value="18" >18:00</option><option value="19" >19:00</option><option value="20" >20:00</option><option value="21" >21:00</option><option value="22" >22:00</option><option value="23" >23:00</option></select></div><div><label for="backupKeep">Хранить копий</label><input id="backupKeep" name="keep" type="number" min="3" max="30" value="7"></div></div><div class="actions"><button type="submit" class="btn primary">Сохранить расписание</button></div><p class="panel-setting-status" id="backupStatus" role="status"></p></form></section>
+</div>
+</div>
+<div class="card collapsible"><div class="card-title"><div><h2>Тарифы и триал</h2><p>Готовые наборы для новых клиентов: срок, устройства и лимит в один клик</p></div><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div class="card-body">
+<section class="panel-setting"><div class="panel-setting-info"><b>Тарифы</b><small>Тариф подставляется в окне создания клиента и задаёт срок, устройства, протоколы и лимит.</small></div><div><p class="muted" style="font-size:12px;margin:6px 0">Тарифов пока нет.</p></div><form id="planForm" action="/panel-test-1234/plans-save"><input type="hidden" name="csrf" value="a123b456"><input type="hidden" name="operation" value="create"><div class="admin-access-grid"><div><label for="planName">Название</label><input id="planName" name="name" maxlength="80" placeholder="Например, Месяц" required></div><div><label for="planDays">Дней</label><input id="planDays" name="days" type="number" min="1" max="3650" value="30" required></div><div><label for="planDevices">Устройств</label><input id="planDevices" name="max_devices" type="number" min="0" max="20" value="2" required></div><div><label for="planLimit">Лимит, ГБ/мес (0 — без лимита)</label><input id="planLimit" name="limit_gb" type="number" min="0" max="1000000" value="0"></div></div><div class="checks"><label class="check"><input type="checkbox" name="vless" value="1" checked>VLESS XHTTP</label><label class="check"><input type="checkbox" name="hysteria" value="1" checked>Hysteria2</label><label class="check"><input type="checkbox" name="tuic" value="1">TUIC 5</label></div><div class="actions"><button type="submit" class="btn primary">Добавить тариф</button></div></form></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Триал для новых клиентов</b><small>Кнопка «Триал» в окне создания клиента: доступ на несколько дней с одним устройством.</small></div><form id="trialForm" action="/panel-test-1234/plans-save"><input type="hidden" name="csrf" value="a123b456"><input type="hidden" name="operation" value="trial"><label class="check trial-check"><input type="checkbox" name="enabled" value="1" >Триал включён</label><div class="admin-access-grid"><div><label for="trialDays">Дней</label><input id="trialDays" name="days" type="number" min="1" max="365" value="3"></div><div><label for="trialDevices">Устройств</label><input id="trialDevices" name="max_devices" type="number" min="0" max="20" value="1"></div></div><div class="actions"><button type="submit" class="btn primary">Сохранить триал</button></div></form></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Промокоды</b><small>Промокод даёт бонусные дни при активации.</small></div><div><p class="muted" style="font-size:12px;margin:6px 0">Промокодов пока нет.</p></div><form id="promoForm" action="/panel-test-1234/promo-create"><input type="hidden" name="csrf" value="a123b456"><div class="admin-access-grid"><div><label for="promoCode">Код</label><input id="promoCode" name="code" maxlength="32" placeholder="ЛЕТО2026" autocomplete="off"></div><div><label for="promoBonus">Бонус, дней</label><input id="promoBonus" name="bonus_days" type="number" min="1" max="3650" value="7"></div><div><label for="promoUses">Лимит активаций (0 — без лимита)</label><input id="promoUses" name="max_uses" type="number" min="0" max="100000" value="0"></div></div><div class="actions"><button type="submit" class="btn primary">Создать промокод</button></div><p class="panel-setting-status" id="promoStatus" role="status"></p></form></section>
+</div>
+</div>
+	<div class="card collapsible"><div class="card-title"><div><h2>Наблюдение за сервером</h2><p>Пороговые алерты по ресурсам VPS — в колокольчик и Telegram</p></div><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><div class="card-body"><section class="panel-setting"><div class="panel-setting-info"><b>Алерты по ресурсам</b><small>Пока показатель выше порога, напоминания приходят не чаще раза в час; при возврате в норму придёт отдельное уведомление.</small></div><form id="alertsForm" action="/panel-test-1234/alerts-save"><input type="hidden" name="csrf" value="a123b456"><div class="checks"><label class="choice-card"><input type="checkbox" name="enabled" value="1" ><span><strong>Следить за сервером</strong><small>Раз в минуту панель сверяет свежие измерения с порогами ниже</small></span></label></div><div class="admin-access-grid"><div><label>CPU, % выше</label><input name="cpu" type="number" min="10" max="100" value="90"></div><div><label>Память, % выше</label><input name="ram" type="number" min="10" max="100" value="90"></div><div><label>Диск, % выше</label><input name="disk" type="number" min="10" max="100" value="85"></div><div><label>Load (1 мин) выше</label><input name="load" type="number" step="0.1" min="0.1" max="64" value="4"></div></div><div class="actions"><button type="submit" class="btn primary">Сохранить пороги</button><a class="btn" href="/panel-test-1234/diagnostics"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v6a5 5 0 0 0 10 0V4"/><path d="M10 4v2m0-2h-2m2 0h2"/><path d="M10 15v2a4 4 0 0 0 8 0v-3"/><circle cx="18" cy="11" r="2"/></svg> Диагностика</a><a class="btn" href="/panel-test-1234/logs"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg> Журналы</a></div><p class="panel-setting-status" id="alertsStatus" role="status"></p></form></section><section class="panel-setting"><div class="panel-setting-info"><b>Журнал действий</b><small>Что происходило в панели: клиенты, подписки, настройки, ноды, каскады. Хранится 500 последних событий.</small></div><div class="audit-filter"><select id="auditFilter" aria-label="Фильтр журнала" data-selx-lock><option value="">Все события</option><option value="backup-run">бэкап</option><option value="cascade-add">новый каскад</option><option value="cascade-delete">удаление каскада</option><option value="client-check">проверка</option><option value="client-create">создание клиента</option><option value="client-delete">удаление клиента</option><option value="client-limit">лимит</option><option value="client-toggle">доступ</option><option value="export">экспорт копии</option><option value="firewall-port">порт firewall</option><option value="import">восстановление</option><option value="invite-claim">активация приглашения</option><option value="invite-create">приглашение</option><option value="login">вход</option><option value="login-failed">ошибка входа</option><option value="node-add">нода подключена</option><option value="node-delete">нода удалена</option><option value="panel-login">логин</option><option value="panel-password">пароль</option><option value="panel-path">адрес панели</option><option value="promo-create">промокод создан</option><option value="promo-delete">промокод удалён</option><option value="security-preset">пресет обхода</option><option value="security-save">обход ТСПУ</option><option value="subscription-rotate">ссылка подписки</option><option value="subscription-update">подписка</option><option value="unbound-toggle">DoT-резолвер</option></select><button type="button" class="btn danger" id="auditClear">Очистить журнал</button></div><table class="audit-table"><tbody id="auditRows"><tr><td colspan="3" class="muted">Действий пока не было</td></tr></tbody></table></section></div></div>
+	<div class="card collapsible head-lock"><div class="card-title"><div><h2>Порты и firewall</h2><p>Слушающие порты сервера и правила UFW, созданные панелью</p></div><div class="actions"><span class="badge ">UFW не активен</span><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div><div class="card-body"><section class="panel-setting"><div class="panel-setting-info"><b>Слушающие порты</b><small>Что сейчас открыто на сервере и какой сервис отвечает. Порты протоколов панель открывает сама при создании клиентов.</small></div><table class="fw-table"><thead><tr><th>Порт</th><th>Протокол</th><th>Процесс</th></tr></thead><tbody><tr><td colspan="3" class="muted">Не удалось прочитать слушающие порты</td></tr></tbody></table></section><section class="panel-setting"><div class="panel-setting-info"><b>Открыть порт вручную</b><small>Для нового сервиса на VPS: правило попадёт в UFW с пометкой Onyx Panel. Не забудьте открыть тот же порт в firewall хостинга.</small></div><form id="fwForm" action="/panel-test-1234/firewall-port"><input type="hidden" name="csrf" value="a123b456"><div class="limit-field"><div><label>Порт</label><input name="port" type="number" min="1" max="65535" placeholder="8080" required></div><div><label>Протокол</label><select name="proto"><option value="tcp">TCP</option><option value="udp">UDP</option></select></div><button type="submit" class="btn primary" name="operation" value="open">Открыть</button></div></form><table class="fw-table"><thead><tr><th>Порт</th><th>Протокол</th><th>Кто открыл</th></tr></thead><tbody><tr><td colspan="3" class="muted">Панель ещё не открывала порты в UFW</td></tr></tbody></table><p class="panel-setting-status" id="fwStatus" role="status"></p></section></div></div>
+	</div>
+	<div class="settings-col">
+	<div class="card collapsible"><div class="card-title"><div><h2>Обход ТСПУ и защита</h2><p>Фрагментация TLS, ротация отпечатков, hopping портов, leastPing, TUIC, монитор блокировок</p></div><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div class="card-body">
+<section class="panel-setting"><div class="panel-setting-info"><b>Пресеты</b><small>«Стандарт» — фрагментация + ротация отпечатков; «Максимум» — плюс leastPing по каскадам (нужно 2+ активных каскада).</small></div><div class="actions"><button type="button" class="btn" data-preset="off">Выключить всё</button><button type="button" class="btn" data-preset="standard">Стандарт</button><button type="button" class="btn primary" data-preset="max">Максимум</button></div><p class="panel-setting-status" id="presetStatus" role="status"></p></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Настройки обхода</b><small>Фрагментация ClientHello режет TLS-запрос на части ещё до провайдера. Ротация отпечатков меняет fp в ссылках раз в месяц.</small></div><form id="bypassForm" action="/panel-test-1234/security-save"><input type="hidden" name="csrf" value="a123b456"><div class="admin-access-grid"><div><label for="fragLevel">Фрагментация ClientHello</label><select id="fragLevel" name="fragment"><option value="off" selected>Выключена</option><option value="light" >Лёгкая (1-3 пакета)</option><option value="strong" >Сильная (2-4 пакета)</option></select></div><div><label for="fpPool">Пул отпечатков (через запятую)</label><input id="fpPool" name="fp_pool" value="" placeholder="chrome,firefox,safari" spellcheck="false"></div></div><div class="admin-access-grid"><div><label for="hopPorts">Порты hopping (до 6, через запятую)</label><input id="hopPorts" name="hopping_ports" value="" placeholder="2053,2083,2087" spellcheck="false"></div><div></div></div><div class="checks choice-grid"><label class="choice-card"><input type="checkbox" name="fp_rotation" value="1" ><span><strong>Ротация отпечатков</strong><small>fp меняется в подписке</small></span></label><label class="choice-card"><input type="checkbox" name="least_ping" value="1" ><span><strong>leastPing</strong><small>выбор каскада по задержке</small></span></label><label class="choice-card"><input type="checkbox" name="ipv6" value="1" ><span><strong>IPv6-слушатели</strong><small>reality/hysteria/tuic на ::</small></span></label><label class="choice-card"><input type="checkbox" name="honeypot" value="1" ><span><strong>Ханипот</strong><small>ban-set для сканеров (24ч)</small></span></label><label class="choice-card"><input type="checkbox" name="unbound" value="1" ><span><strong>DoT-резолвер</strong><small>unbound, обход DNS-отравления</small></span></label></div><div class="actions"><button type="submit" class="btn primary">Сохранить обход</button></div><p class="panel-setting-status" id="bypassStatus" role="status"></p></form></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Монитор блокировок</b><small>Панель сама проверяет TCP/TLS-доступность своих портов каждые 6 часов и сообщает в Telegram при изменении.</small></div><table class="login-log"><thead><tr><th>Цель</th><th>Порт</th><th>Статус</th></tr></thead><tbody><tr><td colspan="3" class="muted">Проверка запускается каждые 6 часов автоматически</td></tr></tbody></table></section>
+</div>
+</div>
+	<div class="card collapsible"><div class="card-title"><div><h2>Антиреклама</h2><p>DNS-фильтр рекламы и трекеров для всех клиентов панели</p></div><span class="badge ">выключена</span><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div class="card-body">
+<section class="panel-setting"><div class="panel-setting-info"><b>Блокировщик рекламы</b><small>Блоклист OISD обновляется ежедневно. Работает для VLESS, Hysteria, TUIC и AWG (в новых AWG-конфигах DNS указывает на сервер — уже выданные конфиги перевыпустите). Включает заодно DoT-резолвер.</small></div><p class="panel-setting-status " id="adblockState" role="status">Антиреклама выключена</p><form id="adblockForm" action="/panel-test-1234/adblock-save"><input type="hidden" name="csrf" value="a123b456"><div class="checks choice-grid"><label class="choice-card"><input type="checkbox" name="enabled" value="1" ><span><strong>Антиреклама</strong><small>блоклист рекламы и трекеров</small></span></label></div><div class="admin-access-grid"><div><label for="adblockDeny">Свои блокировки</label><textarea id="adblockDeny" name="deny" rows="3" spellcheck="false" placeholder="example-ads.com&#10;tracker.example.org"></textarea></div><div><label for="adblockAllow">Исключения (никогда не блокировать)</label><textarea id="adblockAllow" name="allow" rows="3" spellcheck="false" placeholder="important.example.com"></textarea></div></div><div class="actions"><button type="submit" class="btn primary">Сохранить</button></div><p class="panel-setting-status" id="adblockStatus" role="status"></p></form></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Реклама в YouTube и соцсетях</b><small>YouTube, Instagram и TikTok отдают рекламу с тех же доменов, что и контент, — её невозможно отрезать на стороне сервера, это ограничение любого VPN. Рабочие варианты ставятся на устройство: uBlock Origin или SponsorBlock в браузере, ReVanced на Android. Блокировщик выше режет всю остальную рекламу и трекеры везде.</small></div></section>
+</div>
+</div>
+	<div class="card collapsible"><div class="card-title"><div><h2>Резервная копия</h2><p>Настройки, пользователи, заглушки и конфигурации — одним архивом</p></div><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+	<div class="card-body">
+	<form id="importForm" action="/panel-test-1234/import" data-preview="/panel-test-1234/import-preview"><input type=hidden name=csrf value="a123b456"><input type=hidden name="backup" id="importData"><input type="file" id="importFile" accept=".tar.gz,.tgz,.tar,application/gzip" hidden><div class="actions" style="margin:4px 0 0"><a class="btn primary" href="/panel-test-1234/export" download>Экспорт</a><button type="button" class="btn" id="importPick">Импорт</button><button type="submit" hidden></button></div><p class="panel-setting-status" id="importStatus" role="status"></p></form>
+	</div>
+	</div>
+	<div class="card collapsible"><div class="card-title"><div><h2>Безопасность</h2><p>Двухфакторная аутентификация, наблюдатель, ключи API и журнал входов</p></div><span class="badge ">2FA выключена</span><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div class="card-body">
+<section class="panel-setting"><div class="panel-setting-info"><b>Двухфакторная аутентификация (TOTP)</b><small>Статус: выключена. При входе панель запросит код из приложения-аутентификатора (Google Authenticator, 1Password и любые совместимые).</small></div><div class="actions"><button type="button" class="btn primary" id="totpSetupBtn">Включить 2FA</button></div><p class="panel-setting-status" id="totpStatus" role="status"></p></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Наблюдатель</b><small>Второй аккаунт только для чтения: дашборд, клиенты, ноды, каскады. Изменения запрещены на уровне сервера. Очистите оба поля, чтобы удалить доступ.</small></div><form id="observerForm" action="/panel-test-1234/observer-save"><input type="hidden" name="csrf" value="a123b456"><div class="admin-access-grid"><div><label for="observerUser">Логин наблюдателя</label><input id="observerUser" name="user" value="" autocomplete="off" placeholder="Например, assistant"></div><div><label for="observerPass">Пароль</label><input id="observerPass" type="password" name="a" autocomplete="new-password" placeholder="Минимум 3 символа"></div></div><div class="actions"><button type="submit" class="btn primary">Сохранить наблюдателя</button></div><p class="panel-setting-status" id="observerStatus" role="status"></p></form></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Ключи внешнего API</b><small>REST API для ботов и биллингов: Bearer-токен в заголовке Authorization, адрес <code>https://local.test/panel-test-1234/api/v1/clients</code>.</small></div><div><p class="muted" style="font-size:12px;margin:6px 0">Ключей пока нет.</p></div><form id="apiKeyForm" action="/panel-test-1234/api-keys-create"><input type="hidden" name="csrf" value="a123b456"><div class="admin-access-grid"><div><label for="apiKeyName">Название нового ключа</label><input id="apiKeyName" name="name" maxlength="60" placeholder="Например, Бот продаж" autocomplete="off"></div></div><div class="actions"><button type="submit" class="btn primary">Создать ключ</button></div><p class="panel-setting-status" id="apiKeyStatus" role="status"></p></form></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Журнал входов</b><small>Последние входы в панель. «Новое устройство» — первый вход с такого браузера.</small></div><table class="login-log"><thead><tr><th>Время</th><th>Кто</th><th>IP</th><th>Устройство</th></tr></thead><tbody id="loginLogRows"><tr><td colspan="4" class="muted">Пока нет записей</td></tr></tbody></table><nav class="login-pager" id="loginPager" hidden><button type="button" id="loginPrev" aria-label="Предыдущая страница">‹</button><span id="loginPageLabel">1 / 1</span><button type="button" id="loginNext" aria-label="Следующая страница">›</button></nav></section>
+</div>
+</div>
+	<div class="card collapsible head-lock"><div class="card-title"><div><h2>Облачные копии</h2><p>Ежедневный архив дополнительно уходит в выбранные облака</p></div><div class="actions"><button type="button" class="btn" id="backupNow"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 1 1 .9-8.9A6 6 0 0 1 19.5 11 3.6 3.6 0 0 1 18.5 18Z"/><path d="M12 12v6m0 0-2.2-2.2M12 18l2.2-2.2"/></svg> Копия сейчас</button><button type="button" class="card-expand" aria-expanded="false" aria-label="Развернуть или свернуть карточку" title="Развернуть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div><div class="card-body"><div class="cloud-providers"><div class="cloud-provider"><label class="choice-card"><input form="cloudForm" type="checkbox" name="enable_yandex" value="1" ><span><strong>Яндекс Диск</strong><small>Свой OAuth-токен этого сервера — независимо от OpenFlux. <span class="cloud-state">Не подключено</span></small></span></label><form id="yandexForm" class="cloud-connect" action="/panel-test-1234/yandex-connect"><input type="hidden" name="csrf" value="a123b456"><input type="password" name="token" placeholder="y0_AgAAAA… — OAuth-токен с полигона Яндекс Диска" autocomplete="new-password"><div class="actions"><button type="submit" class="btn primary">Подключить</button></div><p class="panel-setting-status" id="yandexStatus" role="status"></p></form><small class="cloud-hint">Токен выдаёт <a href="https://yandex.ru/dev/disk/" target="_blank" rel="noopener">полигон API Яндекс Диска</a> — кнопка «Получить OAuth-токен». Свой клиент создаётся в <a href="https://oauth.yandex.ru/client/new" target="_blank" rel="noopener">консоли OAuth</a> с доступом «Запись в любом месте на Диске»; токен — по ссылке вида oauth.yandex.ru/authorize?response_type=token&amp;client_id=…</small></div><div class="cloud-provider"><label class="choice-card"><input form="cloudForm" type="checkbox" name="enable_mailru" value="1" ><span><strong>Облако Mail.ru</strong><small>Своя почта и «пароль для внешних приложений» — независимо от OpenFlux. <span class="cloud-state">Не подключено</span></small></span></label><form id="mailruForm" class="cloud-connect" action="/panel-test-1234/mailru-connect"><input type="hidden" name="csrf" value="a123b456"><div class="cloud-connect-fields"><input name="email" type="email" placeholder="имя@mail.ru" autocomplete="off"><input name="password" type="password" placeholder="Пароль для внешних приложений" autocomplete="new-password"></div><div class="actions"><button type="submit" class="btn primary">Подключить</button></div><p class="panel-setting-status" id="mailruStatus" role="status"></p></form><small class="cloud-hint">Обычный пароль почты не подойдёт: включите <a href="https://account.mail.ru/user/2-step-auth/" target="_blank" rel="noopener">двухэтапную аутентификацию Mail.ru</a> и в разделе «Безопасность → Пароли для внешних приложений» создайте пароль — его и адрес почты введите здесь.</small></div><div class="cloud-provider"><label class="choice-card"><input form="cloudForm" type="checkbox" name="enable_gdrive" value="1" ><span><strong>Google Drive</strong><small>Свой OAuth-клиент Google Cloud · панель видит только свои файлы (drive.file). <span class="cloud-state">Не подключено</span></small></span></label><form id="gdriveForm" class="cloud-connect" action="/panel-test-1234/gdrive-start"><input type="hidden" name="csrf" value="a123b456"><div class="cloud-connect-fields"><input name="client_id" placeholder="Client ID · …apps.googleusercontent.com" autocomplete="off" spellcheck="false"><input name="client_secret" type="password" placeholder="Client Secret · GOCSPX-…" autocomplete="new-password"></div><div class="actions"><button type="submit" class="btn primary">Подключить Google Drive</button></div><p class="panel-setting-status" id="gdriveStatus" role="status"></p></form><small class="cloud-hint">В <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> создайте OAuth-клиент «Веб-приложение» с redirect URI <code>https://local.test/panel-test-1234/gdrive-callback</code> и включите Drive API.</small></div></div><form id="cloudForm" action="/panel-test-1234/backup-cloud-save"><input type="hidden" name="csrf" value="a123b456"><input type="hidden" name="targets" value="1"><div class="actions"><button type="submit" class="btn primary">Сохранить цели</button></div><p class="panel-setting-status" id="cloudStatus" role="status"></p></form></div></div><dialog id="backupModal" class="backup-modal" aria-labelledby="backupModalTitle"><div class="backup-modal-head"><div><span class="eyebrow">ONYX PANEL / BACKUP</span><h2 id="backupModalTitle">Копия сейчас</h2></div><button type="button" class="backup-close" id="backupModalClose" aria-label="Закрыть" hidden>×</button></div><ol class="backup-steps" id="backupSteps"></ol><div class="backup-progress" id="backupProgress"><i id="backupProgressBar"></i></div><p class="backup-summary" id="backupSummary" hidden></p><div class="backup-modal-actions"><button type="button" class="btn primary" id="backupModalDone" hidden>Готово</button></div></dialog>
+	</div>
+</div>
+<div class="card editor-presets-card"><div class="card-title"><div><h2>Заглушка главной страницы</h2><p>Стандартная заглушка всегда первая и закреплена — её нельзя изменить или удалить. Остальные можно применять, просматривать и редактировать</p></div><div class="actions"><button type="button" class="primary" id="openCustomPreset"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Создать заглушку</button></div></div><div class="preset-grid"></div><p class="muted" style="font-size:12px;margin-bottom:0">«Применить» сразу публикует заглушку на сайте. Кнопка <b>Редактировать</b> открывает редактирование своей заглушки, <b>Предпросмотр</b> — предпросмотр без публикации. Стандартная заглушка закреплена первой: доступны только «Применить» и «Предпросмотр».</p></div>
+
+<dialog id="customPresetDialog" class="create-dialog preset-create-dialog"><div class="dialog-head"><div><h2 id="customPresetTitle">Своя заглушка</h2><small>После сохранения она появится среди остальных заглушек</small></div><button type="button" data-close-dialog aria-label="Закрыть">×</button></div><form id="customPresetForm" method="post" action="/panel-test-1234/custom-preset"><input type="hidden" name="csrf" value="a123b456"><input type="hidden" name="operation" value="create" id="customPresetOp"><input type="hidden" name="preset" value="" id="customPresetId"><div class="form-grid"><div><label for="customPresetName">Название</label><input id="customPresetName" name="name" maxlength="80" required placeholder="Например, Скоро открытие"></div><div><label for="customPresetDescription">Краткое описание</label><input id="customPresetDescription" name="description" maxlength="180" placeholder="Что увидит посетитель"></div></div><label for="customPresetHtml">HTML заглушки</label><div class="editor-columns"><div class="editor-col"><div class="editor-bar"><span>index.html</span><i>до 1 МБ</i></div><textarea class="code-editor" id="customPresetHtml" name="html" spellcheck="false" required placeholder="<!doctype html>…"></textarea></div><div class="editor-col"><div class="preset-live-bar"><span>Предпросмотр</span><i>обновляется при вводе</i></div><iframe id="customPresetLive" class="preset-live-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Живой предпросмотр заглушки"></iframe></div></div><div class="actions create-actions"><button type="button" data-close-dialog>Отмена</button><button class="primary" id="customPresetSave">Сохранить</button></div></form></dialog>
+<dialog id="previewDialog" class="preview-dialog"><div class="preview-top"><strong>Предпросмотр заглушки</strong><div class="actions"><div class="range"><button type="button" class="selected" id="previewDesktop">Компьютер</button><button type="button" id="previewPhone">Телефон</button></div><button type="button" data-close-dialog aria-label="Закрыть предпросмотр">×</button></div></div><div id="previewStage" class="preview-stage"><iframe id="landingPreview" title="Изолированный предпросмотр заглушки" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div><p class="preview-caption">Изолированный предпросмотр · рабочий сайт не изменён</p></dialog>
+<div class="move-overlay" id="applyPresetResult" hidden><div class="move-card" id="applyPresetCard"><div class="move-ring spin" id="applyPresetRing"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" cx="28" cy="28" r="24"/></svg><b id="applyPresetMark">…</b></div><h3 id="applyPresetResultTitle">Применяем заглушку…</h3><p id="applyPresetResultText">Публикуем на сайте…</p></div></div>
+<script>(()=>{const presets={};
+const cp=document.getElementById('customPresetDialog'),cpf=document.getElementById('customPresetForm'),cpOp=document.getElementById('customPresetOp'),cpId=document.getElementById('customPresetId'),cpName=document.getElementById('customPresetName'),cpDesc=document.getElementById('customPresetDescription'),cpHtml=document.getElementById('customPresetHtml'),cpTitle=document.getElementById('customPresetTitle'),cpSave=document.getElementById('customPresetSave');
+const pd=document.getElementById('previewDialog'),pf=document.getElementById('landingPreview'),st=document.getElementById('previewStage');
+const toast=(msg)=>{if(window.onyxToast)onyxToast(msg,'err')};
+const editorOpen=()=>{if(!cp){toast('Редактор недоступен. Обновите страницу.');return false}return true};
+const openCreate=()=>{if(!editorOpen())return;cpOp.value='create';cpId.value='';cpTitle.textContent='Своя заглушка';cpSave.textContent='Создать заглушку';cpName.value='';cpDesc.value='';cpHtml.value='';cp.showModal();setTimeout(()=>cpName.focus(),30)};
+const openEdit=id=>{const p=presets[id];
+if(!p||!p.html){toast('Заглушка не найдена в списке. Обновите страницу.');return}
+if(!editorOpen())return;
+cpOp.value='save';cpId.value=id;cpTitle.textContent='Редактирование заглушки';cpSave.textContent='Сохранить изменения';cpName.value=p.name;cpDesc.value=p.description;cpHtml.value=p.html;cp.showModal();setTimeout(()=>cpName.focus(),30)};
+const launchPreview=async id=>{const p=presets[id];
+if(!p||!p.html){toast('Нет данных для предпросмотра. Обновите страницу.');return}
+let b=null;document.querySelectorAll('[data-preview-preset]').forEach(el=>{if(el.dataset.previewPreset===id)b=el});
+if(b)b.disabled=true;
+try{const r=await fetch('/panel-test-1234/preview-html',{method:'POST',body:new URLSearchParams({csrf:'a123b456',html:p.html})});
+if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+if(!r.ok){let msg='Ошибка предпросмотра ('+r.status+').';try{msg=(await r.json()).message||msg}catch(_){
+}throw new Error(msg)}
+let d;try{d=await r.json()}catch(e){throw new Error('Панель вернула некорректный ответ.')}
+if(!d.document)throw new Error('Ошибка предпросмотра.');
+pf.srcdoc=d.document;pd.showModal()}catch(err){toast(err.message||'Ошибка предпросмотра.')}finally{if(b)b.disabled=false}};
+document.addEventListener('click',e=>{
+const opener=e.target.closest('#openCustomPreset');if(opener){openCreate();return}
+const edit=e.target.closest('[data-edit-preset]');if(edit){openEdit(edit.dataset.editPreset);return}
+const prev=e.target.closest('[data-preview-preset]');if(prev){launchPreview(prev.dataset.previewPreset);return}
+const mode=e.target.closest('#previewDesktop,#previewPhone');
+if(mode&&st){st.classList.toggle('phone',mode.id==='previewPhone');['previewDesktop','previewPhone'].forEach(m=>{const el=document.getElementById(m);if(el)el.classList.toggle('selected',m===mode.id)})}});
+if(cpf)cpf.addEventListener('submit',e=>{if(!cpName.value.trim()||!cpHtml.value.trim()){e.preventDefault();return}cpSave.disabled=true;cpSave.textContent='Сохраняем…'});
+if(pd)pd.addEventListener('close',()=>{if(pf)pf.removeAttribute('srcdoc')});
+})();
+</script>
+<script>const applyOverlay=document.getElementById('applyPresetResult'),applyCard=document.getElementById('applyPresetCard'),applyRing=document.getElementById('applyPresetRing'),applyMark=document.getElementById('applyPresetMark'),applyTitle=document.getElementById('applyPresetResultTitle'),applyText=document.getElementById('applyPresetResultText');
+function applyShow(state,title,text){
+  applyCard.classList.remove('spin','upd-done','upd-err');
+  applyRing.classList.remove('spin');
+  void applyRing.offsetWidth;
+  if(state==='success'){applyCard.classList.add('upd-done');applyMark.textContent='✓';}
+  else if(state==='error'){applyCard.classList.add('upd-err');applyMark.textContent='!';}
+  else{applyCard.classList.add('spin');applyRing.classList.add('spin');applyMark.textContent='…';}
+  applyTitle.textContent=title;applyText.textContent=text;
+  applyOverlay.hidden=false;
+  requestAnimationFrame(()=>applyOverlay.classList.add('show'));
+}
+function applyHide(){
+  applyOverlay.classList.remove('show');
+  setTimeout(()=>{applyOverlay.hidden=true;},250);
+}
+document.querySelectorAll('form[action*="/apply-preset"]').forEach(f=>f.addEventListener('submit',async e=>{
+  e.preventDefault();e.stopImmediatePropagation();
+  const btn=f.querySelector('button');if(btn){btn.disabled=true;btn.textContent='Применяем…'}
+  applyShow('spin','Применяем заглушку','Публикуем на сайте…');
+  try{
+    const r=await fetch(f.action,{method:'POST',headers:{'X-Onyx-Async':'1'},body:new URLSearchParams(new FormData(f))});
+    if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+    let d;try{d=await r.json()}catch(err){throw new Error('Панель вернула некорректный ответ.')}
+    if(!r.ok||!d.ok)throw new Error(d.message||'Не удалось применить заглушку.');
+    applyShow('success','Заглушка применена',d.message||'Страница опубликована на сайте.');
+    if(applyOverlay._t)clearTimeout(applyOverlay._t);applyOverlay._t=setTimeout(()=>{applyHide()},1500);
+  }catch(err){
+    applyShow('error','Ошибка',err.message||'Не удалось применить заглушку.');
+    if(applyOverlay._t)clearTimeout(applyOverlay._t);applyOverlay._t=setTimeout(()=>{applyHide()},2600);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='Применить'}
+  }
+}));
+applyOverlay.addEventListener('click',e=>{if(e.target===applyOverlay&&!applyCard.classList.contains('spin'))applyHide()});
+</script><script>
+(()=>{const presets={},cards=[...document.querySelectorAll('.preset[data-preset-card]')];
+const fit=card=>{const f=card.querySelector('.preset-frame');if(f)card.style.setProperty('--s',(card.clientWidth/1280).toFixed(4))};
+// Песочница превью не исполняет скрипты (см. комментарий выше): вычищаем их до
+// вставки, чтобы Safari не писал "Blocked script execution in about:srcdoc".
+const clean=html=>{try{const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script').forEach(el=>el.remove());
+  doc.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes]) if(/^on/i.test(a.name)) el.removeAttribute(a.name)});
+  return (doc.doctype?'<!doctype html>':'')+doc.documentElement.outerHTML}catch(e){return ''}};
+const load=card=>{const p=presets[card.dataset.presetId],f=card.querySelector('.preset-frame');
+  if(!p||!p.html||!f||f.dataset.loaded)return;const src=clean(p.html);if(!src)return;f.dataset.loaded='1';f.srcdoc=src;card.classList.add('has-frame');fit(card)};
+cards.forEach(fit);addEventListener('resize',()=>cards.forEach(fit));
+// Закреплённая стандартная карточка всегда рендерится сразу, без ожидания
+// IntersectionObserver — первая карточка видна без прокрутки.
+document.querySelectorAll('.preset[data-preset-standard="1"]').forEach(load);
+if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);load(en.target)}})},{rootMargin:'240px'});cards.forEach(c=>{if(!c.dataset.presetStandard||c.dataset.presetStandard!=='1')io.observe(c)})}
+else cards.forEach(load);
+if(window.matchMedia&&!matchMedia('(hover: hover) and (pointer: fine)').matches){
+  document.addEventListener('click',e=>{
+    const card=e.target.closest('.preset[data-preset-card]');
+    document.querySelectorAll('.preset[data-preset-card].revealed').forEach(c=>{if(c!==card)c.classList.remove('revealed')});
+    if(!card)return;
+    if(e.target.closest('.preset-veil')&&e.target.closest('button,form,a,input,label'))return;
+    card.classList.toggle('revealed');
+  });
+}
+})();
+</script><script>
+(()=>{const html=document.getElementById('customPresetHtml'),frame=document.getElementById('customPresetLive'),dialog=document.getElementById('customPresetDialog');
+if(!html||!frame||!dialog)return;
+let timer=0;
+const render=()=>{clearTimeout(timer);timer=setTimeout(()=>{frame.srcdoc=html.value},450)};
+html.addEventListener('input',render);
+dialog.addEventListener('close',()=>{clearTimeout(timer);frame.removeAttribute('srcdoc')});
+document.querySelectorAll('[data-edit-preset]').forEach(b=>b.addEventListener('click',()=>render()));
+})();
+</script>
+<script>
+(()=>{const PATH="/panel-test-1234",CSRF="a123b456";
+const post=async(url,data)=>{const r=await fetch(url,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(data)});
+if(r.redirected)throw new Error("Сессия завершена. Войдите заново.");
+let res;try{res=await r.json()}catch(e){throw new Error("Панель вернула некорректный ответ.")}
+if(!r.ok||!res.ok)throw new Error(res.message||"Операция не выполнена.");return res};
+const bind=(formId,statusId,after)=>{const f=document.getElementById(formId),s=document.getElementById(statusId);if(!f)return;
+f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector("button[type=submit]"),label=b.textContent;b.disabled=true;
+s.className="panel-setting-status";s.textContent="Применяю…";
+try{const fd=new FormData(f),payload={};fd.forEach((v,k)=>payload[k]=v);
+const res=await post(f.getAttribute("action"),payload);s.className="panel-setting-status ok";s.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"Сохранено.");if(after)after(res)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}
+finally{b.disabled=false;b.textContent=label}})};
+bind("alertsForm","alertsStatus");bind("cloudForm","cloudStatus");bind("gdriveForm","gdriveStatus",res=>{if(res.redirect)location.href=res.redirect});bind("fwForm","fwStatus",()=>setTimeout(()=>location.reload(),900));
+bind("yandexForm","yandexStatus",()=>setTimeout(()=>location.reload(),900));bind("mailruForm","mailruStatus",()=>setTimeout(()=>location.reload(),900));
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-cloud-disconnect]");if(!b)return;
+if(!(await onyxConfirm("Отключить это хранилище? Сохранённые ключи будут удалены.",{danger:true,ok:"Отключить"})))return;
+b.disabled=true;try{await post(PATH+"/"+b.dataset.cloudDisconnect+"-disconnect",{csrf:CSRF});if(window.onyxToast)onyxToast("Отключено.");setTimeout(()=>location.reload(),700)}
+catch(err){if(window.onyxToast)onyxToast(err.message,"err");b.disabled=false}});
+document.addEventListener("click",e=>{const t=e.target.closest(".card-expand");if(!t)return;const c=t.closest(".card");if(!c)return;
+const open=c.classList.toggle("open");t.setAttribute("aria-expanded",open?"true":"false");t.title=t.ariaLabel=open?"Свернуть карточку":"Развернуть карточку"});
+const backupNow=document.getElementById("backupNow"),backupModal=document.getElementById("backupModal");
+if(backupNow&&backupModal){
+const stepsBox=document.getElementById("backupSteps"),bar=document.getElementById("backupProgressBar"),progress=document.getElementById("backupProgress"),
+summary=document.getElementById("backupSummary"),doneBtn=document.getElementById("backupModalDone"),closeBtn=document.getElementById("backupModalClose");
+const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+" МБ":b>=1024?(b/1024).toFixed(1)+" КБ":b+" Б";
+let rows={};
+const row=(id,label,kind)=>{const li=document.createElement("li");li.className="backup-step pending";li.dataset.step=id;
+li.innerHTML="<span class=backup-mark></span><span class=backup-step-info><b>"+label+"</b><small></small></span>";
+li.dataset.kind=kind||"step";stepsBox.append(li);rows[id]=li;return li};
+const mark=(li,state,text)=>{if(!li)return;li.classList.remove("pending","active","done","fail");li.classList.add(state);
+li.querySelector(".backup-mark").innerHTML=state==="active"?"<span class=ring></span>":(state==="done"?"✓":"!");
+if(text!==undefined)li.querySelector("small").textContent=text};
+const advance=n=>{const total=stepsBox.children.length;const done=[...stepsBox.children].filter(li=>li.classList.contains("done")||li.classList.contains("fail")).length;
+bar.style.width=total?Math.round(done/total*100)+"%":"0%"};
+const finish=(ok,text)=>{summary.hidden=false;summary.className="backup-summary "+(ok?"ok":"err");summary.textContent=text;
+progress.classList.toggle("err",!ok);doneBtn.hidden=false;closeBtn.hidden=false;
+if(window.onyxToast)onyxToast(text,ok?"":"err")};
+backupModal.addEventListener("close",()=>{stepsBox.innerHTML="";rows={};bar.style.width="0%";progress.classList.remove("err");summary.hidden=true;doneBtn.hidden=true;closeBtn.hidden=true;backupNow.disabled=false});
+doneBtn.addEventListener("click",()=>backupModal.close());
+closeBtn.addEventListener("click",()=>backupModal.close());
+backupNow.addEventListener("click",async()=>{backupNow.disabled=true;
+stepsBox.innerHTML="";rows={};bar.style.width="0%";progress.classList.remove("err");summary.hidden=true;doneBtn.hidden=true;closeBtn.hidden=true;
+const sBuild=row("build","Собираю архив настроек"),sLocal=row("local","Сохраняю копию на сервере");
+try{backupModal.showModal()}catch(e){}
+const step=li=>{mark(li,"active");return li};
+try{
+step(sBuild);let build;try{build=await post(PATH+"/backup-now",{csrf:CSRF,stage:"build"})}
+catch(e){mark(sBuild,"fail",e.message);advance();return finish(false,"Копия не создана: "+e.message)}
+mark(sBuild,"done","Архив "+build.name+" · "+fmt(build.size));advance();
+step(sLocal);try{await post(PATH+"/backup-now",{csrf:CSRF,stage:"local",job:build.job})}
+catch(e){mark(sLocal,"fail",e.message);advance();return finish(false,"Локальная копия не сохранена: "+e.message)}
+mark(sLocal,"done","Лежит в /var/lib/onyx-panel/backups · "+fmt(build.size));advance();
+const targets=Array.isArray(build.targets)?build.targets:[];let failed=0;
+for(const t of targets){const li=row("cloud-"+t.key,"Загружаю в "+t.label);step(li);
+try{const r=await post(PATH+"/backup-now",{csrf:CSRF,stage:"cloud",job:build.job,target:t.key});mark(li,"done",r.message||"Загружено")}
+catch(e){mark(li,"fail",e.message);failed++}
+advance()}
+step(row("finish","Финализирую…"));let fin;
+try{fin=await post(PATH+"/backup-now",{csrf:CSRF,stage:"finish",job:build.job})}
+catch(e){mark(rows["finish"],"fail",e.message);advance();return finish(false,e.message)}
+mark(rows["finish"],"done",failed?"Часть облаков не приняла копию":"Копия зафиксирована");advance();
+finish(!failed,(failed?targets.length-failed+" из "+targets.length+" облаков приняли копию. ":"")+((fin&&fin.message)||"Готово."))}
+catch(e){finish(false,e.message)}});
+}
+const auditFilter=document.getElementById("auditFilter"),auditRows=document.getElementById("auditRows");
+let auditSnapshot=auditRows?[...auditRows.querySelectorAll("tr[data-audit-action]")].map(tr=>tr.cloneNode(true)):[];
+function renderAudit(){if(!auditRows||!auditFilter)return;
+const selected=auditFilter.value,rows=auditSnapshot.filter(tr=>!selected||tr.dataset.auditAction===selected);
+auditRows.replaceChildren(...rows.map(tr=>tr.cloneNode(true)));
+if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");
+td.colSpan=3;td.className="muted";td.textContent="Действий пока не было";tr.append(td);auditRows.append(tr)}}
+if(auditFilter&&auditRows)auditFilter.addEventListener("change",renderAudit);
+const auditClear=document.getElementById("auditClear");
+if(auditClear)auditClear.addEventListener("click",async()=>{if(!(await onyxConfirm("Очистить весь журнал действий? История пропадёт безвозвратно.",{danger:true,ok:"Очистить"})))return;
+try{await post(PATH+"/audit-clear",{csrf:CSRF});auditSnapshot=[];if(auditFilter){auditFilter.value="";auditFilter.dispatchEvent(new Event("change",{bubbles:true}))}if(window.onyxToast)onyxToast("Журнал очищен.")}catch(e){if(window.onyxToast)onyxToast(e.message,"err")}});
+})();
+</script>
+<dialog id="totpDialog" class="totp-dialog"><button type="button" class="totp-close" data-close-dialog aria-label="Закрыть">×</button><svg class="totp-mark" viewBox="0 0 128 128" aria-hidden="true"><g transform="translate(14 14)"><path fill="#FF792D" d="M50 5C25 5 5 25 5 50C5 63 10 74 19 82C10 57 24 31 50 28C66 26 77 31 87 40C82 20 67 5 50 5Z M50 95C75 95 95 75 95 50C95 37 90 26 81 18C90 43 76 69 50 72C34 74 23 69 13 60C18 80 33 95 50 95Z"/></g></svg><h2>Включение 2FA</h2><p class="totp-hint">Отсканируйте QR в приложении-аутентификаторе</p><img id="totpQr" alt="QR-код TOTP" hidden><p class="totp-secret-line">Секрет: <code id="totpSecret"></code></p><p class="totp-otp-label">Введите код из приложения</p><div class="totp-cells" id="totpCells"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"></div><input type="hidden" id="totpCode"><p class="totp-status" id="totpDialogStatus" role="status"></p><div class="totp-actions"><button type="button" class="btn quiet" data-close-dialog>Отмена</button><button type="button" class="primary" id="totpConfirm">Включить</button></div></dialog>
+<dialog id="totpDisableDialog" class="totp-dialog"><button type="button" class="totp-close" data-close-dialog aria-label="Закрыть">×</button><svg class="totp-mark" viewBox="0 0 128 128" aria-hidden="true"><g transform="translate(14 14)"><path fill="#FF792D" d="M50 5C25 5 5 25 5 50C5 63 10 74 19 82C10 57 24 31 50 28C66 26 77 31 87 40C82 20 67 5 50 5Z M50 95C75 95 95 75 95 50C95 37 90 26 81 18C90 43 76 69 50 72C34 74 23 69 13 60C18 80 33 95 50 95Z"/></g></svg><h2>Выключение 2FA</h2><p class="totp-hint">Введите текущий код из приложения-аутентификатора, чтобы подтвердить выключение</p><div class="totp-otp-label">Код из приложения</div><div class="totp-cells" id="totpDisableCells"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"></div><input type="hidden" id="totpDisableCode"><p class="totp-status" id="totpDisableStatus" role="status"></p><div class="totp-actions"><button type="button" class="btn quiet" data-close-dialog>Отмена</button><button type="button" class="btn danger" id="totpDisableConfirm">Выключить</button></div></dialog>
+<dialog id="apiKeyDialog" class="create-dialog"><div class="dialog-head"><div><h2>Ключ создан</h2><small>Токен показывается только один раз — сохраните его</small></div><button type="button" data-close-dialog aria-label="Закрыть">×</button></div><div style="padding:0 4px"><textarea class="code-editor" id="apiKeyToken" readonly style="min-height:74px"></textarea><div class="actions create-actions"><button type="button" class="btn" id="apiKeyCopy">Скопировать</button><button type="button" class="btn primary" data-close-dialog>Готово</button></div></div></dialog>
+<dialog id="importPreview" class="create-dialog" hidden><div class="dialog-head"><div><h2>Что заменит эта копия</h2><small id="prevVersion">—</small></div><button type="button" data-close-dialog aria-label="Закрыть">×</button></div><div style="padding:0 4px"><p class="muted" style="font-size:11px;margin:0 0 10px">Копия создана: <span id="prevExported">—</span>. Восстановление заменяет настройки, клиентов и заглушки целиком; прежнее состояние сохраняется в /var/lib/onyx-panel/import-backup.</p><p id="prevWarning" class="panel-setting-status warn" hidden style="margin:0 0 10px"></p><table class="login-log"><thead><tr><th>Что</th><th>В копии</th><th>Сейчас</th></tr></thead><tbody id="prevCounts"></tbody></table><p class="note" id="prevClients" style="margin:12px 0 0"></p><div class="actions create-actions"><button type="button" class="btn" id="importCancel">Отмена</button><button type="button" class="btn primary" id="importConfirm">Восстановить</button></div></div></dialog>
+<script>
+(()=>{async function submit(form,status,done){
+  // Форма может быть пустой заглушкой (кнопка снаружи через form=): тогда
+  // крутилку показывает только статус-строка.
+  const btn=form.querySelector("button[type=submit]");const label=btn?btn.textContent:"";if(btn)btn.disabled=true;
+  status.className="panel-setting-status";status.textContent="Применяю…";
+  try{
+    const r=await fetch(form.getAttribute("action"),{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(new FormData(form))});
+    let res;try{res=await r.json()}catch(e){throw new Error("Панель недоступна. Обновите страницу и попробуйте снова.")}
+    if(!r.ok||!res.ok)throw new Error(res.message||"Операция не выполнена.");
+    status.className="panel-setting-status ok";status.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"Сохранено.");
+    if(done)done(res);
+  }catch(err){status.className="panel-setting-status err";status.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}
+  finally{if(btn){btn.disabled=false;btn.textContent=label}}
+}
+const pathForm=document.getElementById("panelPathForm");
+if(pathForm){const status=document.getElementById("panelPathStatus");
+pathForm.addEventListener("submit",e=>{e.preventDefault();submit(pathForm,status,res=>{status.textContent="";showMove(res)})})}
+const moveOverlay=document.getElementById("moveOverlay");
+function showMove(res){
+  const url=res.newUrl||location.origin+res.newPath+"/login";
+  document.getElementById("moveUrl").textContent=url;
+  document.getElementById("moveLink").href=url;
+  moveOverlay.hidden=false;
+  requestAnimationFrame(()=>moveOverlay.classList.add("show"));
+  const ring=document.getElementById("moveRing"),secs=document.getElementById("moveSecs"),C=276.5;
+  let left=8;const total=8;
+  const setRing=()=>{ring.style.strokeDashoffset=(C*(1-Math.max(left,0)/total)).toFixed(1)};
+  secs.textContent=left;setRing();
+  const iv=setInterval(()=>{
+    left-=1;
+    if(left>0){secs.textContent=left;setRing();return}
+    clearInterval(iv);secs.textContent="…";ring.style.strokeDashoffset=C;
+  },1000);
+  const started=Date.now();
+  const probe=()=>{
+    fetch(res.newPath+"/__health",{cache:"no-store"}).then(r=>{
+      if(r.ok)location.href=url;
+      else if(Date.now()-started<30000)setTimeout(probe,1200);
+      else location.href=url;
+    }).catch(()=>{if(Date.now()-started<30000)setTimeout(probe,1200);else location.href=url});
+  };
+  setTimeout(probe,8600);
+}
+const accessForm=document.getElementById("panelAccessForm");
+if(accessForm){const status=document.getElementById("panelAccessStatus");
+accessForm.addEventListener("submit",async e=>{e.preventDefault();const btn=accessForm.querySelector("button[type=submit]");const label=btn.textContent;btn.disabled=true;status.className="panel-setting-status";status.textContent="Применяю…";
+try{
+  const csrf=accessForm.querySelector("[name=csrf]").value,user=accessForm.querySelector("[name=user]").value.trim(),pass=accessForm.querySelector("[name=a]").value;
+  const r1=await fetch(accessForm.dataset.login,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams({csrf,user})});
+  let res;try{res=await r1.json()}catch(err){throw new Error("Панель недоступна. Обновите страницу и попробуйте снова.")}
+  if(!r1.ok||!res.ok)throw new Error(res.message||"Не удалось изменить логин.");
+  if(pass){
+    const r2=await fetch(accessForm.dataset.password,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams({csrf,a:pass})});
+    let res2;try{res2=await r2.json()}catch(err){throw new Error("Панель недоступна. Обновите страницу и попробуйте снова.")}
+    if(!r2.ok||!res2.ok)throw new Error(res2.message||"Не удалось изменить пароль.");
+    status.className="panel-setting-status ok";status.textContent="Логин и пароль изменены. Открываем страницу входа…";
+    setTimeout(()=>{location.href=accessForm.dataset.goto},1900);return;
+  }
+  status.className="panel-setting-status ok";status.textContent=res.message||"Логин изменён.";
+}catch(err){status.className="panel-setting-status err";status.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}
+finally{btn.disabled=false;btn.textContent=label}})}
+const importForm=document.getElementById("importForm");
+if(importForm){const status=document.getElementById("importStatus"),file=document.getElementById("importFile"),data=document.getElementById("importData"),pick=document.getElementById("importPick"),preview=document.getElementById("importPreview");
+pick.addEventListener("click",()=>file.click());
+file.addEventListener("change",async()=>{const f=file.files&&file.files[0];if(!f)return;if(f.size>9*1024*1024){status.className="panel-setting-status err";status.textContent="Файл больше 9 МБ.";file.value="";return}
+status.className="panel-setting-status";status.textContent="Читаю архив…";
+const reader=new FileReader();
+reader.onload=async()=>{data.value=String(reader.result).split(",").pop()||"";
+try{const r=await fetch(importForm.dataset.preview,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams({csrf:importForm.querySelector("[name=csrf]").value,backup:data.value})});
+let res;try{res=await r.json()}catch(e){throw new Error("Панель вернула некорректный ответ.")}
+if(!r.ok||!res.ok)throw new Error(res.message||"Архив не читается.");
+const p=res.preview,c=p.counts||{},cur=p.current||{};
+const warn=document.getElementById("prevWarning");
+if(p.cross_domain){warn.hidden=false;warn.textContent="Копия с домена "+p.domain+" — перенесём только клиентов, сайт и политики; доменные ключи, Reality и локация останутся текущими ("+p.current_domain+").";}
+else{warn.hidden=true;warn.textContent="";}
+document.getElementById("prevVersion").textContent=(p.version||"?")+(p.domain?" · "+p.domain:"");
+document.getElementById("prevExported").textContent=p.exported?new Date(p.exported*1000).toLocaleString("ru-RU"):"—";
+document.getElementById("prevCounts").innerHTML=
+  '<tr><td>Профили</td><td><b>'+c.profiles+'</b></td><td class="muted">сейчас '+cur.profiles+'</td></tr>'+
+  '<tr><td>Подписки</td><td><b>'+c.subscriptions+'</b></td><td class="muted">сейчас '+cur.subscriptions+'</td></tr>'+
+  '<tr><td>Устройства подписок</td><td><b>'+c.devices+'</b></td><td class="muted">—</td></tr>'+
+  '<tr><td>Профили AmneziaWG</td><td><b>'+c.awg+'</b></td><td class="muted">—</td></tr>';
+document.getElementById("prevClients").textContent=p.total_new?("Новые клиенты из копии: "+p.new_clients.join(", ")+(p.total_new>p.new_clients.length?" и ещё "+(p.total_new-p.new_clients.length):"")):"Список клиентов копии совпадает с текущим.";
+status.textContent="";preview.hidden=false;preview.showModal();
+}catch(err){status.className="panel-setting-status err";status.textContent=err.message;file.value=""}};
+reader.onerror=()=>{status.className="panel-setting-status err";status.textContent="Не удалось прочитать файл.";file.value=""};
+reader.readAsDataURL(f)});
+const restoreBtn=document.getElementById("importConfirm");
+if(restoreBtn)restoreBtn.addEventListener("click",async()=>{if(!(await onyxConfirm("Заменить текущие настройки, клиентов и заглушки содержимым копии?",{title:"Восстановление из копии",ok:"Восстановить",danger:true})))return;preview.close();preview.hidden=true;file.value="";submit(importForm,status)});
+const cancelBtn=document.getElementById("importCancel");
+if(cancelBtn)cancelBtn.addEventListener("click",()=>{preview.close();preview.hidden=true;data.value="";file.value=""})};
+const adblockForm=document.getElementById("adblockForm");
+if(adblockForm){const status=document.getElementById("adblockStatus");
+adblockForm.addEventListener("submit",e=>{e.preventDefault();submit(adblockForm,status,()=>setTimeout(()=>location.reload(),1200))})}
+const adblockUpdate=document.getElementById("adblockUpdate");
+if(adblockUpdate){const status=document.getElementById("adblockStatus");
+adblockUpdate.addEventListener("submit",e=>{e.preventDefault();submit(adblockUpdate,status,()=>setTimeout(()=>location.reload(),1200))})}
+})();
+</script>
+<script>
+(()=>{const tbody=document.getElementById('loginLogRows');
+if(!tbody)return;
+const rows=Array.prototype.slice.call(tbody.rows);
+if(rows.length<=3)return;
+const per=3,pages=Math.ceil(rows.length/per);
+let page=0;
+const pager=document.getElementById('loginPager'),label=document.getElementById('loginPageLabel'),
+      prev=document.getElementById('loginPrev'),next=document.getElementById('loginNext');
+function render(){
+  rows.forEach((r,i)=>{r.hidden=i<page*per||i>=page*per+per});
+  label.textContent=(page+1)+' / '+pages;
+  prev.disabled=page===0;
+  next.disabled=page===pages-1;
+}
+prev.addEventListener('click',()=>{if(page>0){page--;render()}});
+next.addEventListener('click',()=>{if(page<pages-1){page++;render()}});
+pager.hidden=false;
+render();
+})();
+</script><script>
+(()=>{const PATH="/panel-test-1234",CSRF="a123b456";
+const post=async(url,data)=>{const r=await fetch(url,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(data)});
+let res;try{res=await r.json()}catch(e){throw new Error("Панель вернула некорректный ответ.")}
+if(!r.ok||!res.ok)throw new Error(res.message||"Операция не выполнена.");return res};
+["tgForm","backupForm","observerForm"].forEach(id=>{const f=document.getElementById(id);if(!f)return;const s=document.getElementById(id.replace("Form","Status"));
+f.addEventListener("submit",async e=>{e.preventDefault();s.className="panel-setting-status";s.textContent="Применяю…";
+const fd=new FormData(f),payload={};fd.forEach((v,k)=>payload[k]=v);
+try{const res=await post(f.getAttribute("action"),payload);s.className="panel-setting-status ok";s.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"Сохранено.")}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}})});
+const totpSetupBtn=document.getElementById("totpSetupBtn"),totpDialog=document.getElementById("totpDialog");
+if(totpSetupBtn){const s=document.getElementById("totpDialogStatus"),codeHidden=document.getElementById("totpCode");
+const cells=Array.from(document.querySelectorAll("#totpCells input"));
+const syncCode=()=>{codeHidden.value=cells.map(c=>c.value).join("")};
+cells.forEach((cell,i)=>{cell.addEventListener("input",()=>{cell.value=cell.value.replace(/\D/g,"").slice(0,1);if(cell.value&&i<cells.length-1)cells[i+1].focus();syncCode()});cell.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!cell.value&&i>0){cells[i-1].focus();cells[i-1].value="";syncCode();e.preventDefault()}});cell.addEventListener("paste",e=>{const digits=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"");if(!digits)return;e.preventDefault();digits.split("").slice(0,cells.length).forEach((d,j)=>cells[j].value=d);cells[Math.min(digits.length,cells.length-1)].focus();syncCode()})});
+totpSetupBtn.addEventListener("click",async()=>{s.className="panel-setting-status";s.textContent="Готовлю секрет…";
+try{const res=await post(PATH+"/totp-setup",{csrf:CSRF});
+document.getElementById("totpSecret").textContent=res.secret||"";
+const img=document.getElementById("totpQr");if(res.qr){img.src=res.qr;img.hidden=false}else img.hidden=true;
+const dstatus=document.getElementById("totpDialogStatus");dstatus.textContent="";dstatus.className="totp-status";
+cells.forEach(c=>c.value="");codeHidden.value="";cells[0].focus();totpDialog.showModal()}catch(err){s.className="panel-setting-status err";s.textContent=err.message}});}
+const totpConfirm=document.getElementById("totpConfirm");
+if(totpConfirm)totpConfirm.addEventListener("click",async()=>{
+const s=document.getElementById("totpDialogStatus");s.className="totp-status";s.textContent="Проверяю код…";
+try{const res=await post(PATH+"/totp-enable",{csrf:CSRF,code:document.getElementById("totpCode").value.trim()});
+s.className="panel-setting-status ok";s.textContent=res.message;document.getElementById("totpDialog").close();setTimeout(()=>location.reload(),900)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message}});
+const totpDisableBtn=document.getElementById("totpDisableBtn");
+if(totpDisableBtn){const dcells=Array.from(document.querySelectorAll("#totpDisableCells input")),dHidden=document.getElementById("totpDisableCode"),dStatus=document.getElementById("totpDisableStatus"),dDialog=document.getElementById("totpDisableDialog"),dConfirm=document.getElementById("totpDisableConfirm");
+const dSync=()=>{dHidden.value=dcells.map(c=>c.value).join("")};
+dcells.forEach((cell,i)=>{cell.addEventListener("input",()=>{cell.value=cell.value.replace(/\D/g,"").slice(0,1);if(cell.value&&i<dcells.length-1)dcells[i+1].focus();dSync()});cell.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!cell.value&&i>0){dcells[i-1].focus();dcells[i-1].value="";dSync();e.preventDefault()}});cell.addEventListener("paste",e=>{const digits=(e.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"");if(!digits)return;e.preventDefault();digits.split("").slice(0,dcells.length).forEach((d,j)=>dcells[j].value=d);dcells[Math.min(digits.length,dcells.length-1)].focus();dSync()})});
+totpDisableBtn.addEventListener("click",()=>{dStatus.textContent="";dStatus.className="totp-status";dcells.forEach(c=>c.value="");dHidden.value="";dDialog.showModal();setTimeout(()=>dcells[0].focus(),30)});
+dConfirm.addEventListener("click",async()=>{
+if(dHidden.value.trim().length!==6){dStatus.className="totp-status err";dStatus.textContent="Введите 6 цифр из приложения.";return}
+const s=document.getElementById("totpStatus");dConfirm.disabled=true;dConfirm.textContent="Выключаем…";dStatus.className="totp-status";dStatus.textContent="Выключаю…";dDialog.classList.add("working");
+try{const res=await post(PATH+"/totp-disable",{csrf:CSRF,code:dHidden.value.trim()});
+dDialog.classList.remove("working");dDialog.classList.add("done");
+dStatus.className="panel-setting-status ok";dStatus.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"2FA выключена.");
+setTimeout(()=>{dDialog.close();location.reload()},900)}
+catch(err){dStatus.className="totp-status err";dStatus.textContent=err.message}
+finally{dConfirm.disabled=false;dConfirm.textContent="Выключить"}});
+dDialog.addEventListener("close",()=>dDialog.classList.remove("working","done"));}
+const apiKeyForm=document.getElementById("apiKeyForm"),apiKeyDialog=document.getElementById("apiKeyDialog");
+if(apiKeyForm){const s=document.getElementById("apiKeyStatus");
+apiKeyForm.addEventListener("submit",async e=>{e.preventDefault();s.className="panel-setting-status";s.textContent="Создаю…";
+const fd=new FormData(apiKeyForm),payload={};fd.forEach((v,k)=>payload[k]=v);
+try{const res=await post(apiKeyForm.getAttribute("action"),payload);s.textContent="";
+document.getElementById("apiKeyToken").value=res.token||"";apiKeyDialog.showModal();apiKeyForm.reset()}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message}});}
+const copyBtn=document.getElementById("apiKeyCopy");
+if(copyBtn)copyBtn.addEventListener("click",()=>{const t=document.getElementById("apiKeyToken");t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}});
+
+// --- Обход ТСПУ и защита ---
+const bypassPost=async(url,data)=>{const r=await fetch(url,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(data)});let j;try{j=await r.json()}catch(e){throw new Error("Панель недоступна. Обновите страницу.")}if(!r.ok||!j.ok)throw new Error(j.message||"Операция не выполнена.");return j};
+const bypassForm=document.getElementById("bypassForm");
+if(bypassForm){const s=document.getElementById("bypassStatus");
+bypassForm.addEventListener("submit",async e=>{e.preventDefault();s.className="panel-setting-status";s.textContent="Применяю…";
+const fd=new FormData(bypassForm),payload={};fd.forEach((v,k)=>payload[k]=v);["fp_rotation","least_ping","ipv6","honeypot","unbound"].forEach(k=>{if(!(k in payload))payload[k]=""});
+try{const r=await fetch(bypassForm.getAttribute("action"),{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(payload)});
+let j;try{j=await r.json()}catch(err){throw new Error("Панель недоступна. Обновите страницу.")}
+if(!r.ok||!j.ok)throw new Error(j.message||"Не удалось сохранить.");
+s.className="panel-setting-status ok";s.textContent=j.message||"Сохранено. Xray применяет в фоне…";if(window.onyxToast)onyxToast(j.message||"Сохранено.");setTimeout(()=>location.reload(),1400)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}});}
+document.querySelectorAll("[data-preset]").forEach(btn=>{btn.addEventListener("click",async()=>{
+const s=document.getElementById("presetStatus");s.className="panel-setting-status";s.textContent="Применяю пресет…";
+document.querySelectorAll("[data-preset]").forEach(b=>b.disabled=true);
+try{const res=await bypassPost("{PANEL_PATH}/security-preset",{csrf:"{token}",level:btn.dataset.preset});
+s.className="panel-setting-status ok";s.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"Пресет применён.");setTimeout(()=>location.reload(),700)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}
+finally{document.querySelectorAll("[data-preset]").forEach(b=>b.disabled=false)}});});
+// --- Промокоды (карточка «Тарифы и триал») ---
+const promoForm=document.getElementById("promoForm");
+if(promoForm){const s=document.getElementById("promoStatus");
+promoForm.addEventListener("submit",async e=>{e.preventDefault();s.className="panel-setting-status";s.textContent="Создаю…";
+try{const fd=new FormData(promoForm),payload={};fd.forEach((v,k)=>payload[k]=v);
+const res=await bypassPost(promoForm.getAttribute("action"),payload);if(window.onyxToast)onyxToast(res.message||"Промокод создан.");setTimeout(()=>location.reload(),500)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}});}
+})();
+</script>

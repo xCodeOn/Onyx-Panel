@@ -1,0 +1,121 @@
+<script>
+(()=>{async function submit(form,status,done){
+  // Форма может быть пустой заглушкой (кнопка снаружи через form=): тогда
+  // крутилку показывает только статус-строка.
+  const btn=form.querySelector("button[type=submit]");const label=btn?btn.textContent:"";if(btn)btn.disabled=true;
+  status.className="panel-setting-status";status.textContent="Применяю…";
+  try{
+    const r=await fetch(form.getAttribute("action"),{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(new FormData(form))});
+    let res;try{res=await r.json()}catch(e){throw new Error("Панель недоступна. Обновите страницу и попробуйте снова.")}
+    if(!r.ok||!res.ok)throw new Error(res.message||"Операция не выполнена.");
+    status.className="panel-setting-status ok";status.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"Сохранено.");
+    if(done)done(res);
+  }catch(err){status.className="panel-setting-status err";status.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}
+  finally{if(btn){btn.disabled=false;btn.textContent=label}}
+}
+const pathForm=document.getElementById("panelPathForm");
+if(pathForm){const status=document.getElementById("panelPathStatus");
+pathForm.addEventListener("submit",e=>{e.preventDefault();submit(pathForm,status,res=>{status.textContent="";showMove(res)})})}
+const moveOverlay=document.getElementById("moveOverlay");
+function showMove(res){
+  const url=res.newUrl||location.origin+res.newPath+"/login";
+  document.getElementById("moveUrl").textContent=url;
+  document.getElementById("moveLink").href=url;
+  moveOverlay.hidden=false;
+  requestAnimationFrame(()=>moveOverlay.classList.add("show"));
+  const ring=document.getElementById("moveRing"),secs=document.getElementById("moveSecs"),C=276.5;
+  let left=8;const total=8;
+  const setRing=()=>{ring.style.strokeDashoffset=(C*(1-Math.max(left,0)/total)).toFixed(1)};
+  secs.textContent=left;setRing();
+  const iv=setInterval(()=>{
+    left-=1;
+    if(left>0){secs.textContent=left;setRing();return}
+    clearInterval(iv);secs.textContent="…";ring.style.strokeDashoffset=C;
+  },1000);
+  const started=Date.now();
+  const probe=()=>{
+    fetch(res.newPath+"/__health",{cache:"no-store"}).then(r=>{
+      if(r.ok)location.href=url;
+      else if(Date.now()-started<30000)setTimeout(probe,1200);
+      else location.href=url;
+    }).catch(()=>{if(Date.now()-started<30000)setTimeout(probe,1200);else location.href=url});
+  };
+  setTimeout(probe,8600);
+}
+const accessForm=document.getElementById("panelAccessForm");
+if(accessForm){const status=document.getElementById("panelAccessStatus");
+accessForm.addEventListener("submit",async e=>{e.preventDefault();const btn=accessForm.querySelector("button[type=submit]");const label=btn.textContent;btn.disabled=true;status.className="panel-setting-status";status.textContent="Применяю…";
+try{
+  const csrf=accessForm.querySelector("[name=csrf]").value,user=accessForm.querySelector("[name=user]").value.trim(),pass=accessForm.querySelector("[name=a]").value;
+  const r1=await fetch(accessForm.dataset.login,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams({csrf,user})});
+  let res;try{res=await r1.json()}catch(err){throw new Error("Панель недоступна. Обновите страницу и попробуйте снова.")}
+  if(!r1.ok||!res.ok)throw new Error(res.message||"Не удалось изменить логин.");
+  if(pass){
+    const r2=await fetch(accessForm.dataset.password,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams({csrf,a:pass})});
+    let res2;try{res2=await r2.json()}catch(err){throw new Error("Панель недоступна. Обновите страницу и попробуйте снова.")}
+    if(!r2.ok||!res2.ok)throw new Error(res2.message||"Не удалось изменить пароль.");
+    status.className="panel-setting-status ok";status.textContent="Логин и пароль изменены. Открываем страницу входа…";
+    setTimeout(()=>{location.href=accessForm.dataset.goto},1900);return;
+  }
+  status.className="panel-setting-status ok";status.textContent=res.message||"Логин изменён.";
+}catch(err){status.className="panel-setting-status err";status.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}
+finally{btn.disabled=false;btn.textContent=label}})}
+const importForm=document.getElementById("importForm");
+if(importForm){const status=document.getElementById("importStatus"),file=document.getElementById("importFile"),data=document.getElementById("importData"),pick=document.getElementById("importPick"),preview=document.getElementById("importPreview");
+pick.addEventListener("click",()=>file.click());
+file.addEventListener("change",async()=>{const f=file.files&&file.files[0];if(!f)return;if(f.size>9*1024*1024){status.className="panel-setting-status err";status.textContent="Файл больше 9 МБ.";file.value="";return}
+status.className="panel-setting-status";status.textContent="Читаю архив…";
+const reader=new FileReader();
+reader.onload=async()=>{data.value=String(reader.result).split(",").pop()||"";
+try{const r=await fetch(importForm.dataset.preview,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams({csrf:importForm.querySelector("[name=csrf]").value,backup:data.value})});
+let res;try{res=await r.json()}catch(e){throw new Error("Панель вернула некорректный ответ.")}
+if(!r.ok||!res.ok)throw new Error(res.message||"Архив не читается.");
+const p=res.preview,c=p.counts||{},cur=p.current||{};
+const warn=document.getElementById("prevWarning");
+if(p.cross_domain){warn.hidden=false;warn.textContent="Копия с домена "+p.domain+" — перенесём только клиентов, сайт и политики; доменные ключи, Reality и локация останутся текущими ("+p.current_domain+").";}
+else{warn.hidden=true;warn.textContent="";}
+document.getElementById("prevVersion").textContent=(p.version||"?")+(p.domain?" · "+p.domain:"");
+document.getElementById("prevExported").textContent=p.exported?new Date(p.exported*1000).toLocaleString("ru-RU"):"—";
+document.getElementById("prevCounts").innerHTML=
+  '<tr><td>Профили</td><td><b>'+c.profiles+'</b></td><td class="muted">сейчас '+cur.profiles+'</td></tr>'+
+  '<tr><td>Подписки</td><td><b>'+c.subscriptions+'</b></td><td class="muted">сейчас '+cur.subscriptions+'</td></tr>'+
+  '<tr><td>Устройства подписок</td><td><b>'+c.devices+'</b></td><td class="muted">—</td></tr>'+
+  '<tr><td>Профили AmneziaWG</td><td><b>'+c.awg+'</b></td><td class="muted">—</td></tr>';
+document.getElementById("prevClients").textContent=p.total_new?("Новые клиенты из копии: "+p.new_clients.join(", ")+(p.total_new>p.new_clients.length?" и ещё "+(p.total_new-p.new_clients.length):"")):"Список клиентов копии совпадает с текущим.";
+status.textContent="";preview.hidden=false;preview.showModal();
+}catch(err){status.className="panel-setting-status err";status.textContent=err.message;file.value=""}};
+reader.onerror=()=>{status.className="panel-setting-status err";status.textContent="Не удалось прочитать файл.";file.value=""};
+reader.readAsDataURL(f)});
+const restoreBtn=document.getElementById("importConfirm");
+if(restoreBtn)restoreBtn.addEventListener("click",async()=>{if(!(await onyxConfirm("Заменить текущие настройки, клиентов и заглушки содержимым копии?",{title:"Восстановление из копии",ok:"Восстановить",danger:true})))return;preview.close();preview.hidden=true;file.value="";submit(importForm,status)});
+const cancelBtn=document.getElementById("importCancel");
+if(cancelBtn)cancelBtn.addEventListener("click",()=>{preview.close();preview.hidden=true;data.value="";file.value=""})};
+const adblockForm=document.getElementById("adblockForm");
+if(adblockForm){const status=document.getElementById("adblockStatus");
+adblockForm.addEventListener("submit",e=>{e.preventDefault();submit(adblockForm,status,()=>setTimeout(()=>location.reload(),1200))})}
+const adblockUpdate=document.getElementById("adblockUpdate");
+if(adblockUpdate){const status=document.getElementById("adblockStatus");
+adblockUpdate.addEventListener("submit",e=>{e.preventDefault();submit(adblockUpdate,status,()=>setTimeout(()=>location.reload(),1200))})}
+})();
+</script>
+<script>
+(()=>{const tbody=document.getElementById('loginLogRows');
+if(!tbody)return;
+const rows=Array.prototype.slice.call(tbody.rows);
+if(rows.length<=3)return;
+const per=3,pages=Math.ceil(rows.length/per);
+let page=0;
+const pager=document.getElementById('loginPager'),label=document.getElementById('loginPageLabel'),
+      prev=document.getElementById('loginPrev'),next=document.getElementById('loginNext');
+function render(){
+  rows.forEach((r,i)=>{r.hidden=i<page*per||i>=page*per+per});
+  label.textContent=(page+1)+' / '+pages;
+  prev.disabled=page===0;
+  next.disabled=page===pages-1;
+}
+prev.addEventListener('click',()=>{if(page>0){page--;render()}});
+next.addEventListener('click',()=>{if(page<pages-1){page++;render()}});
+pager.hidden=false;
+render();
+})();
+</script>

@@ -1,0 +1,34 @@
+<div class="page-head"><div><span class="eyebrow">Панель · vZZONYXSET000zz</span><h1>Настройки</h1><p>Уведомления, резервные копии, безопасность и обход — всё в одном месте.</p></div></div>
+<style>ZZONYXSET001zz</style>
+<div class="settings-flow">
+<div class="settings-col">
+<div class="card settings-card collapsible"><div class="card-title"><div><h2>Панель</h2><p>Адрес входа и учётные данные администратора</p></div>ZZONYXSET002zz</div>
+<div class="card-body">
+<section class="panel-setting"><div class="panel-setting-info"><b>Адрес панели</b><small>Секретный путь входа — любой, от 4 символов: /xray, /my-vpn, /ab12. Меняйте его, если ссылка стала известна посторонним. После смены панель перезапустится — входите заново по новому адресу.</small></div><form id="panelPathForm" action="ZZONYXSET003zz/panel-path"><p class="panel-current"><span>Текущий адрес</span><code>ZZONYXSET004zz</code></p><input type=hidden name=csrf value="ZZONYXSET005zz"><label for="panelPathInput">Новый путь</label><input id="panelPathInput" name="path" value="ZZONYXSET006zz" spellcheck="false" autocomplete="off" required><div class="actions"><button type="submit" class="btn primary">Сменить адрес</button></div><p class="panel-setting-status" id="panelPathStatus" role="status"></p></form></section>
+<section class="panel-setting"><div class="panel-setting-info"><b>Логин и пароль</b><small>Данные для входа в панель. Смена пароля завершает все сессии — вход по новому паролю.</small></div><form id="panelAccessForm" data-login="ZZONYXSET007zz/panel-login" data-password="ZZONYXSET008zz/panel-password" data-goto="ZZONYXSET009zz/login"><input type=hidden name=csrf value="ZZONYXSET010zz"><div class="admin-access-grid"><div><label for="panelLoginInput">Логин</label><input id="panelLoginInput" name="user" value="ZZONYXSET011zz" maxlength="64" autocomplete="username" required><small>От 1 до 64 символов</small></div><div><label for="panelPasswordInput">Новый пароль</label><input id="panelPasswordInput" type=password name="a" minlength="3" autocomplete="new-password" placeholder="Оставить текущий"><small>Минимум 3 символа</small></div></div><div class="actions"><button type="submit" class="btn primary">Изменить доступ</button></div><p class="panel-setting-status" id="panelAccessStatus" role="status"></p></form></section>
+</div>
+<div class="move-overlay" id="moveOverlay" hidden><div class="move-card"><div class="move-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="move-ring-bg" cx="50" cy="50" r="44"/><circle class="move-ring-fg" id="moveRing" cx="50" cy="50" r="44"/></svg><b id="moveSecs">8</b></div><h3>Панель переезжает</h3><p id="moveText">Адрес изменён. Caddy и панель перезапускаются — сейчас откроется новый адрес входа. Войдите на нём заново.</p><code id="moveUrl"></code><a class="btn primary" id="moveLink" href="#">Перейти сейчас</a></div></div>
+</div>
+ZZONYXSET012zz
+ZZONYXSET013zz
+	ZZONYXSET014zz
+	ZZONYXSET015zz
+	</div>
+	<div class="settings-col">
+	ZZONYXSET016zz
+	ZZONYXSET017zz
+	<div class="card collapsible"><div class="card-title"><div><h2>Резервная копия</h2><p>Настройки, пользователи, заглушки и конфигурации — одним архивом</p></div>ZZONYXSET018zz</div>
+	<div class="card-body">
+	<form id="importForm" action="ZZONYXSET019zz/import" data-preview="ZZONYXSET020zz/import-preview"><input type=hidden name=csrf value="ZZONYXSET021zz"><input type=hidden name="backup" id="importData"><input type="file" id="importFile" accept=".tar.gz,.tgz,.tar,application/gzip" hidden><div class="actions" style="margin:4px 0 0"><a class="btn primary" href="ZZONYXSET022zz/export" download>Экспорт</a><button type="button" class="btn" id="importPick">Импорт</button><button type="submit" hidden></button></div><p class="panel-setting-status" id="importStatus" role="status"></p></form>
+	</div>
+	</div>
+	ZZONYXSET023zz
+	ZZONYXSET024zz
+	</div>
+</div>
+ZZONYXSET025zz
+ZZONYXSET026zz
+ZZONYXSET027zz
+ZZONYXSET028zz
+<dialog id="importPreview" class="create-dialog" hidden><div class="dialog-head"><div><h2>Что заменит эта копия</h2><small id="prevVersion">—</small></div><button type="button" data-close-dialog aria-label="Закрыть">×</button></div><div style="padding:0 4px"><p class="muted" style="font-size:11px;margin:0 0 10px">Копия создана: <span id="prevExported">—</span>. Восстановление заменяет настройки, клиентов и заглушки целиком; прежнее состояние сохраняется в /var/lib/onyx-panel/import-backup.</p><p id="prevWarning" class="panel-setting-status warn" hidden style="margin:0 0 10px"></p><table class="login-log"><thead><tr><th>Что</th><th>В копии</th><th>Сейчас</th></tr></thead><tbody id="prevCounts"></tbody></table><p class="note" id="prevClients" style="margin:12px 0 0"></p><div class="actions create-actions"><button type="button" class="btn" id="importCancel">Отмена</button><button type="button" class="btn primary" id="importConfirm">Восстановить</button></div></div></dialog>
+ZZONYXSET029zzZZONYXSET030zz

@@ -1,0 +1,99 @@
+{
+  "state": {
+    "enabled": true,
+    "port": "2053",
+    "dest": "mask.example.test:443",
+    "server_names": [
+      "MASK.EXAMPLE.TEST"
+    ],
+    "private_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "public_key": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+    "short_ids": [
+      "00112233",
+      ""
+    ],
+    "future": {
+      "keep": true
+    }
+  },
+  "validated": {
+    "enabled": true,
+    "port": 2053,
+    "dest": "mask.example.test:443",
+    "server_names": [
+      "mask.example.test"
+    ],
+    "private_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "public_key": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "short_ids": [
+      "00112233",
+      ""
+    ],
+    "future": {
+      "keep": true
+    }
+  },
+  "users": [
+    {
+      "id": "one",
+      "secret": "test-id",
+      "protocol": "vless",
+      "enabled": true
+    },
+    {
+      "id": "two",
+      "secret": "disabled",
+      "protocol": "vless",
+      "enabled": false
+    },
+    {
+      "id": "three",
+      "secret": "test",
+      "protocol": "hysteria"
+    }
+  ],
+  "inbound": {
+    "tag": "vless-reality",
+    "listen": "0.0.0.0",
+    "port": 2053,
+    "protocol": "vless",
+    "settings": {
+      "clients": [
+        {
+          "id": "test-id",
+          "email": "panel:one",
+          "level": 0,
+          "flow": "xtls-rprx-vision"
+        }
+      ],
+      "decryption": "none"
+    },
+    "streamSettings": {
+      "network": "tcp",
+      "security": "reality",
+      "realitySettings": {
+        "show": false,
+        "dest": "mask.example.test:443",
+        "xver": 0,
+        "serverNames": [
+          "mask.example.test"
+        ],
+        "privateKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "shortIds": [
+          "00112233",
+          ""
+        ]
+      }
+    },
+    "sniffing": {
+      "enabled": true,
+      "destOverride": [
+        "http",
+        "tls",
+        "quic"
+      ],
+      "routeOnly": true
+    }
+  },
+  "link": "vless://test-id@panel.example.test:2053?encryption=none&security=reality&flow=xtls-rprx-vision&pbk=BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB&fp=chrome&sni=mask.example.test&sid=00112233&spx=%2F&type=tcp#%D0%A2%D0%B5%D1%81%D1%82%20%C2%B7%20Reality"
+}

@@ -1,0 +1,94 @@
+{
+  "locations": [
+    {
+      "input": {},
+      "expected": {
+        "country_code": "UN",
+        "country_name": "Сервер",
+        "name": "Основная локация"
+      },
+      "prefix": "🌐 Сервер · Основная локация"
+    },
+    {
+      "input": {
+        "name": "Test"
+      },
+      "expected": {
+        "country_code": "UN",
+        "country_name": "Сервер",
+        "name": "Test"
+      },
+      "prefix": "🌐 Сервер · Test"
+    },
+    {
+      "input": {
+        "country_code": "FI",
+        "country_name": "Финляндия",
+        "name": "Хельсинки"
+      },
+      "expected": {
+        "country_code": "FI",
+        "country_name": "Финляндия",
+        "name": "Хельсинки"
+      },
+      "prefix": "🇫🇮 Финляндия · Хельсинки"
+    },
+    {
+      "input": {
+        "country_code": "de",
+        "country_name": "Германия",
+        "name": "Германия"
+      },
+      "expected": {
+        "country_code": "DE",
+        "country_name": "Германия",
+        "name": "Германия"
+      },
+      "prefix": "🇩🇪 Германия"
+    },
+    {
+      "input": {
+        "country_code": "F",
+        "country_name": "Invalid",
+        "name": "Location"
+      },
+      "error": "Код страны должен состоять из двух латинских букв, например DE."
+    }
+  ],
+  "urls": [
+    {
+      "input": "https://NODE.example.com:443/",
+      "expected": "https://node.example.com"
+    },
+    {
+      "input": "https://node.example.com:8443",
+      "error": "API ноды доступен только через стандартный HTTPS-порт 443."
+    },
+    {
+      "input": "http://node.example.com",
+      "error": "URL ноды должен иметь вид https://node.example.com без пути, логина и параметров."
+    },
+    {
+      "input": "https://a.example.com/a",
+      "error": "URL ноды должен иметь вид https://node.example.com без пути, логина и параметров."
+    },
+    {
+      "input": "https://127.0.0.1",
+      "error": "Для ноды используйте доменное имя с действующим HTTPS-сертификатом."
+    },
+    {
+      "input": "https://node.example.com?key=x",
+      "error": "URL ноды должен иметь вид https://node.example.com без пути, логина и параметров."
+    },
+    {
+      "input": "https://user:pass@node.example.com",
+      "error": "URL ноды должен иметь вид https://node.example.com без пути, логина и параметров."
+    },
+    {
+      "input": "https://localhost",
+      "error": "Укажите публичное доменное имя ноды."
+    }
+  ],
+  "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "token": "onyxnode1_eyJ1cmwiOiJodHRwczovL25vZGUuZXhhbXBsZS5jb20iLCJrZXkiOiJBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0"
+}

@@ -1,0 +1,90 @@
+[
+  [
+    "(?<!\\w)активна до\\s+(?=\\d)",
+    "active until "
+  ],
+  [
+    "(?<!\\w)до\\s+(?=\\d)",
+    "up to "
+  ],
+  [
+    "Выкл':'Вкл",
+    "Off':'On"
+  ],
+  [
+    "выполнен','Перенаправляем в",
+    "done','Redirecting to"
+  ],
+  [
+    "Не удалось сохранить\\.\"\\)",
+    "Failed to save.\")"
+  ],
+  [
+    "ЛЕТО2026",
+    "SUMMER2026"
+  ],
+  [
+    "Измерения VPS ещё не получены\\.",
+    "No VPS measurements yet."
+  ],
+  [
+    "Измерения VPS не обновляются\\.",
+    "VPS measurements are not updating."
+  ],
+  [
+    "Блоклист\\ OISD\\ обновляется\\ ежедневно\\.\\ Работает\\ для\\ VLESS,\\ Hysteria,\\ TUIC\\ и\\ AWG\\ \\(в\\ новых\\ AWG\\-конфигах\\ DNS\\ указывает\\ на\\ сервер\\ —\\ уже\\ выданные\\ конфиги\\ перевыпустите\\)\\.\\ Включает\\ заодно\\ DoT\\-резолвер\\.",
+    "The OISD blocklist updates daily. It works for VLESS, Hysteria, TUIC and AWG (new AWG configs point DNS at the server — re-issue the ones already handed out). It also enables the DoT resolver."
+  ],
+  [
+    "YouTube,\\ Instagram\\ и\\ TikTok\\ отдают\\ рекламу\\ с\\ тех\\ же\\ доменов,\\ что\\ и\\ контент,\\ —\\ её\\ невозможно\\ отрезать\\ на\\ стороне\\ сервера,\\ это\\ ограничение\\ любого\\ VPN\\.\\ Рабочие\\ варианты\\ ставятся\\ на\\ устройство:\\ uBlock\\ Origin\\ или\\ SponsorBlock\\ в\\ браузере,\\ ReVanced\\ на\\ Android\\.\\ Блокировщик\\ выше\\ режет\\ всю\\ остальную\\ рекламу\\ и\\ трекеры\\ везде\\.",
+    "YouTube, Instagram and TikTok serve ads from the same domains as their content — no server-side VPN filter can cut them; that is a limitation of every VPN. Working options live on the device: uBlock Origin or SponsorBlock in the browser, ReVanced on Android. The blocker above removes all other ads and trackers everywhere."
+  ],
+  [
+    "DNS\\-фильтр\\ рекламы\\ и\\ трекеров\\ для\\ всех\\ клиентов\\ панели",
+    "DNS filter for ads and trackers across all panel clients"
+  ],
+  [
+    "Реклама\\ в\\ YouTube\\ и\\ соцсетях",
+    "Ads on YouTube and social networks"
+  ],
+  [
+    "Не удалось скачать блоклист \\(код curl (\\d+)\\)\\.",
+    "Failed to download the blocklist (curl code \\1)."
+  ],
+  [
+    "Блоклист\\ подозрительно\\ короткий\\ —\\ отказ\\.",
+    "The blocklist is suspiciously short — refusing it."
+  ],
+  [
+    "unbound\\-checkconf\\ отклонил\\ конфиг:",
+    "unbound-checkconf rejected the config:"
+  ],
+  [
+    "unbound\\ не\\ поднялся\\ после\\ применения\\ конфига\\.",
+    "unbound did not come up after applying the config."
+  ],
+  [
+    "unbound\\ не\\ запущен\\ после\\ перезапуска",
+    "unbound is not running after the restart"
+  ],
+  [
+    "Слишком\\ большой\\ блоклист\\.",
+    "The blocklist is too large."
+  ],
+  [
+    "Блоклист\\ ещё\\ не\\ скачан\\ —\\ выполните\\ обновление\\.",
+    "The blocklist has not been downloaded yet — run an update."
+  ],
+  [
+    "Удалено клиентов: (\\d+)\\.",
+    "Deleted: \\1."
+  ],
+  [
+    "Удалено (\\d+) из (\\d+), с ошибками: (\\d+)\\.",
+    "Deleted \\1 of \\2, \\3 failed."
+  ],
+  [
+    "Удалено (\\d+) из (\\d+)\\.",
+    "Deleted \\1 of \\2."
+  ]
+]

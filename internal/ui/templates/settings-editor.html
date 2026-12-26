@@ -1,0 +1,107 @@
+<div class="card editor-presets-card"><div class="card-title"><div><h2>Заглушка главной страницы</h2><p>Стандартная заглушка всегда первая и закреплена — её нельзя изменить или удалить. Остальные можно применять, просматривать и редактировать</p></div><div class="actions"><button type="button" class="primary" id="openCustomPreset"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Создать заглушку</button></div></div><div class="preset-grid"></div><p class="muted" style="font-size:12px;margin-bottom:0">«Применить» сразу публикует заглушку на сайте. Кнопка <b>Редактировать</b> открывает редактирование своей заглушки, <b>Предпросмотр</b> — предпросмотр без публикации. Стандартная заглушка закреплена первой: доступны только «Применить» и «Предпросмотр».</p></div>
+<dialog id="customPresetDialog" class="create-dialog preset-create-dialog"><div class="dialog-head"><div><h2 id="customPresetTitle">Своя заглушка</h2><small>После сохранения она появится среди остальных заглушек</small></div><button type="button" data-close-dialog aria-label="Закрыть">×</button></div><form id="customPresetForm" method="post" action="/ZZONYXPATHzz/custom-preset"><input type="hidden" name="csrf" value="ZZONYXCSRFzz"><input type="hidden" name="operation" value="create" id="customPresetOp"><input type="hidden" name="preset" value="" id="customPresetId"><div class="form-grid"><div><label for="customPresetName">Название</label><input id="customPresetName" name="name" maxlength="80" required placeholder="Например, Скоро открытие"></div><div><label for="customPresetDescription">Краткое описание</label><input id="customPresetDescription" name="description" maxlength="180" placeholder="Что увидит посетитель"></div></div><label for="customPresetHtml">HTML заглушки</label><div class="editor-columns"><div class="editor-col"><div class="editor-bar"><span>index.html</span><i>до 1 МБ</i></div><textarea class="code-editor" id="customPresetHtml" name="html" spellcheck="false" required placeholder="<!doctype html>…"></textarea></div><div class="editor-col"><div class="preset-live-bar"><span>Предпросмотр</span><i>обновляется при вводе</i></div><iframe id="customPresetLive" class="preset-live-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Живой предпросмотр заглушки"></iframe></div></div><div class="actions create-actions"><button type="button" data-close-dialog>Отмена</button><button class="primary" id="customPresetSave">Сохранить</button></div></form></dialog>
+<dialog id="previewDialog" class="preview-dialog"><div class="preview-top"><strong>Предпросмотр заглушки</strong><div class="actions"><div class="range"><button type="button" class="selected" id="previewDesktop">Компьютер</button><button type="button" id="previewPhone">Телефон</button></div><button type="button" data-close-dialog aria-label="Закрыть предпросмотр">×</button></div></div><div id="previewStage" class="preview-stage"><iframe id="landingPreview" title="Изолированный предпросмотр заглушки" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div><p class="preview-caption">Изолированный предпросмотр · рабочий сайт не изменён</p></dialog>
+<div class="move-overlay" id="applyPresetResult" hidden><div class="move-card" id="applyPresetCard"><div class="move-ring spin" id="applyPresetRing"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" cx="28" cy="28" r="24"/></svg><b id="applyPresetMark">…</b></div><h3 id="applyPresetResultTitle">Применяем заглушку…</h3><p id="applyPresetResultText">Публикуем на сайте…</p></div></div>
+<script>(()=>{const presets={};
+const cp=document.getElementById('customPresetDialog'),cpf=document.getElementById('customPresetForm'),cpOp=document.getElementById('customPresetOp'),cpId=document.getElementById('customPresetId'),cpName=document.getElementById('customPresetName'),cpDesc=document.getElementById('customPresetDescription'),cpHtml=document.getElementById('customPresetHtml'),cpTitle=document.getElementById('customPresetTitle'),cpSave=document.getElementById('customPresetSave');
+const pd=document.getElementById('previewDialog'),pf=document.getElementById('landingPreview'),st=document.getElementById('previewStage');
+const toast=(msg)=>{if(window.onyxToast)onyxToast(msg,'err')};
+const editorOpen=()=>{if(!cp){toast('Редактор недоступен. Обновите страницу.');return false}return true};
+const openCreate=()=>{if(!editorOpen())return;cpOp.value='create';cpId.value='';cpTitle.textContent='Своя заглушка';cpSave.textContent='Создать заглушку';cpName.value='';cpDesc.value='';cpHtml.value='';cp.showModal();setTimeout(()=>cpName.focus(),30)};
+const openEdit=id=>{const p=presets[id];
+if(!p||!p.html){toast('Заглушка не найдена в списке. Обновите страницу.');return}
+if(!editorOpen())return;
+cpOp.value='save';cpId.value=id;cpTitle.textContent='Редактирование заглушки';cpSave.textContent='Сохранить изменения';cpName.value=p.name;cpDesc.value=p.description;cpHtml.value=p.html;cp.showModal();setTimeout(()=>cpName.focus(),30)};
+const launchPreview=async id=>{const p=presets[id];
+if(!p||!p.html){toast('Нет данных для предпросмотра. Обновите страницу.');return}
+let b=null;document.querySelectorAll('[data-preview-preset]').forEach(el=>{if(el.dataset.previewPreset===id)b=el});
+if(b)b.disabled=true;
+try{const r=await fetch('/ZZONYXPATHzz/preview-html',{method:'POST',body:new URLSearchParams({csrf:'ZZONYXCSRFzz',html:p.html})});
+if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+if(!r.ok){let msg='Ошибка предпросмотра ('+r.status+').';try{msg=(await r.json()).message||msg}catch(_){
+}throw new Error(msg)}
+let d;try{d=await r.json()}catch(e){throw new Error('Панель вернула некорректный ответ.')}
+if(!d.document)throw new Error('Ошибка предпросмотра.');
+pf.srcdoc=d.document;pd.showModal()}catch(err){toast(err.message||'Ошибка предпросмотра.')}finally{if(b)b.disabled=false}};
+document.addEventListener('click',e=>{
+const opener=e.target.closest('#openCustomPreset');if(opener){openCreate();return}
+const edit=e.target.closest('[data-edit-preset]');if(edit){openEdit(edit.dataset.editPreset);return}
+const prev=e.target.closest('[data-preview-preset]');if(prev){launchPreview(prev.dataset.previewPreset);return}
+const mode=e.target.closest('#previewDesktop,#previewPhone');
+if(mode&&st){st.classList.toggle('phone',mode.id==='previewPhone');['previewDesktop','previewPhone'].forEach(m=>{const el=document.getElementById(m);if(el)el.classList.toggle('selected',m===mode.id)})}});
+if(cpf)cpf.addEventListener('submit',e=>{if(!cpName.value.trim()||!cpHtml.value.trim()){e.preventDefault();return}cpSave.disabled=true;cpSave.textContent='Сохраняем…'});
+if(pd)pd.addEventListener('close',()=>{if(pf)pf.removeAttribute('srcdoc')});
+})();
+</script>
+<script>const applyOverlay=document.getElementById('applyPresetResult'),applyCard=document.getElementById('applyPresetCard'),applyRing=document.getElementById('applyPresetRing'),applyMark=document.getElementById('applyPresetMark'),applyTitle=document.getElementById('applyPresetResultTitle'),applyText=document.getElementById('applyPresetResultText');
+function applyShow(state,title,text){
+  applyCard.classList.remove('spin','upd-done','upd-err');
+  applyRing.classList.remove('spin');
+  void applyRing.offsetWidth;
+  if(state==='success'){applyCard.classList.add('upd-done');applyMark.textContent='✓';}
+  else if(state==='error'){applyCard.classList.add('upd-err');applyMark.textContent='!';}
+  else{applyCard.classList.add('spin');applyRing.classList.add('spin');applyMark.textContent='…';}
+  applyTitle.textContent=title;applyText.textContent=text;
+  applyOverlay.hidden=false;
+  requestAnimationFrame(()=>applyOverlay.classList.add('show'));
+}
+function applyHide(){
+  applyOverlay.classList.remove('show');
+  setTimeout(()=>{applyOverlay.hidden=true;},250);
+}
+document.querySelectorAll('form[action*="/apply-preset"]').forEach(f=>f.addEventListener('submit',async e=>{
+  e.preventDefault();e.stopImmediatePropagation();
+  const btn=f.querySelector('button');if(btn){btn.disabled=true;btn.textContent='Применяем…'}
+  applyShow('spin','Применяем заглушку','Публикуем на сайте…');
+  try{
+    const r=await fetch(f.action,{method:'POST',headers:{'X-Onyx-Async':'1'},body:new URLSearchParams(new FormData(f))});
+    if(r.redirected)throw new Error('Сессия завершена. Войдите заново.');
+    let d;try{d=await r.json()}catch(err){throw new Error('Панель вернула некорректный ответ.')}
+    if(!r.ok||!d.ok)throw new Error(d.message||'Не удалось применить заглушку.');
+    applyShow('success','Заглушка применена',d.message||'Страница опубликована на сайте.');
+    if(applyOverlay._t)clearTimeout(applyOverlay._t);applyOverlay._t=setTimeout(()=>{applyHide()},1500);
+  }catch(err){
+    applyShow('error','Ошибка',err.message||'Не удалось применить заглушку.');
+    if(applyOverlay._t)clearTimeout(applyOverlay._t);applyOverlay._t=setTimeout(()=>{applyHide()},2600);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='Применить'}
+  }
+}));
+applyOverlay.addEventListener('click',e=>{if(e.target===applyOverlay&&!applyCard.classList.contains('spin'))applyHide()});
+</script><script>
+(()=>{const presets={},cards=[...document.querySelectorAll('.preset[data-preset-card]')];
+const fit=card=>{const f=card.querySelector('.preset-frame');if(f)card.style.setProperty('--s',(card.clientWidth/1280).toFixed(4))};
+// Песочница превью не исполняет скрипты (см. комментарий выше): вычищаем их до
+// вставки, чтобы Safari не писал "Blocked script execution in about:srcdoc".
+const clean=html=>{try{const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script').forEach(el=>el.remove());
+  doc.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes]) if(/^on/i.test(a.name)) el.removeAttribute(a.name)});
+  return (doc.doctype?'<!doctype html>':'')+doc.documentElement.outerHTML}catch(e){return ''}};
+const load=card=>{const p=presets[card.dataset.presetId],f=card.querySelector('.preset-frame');
+  if(!p||!p.html||!f||f.dataset.loaded)return;const src=clean(p.html);if(!src)return;f.dataset.loaded='1';f.srcdoc=src;card.classList.add('has-frame');fit(card)};
+cards.forEach(fit);addEventListener('resize',()=>cards.forEach(fit));
+// Закреплённая стандартная карточка всегда рендерится сразу, без ожидания
+// IntersectionObserver — первая карточка видна без прокрутки.
+document.querySelectorAll('.preset[data-preset-standard="1"]').forEach(load);
+if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);load(en.target)}})},{rootMargin:'240px'});cards.forEach(c=>{if(!c.dataset.presetStandard||c.dataset.presetStandard!=='1')io.observe(c)})}
+else cards.forEach(load);
+if(window.matchMedia&&!matchMedia('(hover: hover) and (pointer: fine)').matches){
+  document.addEventListener('click',e=>{
+    const card=e.target.closest('.preset[data-preset-card]');
+    document.querySelectorAll('.preset[data-preset-card].revealed').forEach(c=>{if(c!==card)c.classList.remove('revealed')});
+    if(!card)return;
+    if(e.target.closest('.preset-veil')&&e.target.closest('button,form,a,input,label'))return;
+    card.classList.toggle('revealed');
+  });
+}
+})();
+</script><script>
+(()=>{const html=document.getElementById('customPresetHtml'),frame=document.getElementById('customPresetLive'),dialog=document.getElementById('customPresetDialog');
+if(!html||!frame||!dialog)return;
+let timer=0;
+const render=()=>{clearTimeout(timer);timer=setTimeout(()=>{frame.srcdoc=html.value},450)};
+html.addEventListener('input',render);
+dialog.addEventListener('close',()=>{clearTimeout(timer);frame.removeAttribute('srcdoc')});
+document.querySelectorAll('[data-edit-preset]').forEach(b=>b.addEventListener('click',()=>render()));
+})();
+</script>

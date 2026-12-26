@@ -1,0 +1,20 @@
+[
+  "esc(node.get('id', ''))",
+  "icon_flag",
+  "esc(node.get('name', 'Локация'))",
+  "esc(node.get('country_name', 'Сервер'))",
+  "esc(node.get('id', ''))",
+  "esc(csrf)",
+  "icon('refresh')",
+  "'on' if node.get('enabled', True) else ''",
+  "esc(node.get('id', ''))",
+  "'Подключена' if node.get('enabled', True) else 'Отключена'",
+  "icon('link')",
+  "esc(node.get('url', ''))",
+  "esc(node.get('id', ''))",
+  "esc(node.get('version', '—'))",
+  "esc(node.get('id', ''))",
+  "esc(path)",
+  "esc(csrf)",
+  "esc(node.get('id', ''))"
+]

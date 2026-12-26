@@ -1,0 +1,1904 @@
+[
+  {
+    "name": "empty",
+    "users": [],
+    "config": {
+      "Path": "/vless-0123456789abcdef01234567",
+      "TLSReady": true
+    },
+    "previous": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "panel:old",
+          "secret": "fixture"
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "relay": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "xray": {
+      "log": {
+        "loglevel": "warning"
+      },
+      "api": {
+        "tag": "api",
+        "listen": "127.0.0.1:10085",
+        "services": [
+          "StatsService"
+        ]
+      },
+      "stats": {},
+      "policy": {
+        "levels": {
+          "0": {
+            "statsUserUplink": true,
+            "statsUserDownlink": true
+          }
+        },
+        "system": {
+          "statsInboundUplink": true,
+          "statsInboundDownlink": true
+        }
+      },
+      "inbounds": [],
+      "outbounds": [
+        {
+          "tag": "direct",
+          "protocol": "freedom"
+        }
+      ]
+    }
+  },
+  {
+    "name": "mixed",
+    "users": [
+      {
+        "id": "0011223344556677",
+        "name": "WEB",
+        "secret": "00000000000000000000000000000000",
+        "backend_port": 2399
+      },
+      {
+        "id": "1111223344556677",
+        "protocol": "web",
+        "secret": "11111111111111111111111111111111",
+        "backend_port": 2400,
+        "enabled": false
+      },
+      {
+        "id": "2211223344556677",
+        "protocol": "mtproto",
+        "secret": "22222222222222222222222222222222",
+        "backend_port": 3000
+      },
+      {
+        "id": "3311223344556677",
+        "protocol": "vless",
+        "secret": "33112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "4411223344556677",
+        "protocol": "hysteria",
+        "secret": "44112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "5511223344556677",
+        "protocol": "tuic",
+        "secret": "55112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "6611223344556677",
+        "protocol": "vless",
+        "secret": "66112233-4455-6677-8899-aabbccddeeff",
+        "enabled": false
+      }
+    ],
+    "config": {
+      "Path": "/vless-0123456789abcdef01234567",
+      "TLSReady": true
+    },
+    "previous": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "panel:old",
+          "secret": "fixture"
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "relay": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        },
+        {
+          "name": "panel:0011223344556677",
+          "secret": "00000000000000000000000000000000",
+          "backend": "127.0.0.1:2399",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "xray": {
+      "log": {
+        "loglevel": "warning"
+      },
+      "api": {
+        "tag": "api",
+        "listen": "127.0.0.1:10085",
+        "services": [
+          "StatsService"
+        ]
+      },
+      "stats": {},
+      "policy": {
+        "levels": {
+          "0": {
+            "statsUserUplink": true,
+            "statsUserDownlink": true
+          }
+        },
+        "system": {
+          "statsInboundUplink": true,
+          "statsInboundDownlink": true
+        }
+      },
+      "inbounds": [
+        {
+          "tag": "vless-xhttp",
+          "listen": "127.0.0.1",
+          "port": 10000,
+          "protocol": "vless",
+          "settings": {
+            "clients": [
+              {
+                "id": "33112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:3311223344556677",
+                "level": 0
+              }
+            ],
+            "decryption": "none"
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "none",
+            "xhttpSettings": {
+              "path": "/vless-0123456789abcdef01234567",
+              "mode": "auto"
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "hysteria2",
+          "listen": "0.0.0.0",
+          "port": 8443,
+          "protocol": "hysteria",
+          "settings": {
+            "version": 2,
+            "clients": [
+              {
+                "auth": "44112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:4411223344556677",
+                "level": 0
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "hysteria",
+            "security": "tls",
+            "tlsSettings": {
+              "alpn": [
+                "h3"
+              ],
+              "minVersion": "1.3",
+              "certificates": [
+                {
+                  "certificateFile": "/etc/onyx-panel-xray/tls/domain.crt",
+                  "keyFile": "/etc/onyx-panel-xray/tls/domain.key"
+                }
+              ]
+            },
+            "hysteriaSettings": {
+              "version": 2,
+              "udpIdleTimeout": 60
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "tuic5",
+          "listen": "0.0.0.0",
+          "port": 9443,
+          "protocol": "tuic",
+          "settings": {
+            "version": 5,
+            "congestion_control": "bbr",
+            "auth_mode": "uuid",
+            "zero_rtt_handshake": false,
+            "clients": [
+              {
+                "id": "55112233-4455-6677-8899-aabbccddeeff",
+                "password": "55112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:5511223344556677",
+                "level": 0
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "tcp",
+            "security": "tls",
+            "tlsSettings": {
+              "alpn": [
+                "h3"
+              ],
+              "minVersion": "1.3",
+              "certificates": [
+                {
+                  "certificateFile": "/etc/onyx-panel-xray/tls/domain.crt",
+                  "keyFile": "/etc/onyx-panel-xray/tls/domain.key"
+                }
+              ]
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        }
+      ],
+      "outbounds": [
+        {
+          "tag": "direct",
+          "protocol": "freedom"
+        }
+      ]
+    }
+  },
+  {
+    "name": "TLS unavailable",
+    "users": [
+      {
+        "id": "0011223344556677",
+        "name": "WEB",
+        "secret": "00000000000000000000000000000000",
+        "backend_port": 2399
+      },
+      {
+        "id": "1111223344556677",
+        "protocol": "web",
+        "secret": "11111111111111111111111111111111",
+        "backend_port": 2400,
+        "enabled": false
+      },
+      {
+        "id": "2211223344556677",
+        "protocol": "mtproto",
+        "secret": "22222222222222222222222222222222",
+        "backend_port": 3000
+      },
+      {
+        "id": "3311223344556677",
+        "protocol": "vless",
+        "secret": "33112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "4411223344556677",
+        "protocol": "hysteria",
+        "secret": "44112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "5511223344556677",
+        "protocol": "tuic",
+        "secret": "55112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "6611223344556677",
+        "protocol": "vless",
+        "secret": "66112233-4455-6677-8899-aabbccddeeff",
+        "enabled": false
+      }
+    ],
+    "config": {
+      "Path": "/vless-0123456789abcdef01234567",
+      "TLSReady": false
+    },
+    "previous": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "panel:old",
+          "secret": "fixture"
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "relay": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        },
+        {
+          "name": "panel:0011223344556677",
+          "secret": "00000000000000000000000000000000",
+          "backend": "127.0.0.1:2399",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "error": "TLS certificate for Hysteria 2 is not ready"
+  },
+  {
+    "name": "TUIC TLS unavailable",
+    "users": [
+      {
+        "id": "5511223344556677",
+        "protocol": "tuic",
+        "secret": "55112233-4455-6677-8899-aabbccddeeff"
+      }
+    ],
+    "config": {
+      "Path": "/vless-0123456789abcdef01234567",
+      "TLSReady": false
+    },
+    "previous": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "panel:old",
+          "secret": "fixture"
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "relay": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "error": "TLS certificate for TUIC is not ready"
+  },
+  {
+    "name": "bad path",
+    "users": [],
+    "config": {
+      "Path": "/invalid",
+      "TLSReady": true
+    },
+    "previous": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "panel:old",
+          "secret": "fixture"
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "relay": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "error": "Invalid stored VLESS path"
+  },
+  {
+    "name": "IPv6 Reality hops",
+    "users": [
+      {
+        "id": "0011223344556677",
+        "name": "WEB",
+        "secret": "00000000000000000000000000000000",
+        "backend_port": 2399
+      },
+      {
+        "id": "1111223344556677",
+        "protocol": "web",
+        "secret": "11111111111111111111111111111111",
+        "backend_port": 2400,
+        "enabled": false
+      },
+      {
+        "id": "2211223344556677",
+        "protocol": "mtproto",
+        "secret": "22222222222222222222222222222222",
+        "backend_port": 3000
+      },
+      {
+        "id": "3311223344556677",
+        "protocol": "vless",
+        "secret": "33112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "4411223344556677",
+        "protocol": "hysteria",
+        "secret": "44112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "5511223344556677",
+        "protocol": "tuic",
+        "secret": "55112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "6611223344556677",
+        "protocol": "vless",
+        "secret": "66112233-4455-6677-8899-aabbccddeeff",
+        "enabled": false
+      }
+    ],
+    "config": {
+      "Path": "/vless-0123456789abcdef01234567",
+      "TLSReady": true,
+      "Reality": {
+        "enabled": true,
+        "port": 2053,
+        "dest": "mask.example.test:443",
+        "private_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "public_key": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+        "short_ids": [
+          "00112233"
+        ],
+        "server_names": [
+          "mask.example.test"
+        ]
+      },
+      "Bypass": {
+        "ipv6": true,
+        "hopping_ports": [
+          3001,
+          3002
+        ]
+      },
+      "Unbound": true
+    },
+    "previous": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "panel:old",
+          "secret": "fixture"
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "relay": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        },
+        {
+          "name": "panel:0011223344556677",
+          "secret": "00000000000000000000000000000000",
+          "backend": "127.0.0.1:2399",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "xray": {
+      "log": {
+        "loglevel": "warning"
+      },
+      "api": {
+        "tag": "api",
+        "listen": "127.0.0.1:10085",
+        "services": [
+          "StatsService"
+        ]
+      },
+      "stats": {},
+      "policy": {
+        "levels": {
+          "0": {
+            "statsUserUplink": true,
+            "statsUserDownlink": true
+          }
+        },
+        "system": {
+          "statsInboundUplink": true,
+          "statsInboundDownlink": true
+        }
+      },
+      "inbounds": [
+        {
+          "tag": "vless-reality",
+          "listen": "::",
+          "port": 2053,
+          "protocol": "vless",
+          "settings": {
+            "clients": [
+              {
+                "id": "33112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:3311223344556677",
+                "level": 0,
+                "flow": "xtls-rprx-vision"
+              }
+            ],
+            "decryption": "none"
+          },
+          "streamSettings": {
+            "network": "tcp",
+            "security": "reality",
+            "realitySettings": {
+              "show": false,
+              "dest": "mask.example.test:443",
+              "xver": 0,
+              "serverNames": [
+                "mask.example.test"
+              ],
+              "privateKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "shortIds": [
+                "00112233"
+              ]
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "vless-reality-3001",
+          "listen": "::",
+          "port": 3001,
+          "protocol": "vless",
+          "settings": {
+            "clients": [
+              {
+                "id": "33112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:3311223344556677",
+                "level": 0,
+                "flow": "xtls-rprx-vision"
+              }
+            ],
+            "decryption": "none"
+          },
+          "streamSettings": {
+            "network": "tcp",
+            "security": "reality",
+            "realitySettings": {
+              "show": false,
+              "dest": "mask.example.test:443",
+              "xver": 0,
+              "serverNames": [
+                "mask.example.test"
+              ],
+              "privateKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "shortIds": [
+                "00112233"
+              ]
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "vless-reality-3002",
+          "listen": "::",
+          "port": 3002,
+          "protocol": "vless",
+          "settings": {
+            "clients": [
+              {
+                "id": "33112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:3311223344556677",
+                "level": 0,
+                "flow": "xtls-rprx-vision"
+              }
+            ],
+            "decryption": "none"
+          },
+          "streamSettings": {
+            "network": "tcp",
+            "security": "reality",
+            "realitySettings": {
+              "show": false,
+              "dest": "mask.example.test:443",
+              "xver": 0,
+              "serverNames": [
+                "mask.example.test"
+              ],
+              "privateKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "shortIds": [
+                "00112233"
+              ]
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "vless-xhttp",
+          "listen": "127.0.0.1",
+          "port": 10000,
+          "protocol": "vless",
+          "settings": {
+            "clients": [
+              {
+                "id": "33112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:3311223344556677",
+                "level": 0
+              }
+            ],
+            "decryption": "none"
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "none",
+            "xhttpSettings": {
+              "path": "/vless-0123456789abcdef01234567",
+              "mode": "auto"
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "hysteria2",
+          "listen": "::",
+          "port": 8443,
+          "protocol": "hysteria",
+          "settings": {
+            "version": 2,
+            "clients": [
+              {
+                "auth": "44112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:4411223344556677",
+                "level": 0
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "hysteria",
+            "security": "tls",
+            "tlsSettings": {
+              "alpn": [
+                "h3"
+              ],
+              "minVersion": "1.3",
+              "certificates": [
+                {
+                  "certificateFile": "/etc/onyx-panel-xray/tls/domain.crt",
+                  "keyFile": "/etc/onyx-panel-xray/tls/domain.key"
+                }
+              ]
+            },
+            "hysteriaSettings": {
+              "version": 2,
+              "udpIdleTimeout": 60
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "tuic5",
+          "listen": "::",
+          "port": 9443,
+          "protocol": "tuic",
+          "settings": {
+            "version": 5,
+            "congestion_control": "bbr",
+            "auth_mode": "uuid",
+            "zero_rtt_handshake": false,
+            "clients": [
+              {
+                "id": "55112233-4455-6677-8899-aabbccddeeff",
+                "password": "55112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:5511223344556677",
+                "level": 0
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "tcp",
+            "security": "tls",
+            "tlsSettings": {
+              "alpn": [
+                "h3"
+              ],
+              "minVersion": "1.3",
+              "certificates": [
+                {
+                  "certificateFile": "/etc/onyx-panel-xray/tls/domain.crt",
+                  "keyFile": "/etc/onyx-panel-xray/tls/domain.key"
+                }
+              ]
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        }
+      ],
+      "outbounds": [
+        {
+          "tag": "direct",
+          "protocol": "freedom"
+        }
+      ],
+      "dns": {
+        "servers": [
+          "127.0.0.1"
+        ]
+      }
+    }
+  },
+  {
+    "name": "routing+warp+cascade",
+    "users": [
+      {
+        "id": "0011223344556677",
+        "name": "WEB",
+        "secret": "00000000000000000000000000000000",
+        "backend_port": 2399
+      },
+      {
+        "id": "1111223344556677",
+        "protocol": "web",
+        "secret": "11111111111111111111111111111111",
+        "backend_port": 2400,
+        "enabled": false
+      },
+      {
+        "id": "2211223344556677",
+        "protocol": "mtproto",
+        "secret": "22222222222222222222222222222222",
+        "backend_port": 3000
+      },
+      {
+        "id": "3311223344556677",
+        "protocol": "vless",
+        "secret": "33112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "4411223344556677",
+        "protocol": "hysteria",
+        "secret": "44112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "5511223344556677",
+        "protocol": "tuic",
+        "secret": "55112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "6611223344556677",
+        "protocol": "vless",
+        "secret": "66112233-4455-6677-8899-aabbccddeeff",
+        "enabled": false
+      }
+    ],
+    "config": {
+      "Path": "/vless-0123456789abcdef01234567",
+      "TLSReady": true,
+      "Routing": {
+        "block_torrents": true,
+        "direct_ips": [
+          "geoip:private"
+        ],
+        "direct_domains": [
+          "example.org"
+        ],
+        "ipv4_domains": [
+          "domain:example.net"
+        ]
+      },
+      "Warp": {
+        "private_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "users": [
+          "3311223344556677",
+          "5511223344556677"
+        ],
+        "reserved": [
+          1,
+          2,
+          3
+        ]
+      },
+      "Cascades": [
+        {
+          "id": "aa00112233445566",
+          "enabled": true,
+          "mode": "users",
+          "users": [
+            "3311223344556677",
+            "4411223344556677"
+          ],
+          "uuid": "11112233-4455-6677-8899-aabbccddeeff",
+          "address": "example.test",
+          "port": 443,
+          "network": "xhttp",
+          "security": "tls",
+          "stream": {
+            "xhttpSettings": {
+              "path": "/fixture"
+            }
+          }
+        },
+        {
+          "id": "bb00112233445566",
+          "enabled": true,
+          "mode": "all",
+          "users": [],
+          "uuid": "22112233-4455-6677-8899-aabbccddeeff",
+          "address": "other.example.test",
+          "port": 443,
+          "network": "tcp",
+          "security": "reality",
+          "flow": "xtls-rprx-vision",
+          "stream": {
+            "realitySettings": {
+              "serverName": "other.example.test",
+              "publicKey": "fixture"
+            }
+          }
+        }
+      ]
+    },
+    "previous": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "panel:old",
+          "secret": "fixture"
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "relay": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        },
+        {
+          "name": "panel:0011223344556677",
+          "secret": "00000000000000000000000000000000",
+          "backend": "127.0.0.1:2399",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "xray": {
+      "log": {
+        "loglevel": "warning"
+      },
+      "api": {
+        "tag": "api",
+        "listen": "127.0.0.1:10085",
+        "services": [
+          "StatsService"
+        ]
+      },
+      "stats": {},
+      "policy": {
+        "levels": {
+          "0": {
+            "statsUserUplink": true,
+            "statsUserDownlink": true
+          }
+        },
+        "system": {
+          "statsInboundUplink": true,
+          "statsInboundDownlink": true
+        }
+      },
+      "inbounds": [
+        {
+          "tag": "vless-xhttp",
+          "listen": "127.0.0.1",
+          "port": 10000,
+          "protocol": "vless",
+          "settings": {
+            "clients": [
+              {
+                "id": "33112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:3311223344556677",
+                "level": 0
+              }
+            ],
+            "decryption": "none"
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "none",
+            "xhttpSettings": {
+              "path": "/vless-0123456789abcdef01234567",
+              "mode": "auto"
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "hysteria2",
+          "listen": "0.0.0.0",
+          "port": 8443,
+          "protocol": "hysteria",
+          "settings": {
+            "version": 2,
+            "clients": [
+              {
+                "auth": "44112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:4411223344556677",
+                "level": 0
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "hysteria",
+            "security": "tls",
+            "tlsSettings": {
+              "alpn": [
+                "h3"
+              ],
+              "minVersion": "1.3",
+              "certificates": [
+                {
+                  "certificateFile": "/etc/onyx-panel-xray/tls/domain.crt",
+                  "keyFile": "/etc/onyx-panel-xray/tls/domain.key"
+                }
+              ]
+            },
+            "hysteriaSettings": {
+              "version": 2,
+              "udpIdleTimeout": 60
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "tuic5",
+          "listen": "0.0.0.0",
+          "port": 9443,
+          "protocol": "tuic",
+          "settings": {
+            "version": 5,
+            "congestion_control": "bbr",
+            "auth_mode": "uuid",
+            "zero_rtt_handshake": false,
+            "clients": [
+              {
+                "id": "55112233-4455-6677-8899-aabbccddeeff",
+                "password": "55112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:5511223344556677",
+                "level": 0
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "tcp",
+            "security": "tls",
+            "tlsSettings": {
+              "alpn": [
+                "h3"
+              ],
+              "minVersion": "1.3",
+              "certificates": [
+                {
+                  "certificateFile": "/etc/onyx-panel-xray/tls/domain.crt",
+                  "keyFile": "/etc/onyx-panel-xray/tls/domain.key"
+                }
+              ]
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        }
+      ],
+      "outbounds": [
+        {
+          "tag": "direct",
+          "protocol": "freedom"
+        },
+        {
+          "tag": "blocked",
+          "protocol": "blackhole"
+        },
+        {
+          "tag": "ipv4",
+          "protocol": "freedom",
+          "settings": {
+            "domainStrategy": "UseIPv4"
+          }
+        },
+        {
+          "tag": "warp",
+          "protocol": "wireguard",
+          "settings": {
+            "secretKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "address": [
+              "172.16.0.2"
+            ],
+            "peers": [
+              {
+                "publicKey": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+                "endpoint": "engage.cloudflareclient.com:2408"
+              }
+            ],
+            "mtu": 1280,
+            "reserved": [
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "tag": "cascade-aa00112233445566",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "example.test",
+                "port": 443,
+                "users": [
+                  {
+                    "id": "11112233-4455-6677-8899-aabbccddeeff",
+                    "encryption": "none",
+                    "level": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "tls",
+            "xhttpSettings": {
+              "path": "/fixture"
+            }
+          }
+        },
+        {
+          "tag": "cascade-bb00112233445566",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "other.example.test",
+                "port": 443,
+                "users": [
+                  {
+                    "id": "22112233-4455-6677-8899-aabbccddeeff",
+                    "encryption": "none",
+                    "level": 0,
+                    "flow": "xtls-rprx-vision"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "tcp",
+            "security": "reality",
+            "realitySettings": {
+              "serverName": "other.example.test",
+              "publicKey": "fixture"
+            }
+          }
+        }
+      ],
+      "routing": {
+        "rules": [
+          {
+            "type": "field",
+            "protocol": [
+              "bittorrent"
+            ],
+            "outboundTag": "blocked"
+          },
+          {
+            "type": "field",
+            "ip": [
+              "geoip:private"
+            ],
+            "outboundTag": "direct"
+          },
+          {
+            "type": "field",
+            "domain": [
+              "example.org"
+            ],
+            "outboundTag": "direct"
+          },
+          {
+            "type": "field",
+            "domain": [
+              "domain:example.net"
+            ],
+            "outboundTag": "ipv4"
+          },
+          {
+            "type": "field",
+            "user": [
+              "panel:3311223344556677",
+              "panel:5511223344556677"
+            ],
+            "outboundTag": "warp"
+          },
+          {
+            "type": "field",
+            "user": [
+              "panel:3311223344556677",
+              "panel:4411223344556677"
+            ],
+            "outboundTag": "cascade-aa00112233445566"
+          },
+          {
+            "type": "field",
+            "inboundTag": [
+              "vless-xhttp",
+              "hysteria2",
+              "tuic5"
+            ],
+            "outboundTag": "cascade-bb00112233445566"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "legacy leastPing bug",
+    "users": [
+      {
+        "id": "0011223344556677",
+        "name": "WEB",
+        "secret": "00000000000000000000000000000000",
+        "backend_port": 2399
+      },
+      {
+        "id": "1111223344556677",
+        "protocol": "web",
+        "secret": "11111111111111111111111111111111",
+        "backend_port": 2400,
+        "enabled": false
+      },
+      {
+        "id": "2211223344556677",
+        "protocol": "mtproto",
+        "secret": "22222222222222222222222222222222",
+        "backend_port": 3000
+      },
+      {
+        "id": "3311223344556677",
+        "protocol": "vless",
+        "secret": "33112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "4411223344556677",
+        "protocol": "hysteria",
+        "secret": "44112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "5511223344556677",
+        "protocol": "tuic",
+        "secret": "55112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "6611223344556677",
+        "protocol": "vless",
+        "secret": "66112233-4455-6677-8899-aabbccddeeff",
+        "enabled": false
+      }
+    ],
+    "config": {
+      "Path": "/vless-0123456789abcdef01234567",
+      "TLSReady": true,
+      "Bypass": {
+        "least_ping": true
+      },
+      "Cascades": [
+        {
+          "id": "aa00112233445566",
+          "enabled": true,
+          "mode": "users",
+          "users": [
+            "3311223344556677",
+            "4411223344556677"
+          ],
+          "uuid": "11112233-4455-6677-8899-aabbccddeeff",
+          "address": "example.test",
+          "port": 443,
+          "network": "xhttp",
+          "security": "tls",
+          "stream": {
+            "xhttpSettings": {
+              "path": "/fixture"
+            }
+          }
+        },
+        {
+          "id": "bb00112233445566",
+          "enabled": true,
+          "mode": "all",
+          "users": [],
+          "uuid": "22112233-4455-6677-8899-aabbccddeeff",
+          "address": "other.example.test",
+          "port": 443,
+          "network": "tcp",
+          "security": "reality",
+          "flow": "xtls-rprx-vision",
+          "stream": {
+            "realitySettings": {
+              "serverName": "other.example.test",
+              "publicKey": "fixture"
+            }
+          }
+        }
+      ]
+    },
+    "previous": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "panel:old",
+          "secret": "fixture"
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "relay": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        },
+        {
+          "name": "panel:0011223344556677",
+          "secret": "00000000000000000000000000000000",
+          "backend": "127.0.0.1:2399",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "error": "'balancers'"
+  },
+  {
+    "name": "fixed leastPing",
+    "users": [
+      {
+        "id": "0011223344556677",
+        "name": "WEB",
+        "secret": "00000000000000000000000000000000",
+        "backend_port": 2399
+      },
+      {
+        "id": "1111223344556677",
+        "protocol": "web",
+        "secret": "11111111111111111111111111111111",
+        "backend_port": 2400,
+        "enabled": false
+      },
+      {
+        "id": "2211223344556677",
+        "protocol": "mtproto",
+        "secret": "22222222222222222222222222222222",
+        "backend_port": 3000
+      },
+      {
+        "id": "3311223344556677",
+        "protocol": "vless",
+        "secret": "33112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "4411223344556677",
+        "protocol": "hysteria",
+        "secret": "44112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "5511223344556677",
+        "protocol": "tuic",
+        "secret": "55112233-4455-6677-8899-aabbccddeeff"
+      },
+      {
+        "id": "6611223344556677",
+        "protocol": "vless",
+        "secret": "66112233-4455-6677-8899-aabbccddeeff",
+        "enabled": false
+      }
+    ],
+    "config": {
+      "Path": "/vless-0123456789abcdef01234567",
+      "TLSReady": true,
+      "Bypass": {
+        "least_ping": true
+      },
+      "Cascades": [
+        {
+          "id": "aa00112233445566",
+          "enabled": true,
+          "mode": "users",
+          "users": [
+            "3311223344556677",
+            "4411223344556677"
+          ],
+          "uuid": "11112233-4455-6677-8899-aabbccddeeff",
+          "address": "example.test",
+          "port": 443,
+          "network": "xhttp",
+          "security": "tls",
+          "stream": {
+            "xhttpSettings": {
+              "path": "/fixture"
+            }
+          }
+        },
+        {
+          "id": "bb00112233445566",
+          "enabled": true,
+          "mode": "all",
+          "users": [],
+          "uuid": "22112233-4455-6677-8899-aabbccddeeff",
+          "address": "other.example.test",
+          "port": 443,
+          "network": "tcp",
+          "security": "reality",
+          "flow": "xtls-rprx-vision",
+          "stream": {
+            "realitySettings": {
+              "serverName": "other.example.test",
+              "publicKey": "fixture"
+            }
+          }
+        }
+      ]
+    },
+    "previous": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "panel:old",
+          "secret": "fixture"
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "relay": {
+      "profiles": [
+        {
+          "name": "default",
+          "secret": "33333333333333333333333333333333",
+          "backend": "127.0.0.1:2398",
+          "custom": {
+            "keep": 1
+          }
+        },
+        {
+          "name": "manual",
+          "secret": "44444444444444444444444444444444",
+          "carrier_mode": "https"
+        },
+        {
+          "name": "panel:0011223344556677",
+          "secret": "00000000000000000000000000000000",
+          "backend": "127.0.0.1:2399",
+          "carrier_mode": "https"
+        }
+      ]
+    },
+    "xray": {
+      "log": {
+        "loglevel": "warning"
+      },
+      "api": {
+        "tag": "api",
+        "listen": "127.0.0.1:10085",
+        "services": [
+          "StatsService"
+        ]
+      },
+      "stats": {},
+      "policy": {
+        "levels": {
+          "0": {
+            "statsUserUplink": true,
+            "statsUserDownlink": true
+          }
+        },
+        "system": {
+          "statsInboundUplink": true,
+          "statsInboundDownlink": true
+        }
+      },
+      "inbounds": [
+        {
+          "tag": "vless-xhttp",
+          "listen": "127.0.0.1",
+          "port": 10000,
+          "protocol": "vless",
+          "settings": {
+            "clients": [
+              {
+                "id": "33112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:3311223344556677",
+                "level": 0
+              }
+            ],
+            "decryption": "none"
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "none",
+            "xhttpSettings": {
+              "path": "/vless-0123456789abcdef01234567",
+              "mode": "auto"
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "hysteria2",
+          "listen": "0.0.0.0",
+          "port": 8443,
+          "protocol": "hysteria",
+          "settings": {
+            "version": 2,
+            "clients": [
+              {
+                "auth": "44112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:4411223344556677",
+                "level": 0
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "hysteria",
+            "security": "tls",
+            "tlsSettings": {
+              "alpn": [
+                "h3"
+              ],
+              "minVersion": "1.3",
+              "certificates": [
+                {
+                  "certificateFile": "/etc/onyx-panel-xray/tls/domain.crt",
+                  "keyFile": "/etc/onyx-panel-xray/tls/domain.key"
+                }
+              ]
+            },
+            "hysteriaSettings": {
+              "version": 2,
+              "udpIdleTimeout": 60
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        },
+        {
+          "tag": "tuic5",
+          "listen": "0.0.0.0",
+          "port": 9443,
+          "protocol": "tuic",
+          "settings": {
+            "version": 5,
+            "congestion_control": "bbr",
+            "auth_mode": "uuid",
+            "zero_rtt_handshake": false,
+            "clients": [
+              {
+                "id": "55112233-4455-6677-8899-aabbccddeeff",
+                "password": "55112233-4455-6677-8899-aabbccddeeff",
+                "email": "panel:5511223344556677",
+                "level": 0
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "tcp",
+            "security": "tls",
+            "tlsSettings": {
+              "alpn": [
+                "h3"
+              ],
+              "minVersion": "1.3",
+              "certificates": [
+                {
+                  "certificateFile": "/etc/onyx-panel-xray/tls/domain.crt",
+                  "keyFile": "/etc/onyx-panel-xray/tls/domain.key"
+                }
+              ]
+            }
+          },
+          "sniffing": {
+            "enabled": true,
+            "destOverride": [
+              "http",
+              "tls",
+              "quic"
+            ],
+            "routeOnly": true
+          }
+        }
+      ],
+      "outbounds": [
+        {
+          "tag": "direct",
+          "protocol": "freedom"
+        },
+        {
+          "tag": "cascade-aa00112233445566",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "example.test",
+                "port": 443,
+                "users": [
+                  {
+                    "id": "11112233-4455-6677-8899-aabbccddeeff",
+                    "encryption": "none",
+                    "level": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "xhttp",
+            "security": "tls",
+            "xhttpSettings": {
+              "path": "/fixture"
+            }
+          }
+        },
+        {
+          "tag": "cascade-bb00112233445566",
+          "protocol": "vless",
+          "settings": {
+            "vnext": [
+              {
+                "address": "other.example.test",
+                "port": 443,
+                "users": [
+                  {
+                    "id": "22112233-4455-6677-8899-aabbccddeeff",
+                    "encryption": "none",
+                    "level": 0,
+                    "flow": "xtls-rprx-vision"
+                  }
+                ]
+              }
+            ]
+          },
+          "streamSettings": {
+            "network": "tcp",
+            "security": "reality",
+            "realitySettings": {
+              "serverName": "other.example.test",
+              "publicKey": "fixture"
+            }
+          }
+        }
+      ],
+      "routing": {
+        "rules": [
+          {
+            "type": "field",
+            "user": [
+              "panel:3311223344556677",
+              "panel:4411223344556677"
+            ],
+            "outboundTag": "cascade-aa00112233445566"
+          },
+          {
+            "type": "field",
+            "inboundTag": [
+              "vless-xhttp",
+              "hysteria2",
+              "tuic5"
+            ],
+            "balancerTag": "cascade-pool"
+          }
+        ],
+        "balancers": [
+          {
+            "tag": "cascade-pool",
+            "selector": {
+              "tag": [
+                "cascade-"
+              ]
+            },
+            "strategy": {
+              "type": "leastPing"
+            }
+          }
+        ]
+      },
+      "observatory": {
+        "subject": [
+          "outbound:cascade-aa00112233445566",
+          "outbound:cascade-bb00112233445566"
+        ],
+        "enable": true,
+        "probeURL": "http://www.gstatic.com/generate_204",
+        "probeInterval": "60s"
+      }
+    }
+  }
+]

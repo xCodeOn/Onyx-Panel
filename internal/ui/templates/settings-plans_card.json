@@ -1,0 +1,14 @@
+[
+  "card_expand()",
+  "plan_rows",
+  "PANEL_PATH",
+  "token",
+  "PANEL_PATH",
+  "token",
+  "'checked' if trial_cfg.get('enabled') else ''",
+  "int(trial_cfg.get('days', 3))",
+  "int(trial_cfg.get('max_devices', 1))",
+  "promo_rows",
+  "PANEL_PATH",
+  "token"
+]

@@ -1,0 +1,22 @@
+[
+  "icon('refresh')",
+  "banner",
+  "ip_editor",
+  "domain_editor",
+  "ipv4_editor",
+  "esc(warp_pill)",
+  "warp_status",
+  "warp_buttons",
+  "'включён · порт ' + str(reality_port) if reality_on else 'выключен'",
+  "'Маска: ' + esc(reality_dest) + ' · Reality-ссылки добавлены в подписки vless-клиентов.' if reality_on else 'Укажите порт и сайт-маску из белого списка оператора, затем включите. Ссылки появятся в подписках автоматически.'",
+  "reality_port",
+  "esc(reality_dest)",
+  "'primary' if not reality_on else ''",
+  "icon('warp' if False else 'shield') if False else ''",
+  "'Включить' if not reality_on else 'Включить заново (новые ключи)'",
+  "'<button type=\"button\" data-reality-action=\"selftest\">Проверить подключение</button>' if reality_on else ''",
+  "'<button type=\"button\" class=\"danger\" data-reality-action=\"disable\">Отключить</button>' if reality_on else ''",
+  "str(torrents_enabled).lower()",
+  "'Выключить блокировку торрентов' if torrents_enabled else 'Включить блокировку торрентов'",
+  "ROUTING_JS.replace('@@PATH@@', json.dumps(path)).replace('@@CSRF@@', json.dumps(csrf))"
+]

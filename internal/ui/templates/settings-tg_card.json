@@ -1,0 +1,20 @@
+[
+  "'on' if tg_cfg.get('token') and tg_cfg.get('chat') else ''",
+  "'подключено' if tg_cfg.get('token') and tg_cfg.get('chat') else 'не настроено'",
+  "card_expand()",
+  "PANEL_PATH",
+  "token",
+  "esc(tg_cfg.get('token'))",
+  "esc(tg_cfg.get('chat'))",
+  "event_checks",
+  "'checked' if tg_cfg.get('quiet', {}).get('enabled') else ''",
+  "int(tg_cfg.get('quiet', {}).get('from', 23))",
+  "int(tg_cfg.get('quiet', {}).get('to', 7))",
+  "esc(backup_status)",
+  "PANEL_PATH",
+  "token",
+  "'selected' if backups_cfg.get('mode', 'off') == 'off' else ''",
+  "'selected' if backups_cfg.get('mode') == 'telegram' else ''",
+  "hour_options",
+  "int(backups_cfg.get('keep', 7))"
+]

@@ -1,0 +1,136 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f2028"><title>Вход · Onyx Panel</title><link rel="preload" href="/panel-test-1234/__font/dashboard-sans-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/panel-test-1234/__font/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" type="image/png" href="/panel-test-1234/__favicon"><link rel="manifest" href="/panel-test-1234/__/manifest.webmanifest"><link rel="apple-touch-icon" href="/panel-test-1234/__favicon"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Onyx Panel"><link rel="stylesheet" href="/panel-test-1234/__static/app.css?v=3.1.5"><style>
+.login-step{animation:login-fade-in .3s ease}
+.login-step[hidden]{display:none!important}
+@keyframes login-fade-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.login-otp-cells{display:flex;gap:9px;justify-content:center;margin:18px 0 4px}
+.login-otp-cells input{width:44px;height:54px;padding:0;text-align:center;font:600 22px/1 var(--font-mono);border:1px solid var(--line);border-radius:12px;background:var(--input);color:var(--text);transition:border-color .15s,box-shadow .15s}
+.login-otp-cells input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.login-otp-cells input.filled{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--input))}
+.login-otp-cells input.error-shake{animation:login-shake .4s;border-color:var(--red)}
+@keyframes login-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.login-step-title{font-size:13px;color:var(--muted);text-align:center;margin-bottom:2px}
+.login-back{display:block;margin:14px auto 0;font-size:11px;background:transparent;border-color:transparent;color:var(--muted);cursor:pointer}
+.login-back:hover{color:var(--accent)}
+@media(max-width:480px){.login-otp-cells{gap:6px}.login-otp-cells input{width:38px;height:48px;font-size:19px}}
+.login-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}
+.login-modal.show{opacity:1;visibility:visible}
+.login-modal-card{display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 40px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 24px 70px rgba(0,0,0,.5);transform:scale(.9);transform-origin:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.login-modal.show .login-modal-card{transform:scale(1)}
+.login-modal-title{font-size:17px;font-weight:600;margin:0}
+.login-modal-text{font-size:13px;color:var(--muted);margin:0;text-align:center;max-width:260px}
+.login-card{position:relative}
+.granny{position:absolute;bottom:calc(100% - 26px);right:14px;width:132px;height:132px;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.55));transform-origin:50% 100%;animation:granny-sway 7s cubic-bezier(.32,.72,0,1) infinite}
+@keyframes granny-sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.granny-words{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:visible}
+.granny-word{position:absolute;max-width:none;white-space:nowrap;background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:10px 13px;font-size:13px;font-weight:600;line-height:1.45;box-shadow:var(--shadow);opacity:0;transform:translateY(8px) scale(.94);transition:opacity .25s,transform .25s}
+.granny-word.show{opacity:1;transform:translateY(0) scale(1)}
+.granny-word.fly{transition:transform 2.1s cubic-bezier(.45,0,.9,.35),opacity 2.1s ease;transform:translateY(-130vh) scale(.92) rotate(-3deg);opacity:0}
+.granny-word .caret{display:inline-block;width:2px;height:13px;background:var(--accent);margin-left:2px;vertical-align:-2px;animation:caret-blink .7s steps(1) infinite}
+@keyframes caret-blink{50%{opacity:0}}
+</style></head><body class="login-page"><main class="login-card"><img class="granny" src="/panel-test-1234/__granny?v=3.1.5" alt="" aria-hidden="true"><div class="granny-words" id="grannyWords" aria-hidden="true"></div><div class="login-logo"><span><img src="/panel-test-1234/__logo" alt="Onyx Panel" width="30" height="30"></span></div><h1>Вход в панель</h1><p>Управление подключениями и нодами</p><form id="loginForm" method="post" action="/panel-test-1234/login"><div class="login-step" id="loginStep1"><label for="loginName">Логин</label><input id="loginName" name="user" autocomplete="username" required autofocus><label for="loginPassword">Пароль</label><input id="loginPassword" type="password" name="password" autocomplete="current-password" required><button type="submit" class="primary" id="loginSubmit">Продолжить</button></div><div class="login-step" id="loginStep2" hidden><p class="login-step-title">Код двухфакторной аутентификации</p><div class="login-otp-cells" id="loginOtpCells"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Цифра 1"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Цифра 2"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Цифра 3"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Цифра 4"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Цифра 5"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Цифра 6"></div><input type="hidden" name="code" id="loginCode" autocomplete="one-time-code"><button type="submit" class="primary" id="loginVerify">Войти</button><button type="button" class="login-back" id="loginBack">← Назад</button></div></form><small class="login-version">ONYX PANEL · 3.1.5</small></main>
+<div id="loginModal" class="login-modal" aria-hidden="true"><div class="login-modal-card" id="loginModalCard"><div class="move-ring spin" id="loginModalRing"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" cx="28" cy="28" r="24"/></svg><b id="loginModalMark">…</b></div><h3 id="loginModalTitle" class="login-modal-title">Входим…</h3><p id="loginModalText" class="login-modal-text">Проверяем данные</p></div></div>
+<script src="/panel-test-1234/__static/app.js?v=3.1.5"></script>
+<script>(()=>{
+const TOTP=true;
+const form=document.getElementById('loginForm'),step1=document.getElementById('loginStep1'),step2=document.getElementById('loginStep2');
+const userField=document.getElementById('loginName'),passField=document.getElementById('loginPassword'),codeField=document.getElementById('loginCode');
+const submitBtn=document.getElementById('loginSubmit'),verifyBtn=document.getElementById('loginVerify'),backBtn=document.getElementById('loginBack');
+// Бабка-страж пароля: болтает сама и чаще при вводе; слова печатаются изо рта и улетают вверх.
+const GRANNY_MEMES=["Нахер не нужон ваш интернет","РКН всё равно тебя заблокирует","Внучек, ты чо творишь","Я в эти компутеры не шарю","Пароль-то хоть восемь знаков?","Пошли гулять, пока не заблокировали","Опять сидишь в своём инторнете","А в моё время модемы пищали","Тебя мама звала чай пить"];
+const grannyBox=document.getElementById('grannyWords');
+let grannyI=0,grannyBusy=false;
+function grannySpeak(text){
+  if(grannyBusy)return; grannyBusy=true;
+  const w=document.createElement('div'); w.className='granny-word';
+  w.style.right='132px'; w.style.bottom='calc(100% + 46px)';
+  const caret=document.createElement('span'); caret.className='caret';
+  w.appendChild(caret); grannyBox.appendChild(w);
+  requestAnimationFrame(()=>w.classList.add('show'));
+  let c=0;
+  const iv=setInterval(()=>{
+    w.insertBefore(document.createTextNode(text[c]), caret);
+    if(++c>=text.length){clearInterval(iv);caret.remove();
+      setTimeout(()=>{w.classList.add('fly');setTimeout(()=>{w.remove();grannyBusy=false},2150)},1500);}
+  },52);
+}
+function grannyNext(){grannySpeak(GRANNY_MEMES[grannyI++ % GRANNY_MEMES.length]);}
+setTimeout(grannyNext,900);
+setInterval(()=>{ if(!grannyBusy) grannyNext(); },3800);
+if(typeof passField!=='undefined'&&passField)passField.addEventListener('input',()=>{ if(!grannyBusy) grannyNext(); });
+const cells=document.querySelectorAll('#loginOtpCells input');
+let inOtp=false;
+function showStep(n){if(n===2){step1.hidden=true;step2.hidden=false;inOtp=true;cells[0].focus()}else{step2.hidden=true;step1.hidden=false;inOtp=false;cells.forEach(c=>{c.value='';c.classList.remove('filled','error-shake')});codeField.value='';passField.focus()}}
+cells.forEach((cell,i)=>{{
+  cell.addEventListener('input',()=>{{
+    cell.value=cell.value.replace(/\D/g,'').slice(0,1);
+    if(cell.value){{cell.classList.add('filled');if(i<cells.length-1)cells[i+1].focus()}}else cell.classList.remove('filled');
+    codeField.value=Array.from(cells).map(c=>c.value).join('');
+    if(codeField.value.length===6)form.requestSubmit(form.querySelector('#loginVerify'));
+  }});
+  cell.addEventListener('keydown',e=>{{
+    if(e.key==='Backspace'&&!cell.value&&i>0){{cells[i-1].focus();cells[i-1].value='';cells[i-1].classList.remove('filled');codeField.value=Array.from(cells).map(c=>c.value).join('')}}
+    if(e.key==='ArrowLeft'&&i>0)cells[i-1].focus();
+    if(e.key==='ArrowRight'&&i<cells.length-1)cells[i+1].focus();
+  }});
+  cell.addEventListener('paste',e=>{{
+    e.preventDefault();const digits=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,cells.length);
+    digits.split('').forEach((d,j)=>{{if(j<cells.length){{cells[j].value=d;cells[j].classList.add('filled')}}}});
+    codeField.value=Array.from(cells).map(c=>c.value).join('');
+    if(codeField.value.length===6)form.requestSubmit(verifyBtn);
+    else if(digits.length<cells.length)cells[Math.min(digits.length,cells.length-1)].focus();
+  }});
+}});
+backBtn.addEventListener('click',()=>showStep(1));
+form.addEventListener('submit',async e=>{
+  e.preventDefault();e.stopImmediatePropagation();
+  if(TOTP&&!inOtp){
+    if(!userField.value.trim()||!passField.value)return;
+    showStep(2);return;
+  }
+  if(TOTP&&inOtp&&codeField.value.length!==6){
+    cells.forEach(c=>c.classList.add('error-shake'));
+    if(window.onyxToast)onyxToast('Введите 6 цифр кода','err');
+    setTimeout(()=>cells.forEach(c=>c.classList.remove('error-shake')),400);
+    return;
+  }
+  const btn=inOtp?verifyBtn:submitBtn;const oldText=btn.textContent;btn.disabled=true;btn.textContent='Входим…';
+  const modal=document.getElementById('loginModal'),modalCard=document.getElementById('loginModalCard'),modalRing=document.getElementById('loginModalRing'),modalMark=document.getElementById('loginModalMark'),modalTitle=document.getElementById('loginModalTitle'),modalText=document.getElementById('loginModalText');
+  function showModal(state,title,text){
+    modalCard.classList.remove('upd-done','upd-err');
+    modalRing.classList.remove('spin');
+    void modalRing.offsetWidth;
+    if(state==='success'){modalCard.classList.add('upd-done');modalMark.textContent='✓';}
+    else if(state==='error'){modalCard.classList.add('upd-err');modalMark.textContent='!';}
+    else{modalRing.classList.add('spin');modalMark.textContent='…';}
+    modalTitle.textContent=title;modalText.textContent=text;
+    void modal.offsetWidth;
+    modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+    requestAnimationFrame(()=>modal.classList.add('show'));
+  }
+  function hideModal(){
+    modal.classList.remove('show');modal.setAttribute('aria-hidden','true');
+    setTimeout(()=>{modalCard.classList.remove('upd-done','upd-err');modalRing.classList.add('spin');modalMark.textContent='…';modalTitle.textContent='Входим…';modalText.textContent='Проверяем данные';},300);
+  }
+  try{
+    showModal('spin','Входим…','Проверяем данные');
+    const r=await fetch(form.action,{method:'POST',headers:{'X-Onyx-Async':'1'},body:new URLSearchParams(new FormData(form))});
+    let d;try{d=await r.json()}catch(err){throw new Error('Панель вернула некорректный ответ.')}
+    if(!r.ok||!d.ok)throw Object.assign(new Error(d.message||'Ошибка входа'),{field:d.field||''});
+    showModal('success','Вход выполнен','Перенаправляем в панель…');
+    setTimeout(()=>{location.href=d.redirect||('/panel-test-1234'+'/dashboard')},900);
+  }catch(err){
+    showModal('error','Ошибка входа',err.message||'Проверьте логин и пароль');
+    btn.disabled=false;btn.textContent=oldText;
+    setTimeout(()=>{hideModal();
+    if(err.field==='code'&&TOTP){
+      cells.forEach(c=>{c.value='';c.classList.remove('filled');c.classList.add('error-shake')});
+      codeField.value='';setTimeout(()=>{cells.forEach(c=>c.classList.remove('error-shake'));cells[0].focus()},400);
+    }else if(err.field==='password'){
+      if(TOTP&&inOtp)showStep(1);
+      passField.focus();passField.select();
+    }
+    },1400);
+  }
+},true);
+})();
+</script></body></html>

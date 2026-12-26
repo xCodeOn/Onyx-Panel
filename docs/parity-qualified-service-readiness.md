@@ -1,0 +1,11 @@
+# Read-only qualified startup readiness
+
+`BuildQualifiedApplication` publishes the native runtime bundle only after recovered controllers pass `VerifyQualifiedServiceReadiness`. The check never starts/restarts services, changes files, contacts a public network, or treats absent optional services as an error merely because the package supports them.
+
+Mandatory base: Caddy, the tproxy relay, primary MTProxy. Their real loaded/active systemd state and invocation IDs are sampled before/after repeated stability checks; TCP 443, 2398, 8080, 8081 and 8888 must be present in the local kernel inventory. The relay's typed check independently verifies the two exact loopback-bound listeners.
+
+Enabled direct profiles require their own service, backend and stats port; enabled AWG profiles require their own unit/UDP port, their canonical interface and expected MTU. Enabled OpenFlux profiles require only their actual service state (the check cannot independently guarantee Internet document transport). Disabled profiles do not force a service to run. Xray and TUIC require their actual non-empty rendered inbound set, with corresponding enabled VLESS/Hysteria2/TUIC profiles; Xray TCP/UDP protocol listeners, TUIC UDP listeners and their accounting endpoints (10085 and 10086 respectively) must be present. Empty/absent optional renderer files do not force core services when no matching profile is enabled. Unbound requires its own local DNS health only when enabled by the trusted marker.
+
+The local socket inventory is observational, not proof of process ownership or application-protocol transit; the per-service invocation stability and exact relay/AWG checks are independent controls. The check is bounded by an overall 25-second context and 12 concurrent read-only systemd inspection workers. No live systemd, physical network, VPN, or resolver execution was run in these tests. Production qualification remains independently gated.
+
+Fixture checks: optional dormant engines, enabled mixed protocol/profile selection, disabled profile exclusion, missing enabled inbounds, active/inactive services, changing service generation, missing local listener, failed relay, enabled/disabled/failing resolver and failed AWG observation. Existing signed update/readiness tests remain distinct.

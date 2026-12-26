@@ -1,0 +1,16 @@
+[
+  "card_expand()",
+  "PANEL_PATH",
+  "token",
+  "'selected' if bypass_cfg['fragment'] == 'off' else ''",
+  "'selected' if bypass_cfg['fragment'] == 'light' else ''",
+  "'selected' if bypass_cfg['fragment'] == 'strong' else ''",
+  "esc(fp_pool)",
+  "esc(hop_ports)",
+  "'checked' if bypass_cfg['fp_rotation'] else ''",
+  "'checked' if bypass_cfg['least_ping'] else ''",
+  "'checked' if bypass_cfg['ipv6'] else ''",
+  "'checked' if bypass_cfg['honeypot'] else ''",
+  "'checked' if unbound_on else ''",
+  "censor_rows"
+]

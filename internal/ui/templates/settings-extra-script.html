@@ -1,0 +1,78 @@
+<script>
+(()=>{const PATH="/ZZONYXPATHzz",CSRF="ZZONYXCSRFzz";
+const post=async(url,data)=>{const r=await fetch(url,{method:"POST",headers:{"X-Onyx-Async":"1"},body:new URLSearchParams(data)});
+if(r.redirected)throw new Error("Сессия завершена. Войдите заново.");
+let res;try{res=await r.json()}catch(e){throw new Error("Панель вернула некорректный ответ.")}
+if(!r.ok||!res.ok)throw new Error(res.message||"Операция не выполнена.");return res};
+const bind=(formId,statusId,after)=>{const f=document.getElementById(formId),s=document.getElementById(statusId);if(!f)return;
+f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector("button[type=submit]"),label=b.textContent;b.disabled=true;
+s.className="panel-setting-status";s.textContent="Применяю…";
+try{const fd=new FormData(f),payload={};fd.forEach((v,k)=>payload[k]=v);
+const res=await post(f.getAttribute("action"),payload);s.className="panel-setting-status ok";s.textContent=res.message||"Готово.";if(window.onyxToast)onyxToast(res.message||"Сохранено.");if(after)after(res)}
+catch(err){s.className="panel-setting-status err";s.textContent=err.message;if(window.onyxToast)onyxToast(err.message,"err")}
+finally{b.disabled=false;b.textContent=label}})};
+bind("alertsForm","alertsStatus");bind("cloudForm","cloudStatus");bind("gdriveForm","gdriveStatus",res=>{if(res.redirect)location.href=res.redirect});bind("fwForm","fwStatus",()=>setTimeout(()=>location.reload(),900));
+bind("yandexForm","yandexStatus",()=>setTimeout(()=>location.reload(),900));bind("mailruForm","mailruStatus",()=>setTimeout(()=>location.reload(),900));
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-cloud-disconnect]");if(!b)return;
+if(!(await onyxConfirm("Отключить это хранилище? Сохранённые ключи будут удалены.",{danger:true,ok:"Отключить"})))return;
+b.disabled=true;try{await post(PATH+"/"+b.dataset.cloudDisconnect+"-disconnect",{csrf:CSRF});if(window.onyxToast)onyxToast("Отключено.");setTimeout(()=>location.reload(),700)}
+catch(err){if(window.onyxToast)onyxToast(err.message,"err");b.disabled=false}});
+document.addEventListener("click",e=>{const t=e.target.closest(".card-expand");if(!t)return;const c=t.closest(".card");if(!c)return;
+const open=c.classList.toggle("open");t.setAttribute("aria-expanded",open?"true":"false");t.title=t.ariaLabel=open?"Свернуть карточку":"Развернуть карточку"});
+const backupNow=document.getElementById("backupNow"),backupModal=document.getElementById("backupModal");
+if(backupNow&&backupModal){
+const stepsBox=document.getElementById("backupSteps"),bar=document.getElementById("backupProgressBar"),progress=document.getElementById("backupProgress"),
+summary=document.getElementById("backupSummary"),doneBtn=document.getElementById("backupModalDone"),closeBtn=document.getElementById("backupModalClose");
+const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+" МБ":b>=1024?(b/1024).toFixed(1)+" КБ":b+" Б";
+let rows={};
+const row=(id,label,kind)=>{const li=document.createElement("li");li.className="backup-step pending";li.dataset.step=id;
+li.innerHTML="<span class=backup-mark></span><span class=backup-step-info><b>"+label+"</b><small></small></span>";
+li.dataset.kind=kind||"step";stepsBox.append(li);rows[id]=li;return li};
+const mark=(li,state,text)=>{if(!li)return;li.classList.remove("pending","active","done","fail");li.classList.add(state);
+li.querySelector(".backup-mark").innerHTML=state==="active"?"<span class=ring></span>":(state==="done"?"✓":"!");
+if(text!==undefined)li.querySelector("small").textContent=text};
+const advance=n=>{const total=stepsBox.children.length;const done=[...stepsBox.children].filter(li=>li.classList.contains("done")||li.classList.contains("fail")).length;
+bar.style.width=total?Math.round(done/total*100)+"%":"0%"};
+const finish=(ok,text)=>{summary.hidden=false;summary.className="backup-summary "+(ok?"ok":"err");summary.textContent=text;
+progress.classList.toggle("err",!ok);doneBtn.hidden=false;closeBtn.hidden=false;
+if(window.onyxToast)onyxToast(text,ok?"":"err")};
+backupModal.addEventListener("close",()=>{stepsBox.innerHTML="";rows={};bar.style.width="0%";progress.classList.remove("err");summary.hidden=true;doneBtn.hidden=true;closeBtn.hidden=true;backupNow.disabled=false});
+doneBtn.addEventListener("click",()=>backupModal.close());
+closeBtn.addEventListener("click",()=>backupModal.close());
+backupNow.addEventListener("click",async()=>{backupNow.disabled=true;
+stepsBox.innerHTML="";rows={};bar.style.width="0%";progress.classList.remove("err");summary.hidden=true;doneBtn.hidden=true;closeBtn.hidden=true;
+const sBuild=row("build","Собираю архив настроек"),sLocal=row("local","Сохраняю копию на сервере");
+try{backupModal.showModal()}catch(e){}
+const step=li=>{mark(li,"active");return li};
+try{
+step(sBuild);let build;try{build=await post(PATH+"/backup-now",{csrf:CSRF,stage:"build"})}
+catch(e){mark(sBuild,"fail",e.message);advance();return finish(false,"Копия не создана: "+e.message)}
+mark(sBuild,"done","Архив "+build.name+" · "+fmt(build.size));advance();
+step(sLocal);try{await post(PATH+"/backup-now",{csrf:CSRF,stage:"local",job:build.job})}
+catch(e){mark(sLocal,"fail",e.message);advance();return finish(false,"Локальная копия не сохранена: "+e.message)}
+mark(sLocal,"done","Лежит в /var/lib/onyx-panel/backups · "+fmt(build.size));advance();
+const targets=Array.isArray(build.targets)?build.targets:[];let failed=0;
+for(const t of targets){const li=row("cloud-"+t.key,"Загружаю в "+t.label);step(li);
+try{const r=await post(PATH+"/backup-now",{csrf:CSRF,stage:"cloud",job:build.job,target:t.key});mark(li,"done",r.message||"Загружено")}
+catch(e){mark(li,"fail",e.message);failed++}
+advance()}
+step(row("finish","Финализирую…"));let fin;
+try{fin=await post(PATH+"/backup-now",{csrf:CSRF,stage:"finish",job:build.job})}
+catch(e){mark(rows["finish"],"fail",e.message);advance();return finish(false,e.message)}
+mark(rows["finish"],"done",failed?"Часть облаков не приняла копию":"Копия зафиксирована");advance();
+finish(!failed,(failed?targets.length-failed+" из "+targets.length+" облаков приняли копию. ":"")+((fin&&fin.message)||"Готово."))}
+catch(e){finish(false,e.message)}});
+}
+const auditFilter=document.getElementById("auditFilter"),auditRows=document.getElementById("auditRows");
+let auditSnapshot=auditRows?[...auditRows.querySelectorAll("tr[data-audit-action]")].map(tr=>tr.cloneNode(true)):[];
+function renderAudit(){if(!auditRows||!auditFilter)return;
+const selected=auditFilter.value,rows=auditSnapshot.filter(tr=>!selected||tr.dataset.auditAction===selected);
+auditRows.replaceChildren(...rows.map(tr=>tr.cloneNode(true)));
+if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");
+td.colSpan=3;td.className="muted";td.textContent="Действий пока не было";tr.append(td);auditRows.append(tr)}}
+if(auditFilter&&auditRows)auditFilter.addEventListener("change",renderAudit);
+const auditClear=document.getElementById("auditClear");
+if(auditClear)auditClear.addEventListener("click",async()=>{if(!(await onyxConfirm("Очистить весь журнал действий? История пропадёт безвозвратно.",{danger:true,ok:"Очистить"})))return;
+try{await post(PATH+"/audit-clear",{csrf:CSRF});auditSnapshot=[];if(auditFilter){auditFilter.value="";auditFilter.dispatchEvent(new Event("change",{bubbles:true}))}if(window.onyxToast)onyxToast("Журнал очищен.")}catch(e){if(window.onyxToast)onyxToast(e.message,"err")}});
+})();
+</script>

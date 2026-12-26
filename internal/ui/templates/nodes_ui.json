@@ -1,0 +1,23 @@
+[
+  "total_locations",
+  "loc_word",
+  "local_flag",
+  "esc(local_city)",
+  "esc(local_country)",
+  "esc(path)",
+  "esc(csrf)",
+  "esc(local.get('country_name', 'Сервер'))",
+  "country_options",
+  "esc(local.get('name', 'Основная локация'))",
+  "icon('link')",
+  "esc(connection_token)",
+  "esc(connection_token)",
+  "icon('copy')",
+  "icon('nodes')",
+  "esc(path)",
+  "esc(csrf)",
+  "len(nodes)",
+  "''.join(cards) if cards else empty",
+  "node_add_script(path)",
+  "node_state_script(path)"
+]

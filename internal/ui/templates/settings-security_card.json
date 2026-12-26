@@ -1,0 +1,17 @@
+[
+  "'on' if totp_cfg.get('enabled') else ''",
+  "'включена' if totp_cfg.get('enabled') else 'выключена'",
+  "card_expand()",
+  "totp_status",
+  "'Настроить заново' if totp_cfg.get('enabled') else 'Включить 2FA'",
+  "f'<button type=\"button\" class=\"btn danger\" id=\"totpDisableBtn\">Выключить 2FA</button>' if totp_cfg.get('enabled') else ''",
+  "PANEL_PATH",
+  "token",
+  "esc(observer.get('user', ''))",
+  "'Оставить текущий' if observer.get('hash') else 'Минимум 3 символа'",
+  "panel_url",
+  "api_rows or '<p class=\"muted\" style=\"font-size:12px;margin:6px 0\">Ключей пока нет.</p>'",
+  "PANEL_PATH",
+  "token",
+  "login_rows"
+]

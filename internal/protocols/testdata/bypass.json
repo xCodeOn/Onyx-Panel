@@ -1,0 +1,93 @@
+{
+  "state": {
+    "fragment": "strong",
+    "fp_rotation": true,
+    "fp_pool": [
+      "chrome",
+      "safari",
+      "firefox",
+      "safari"
+    ],
+    "least_ping": true,
+    "hopping_ports": [
+      3001,
+      3000,
+      3001,
+      443,
+      52000
+    ]
+  },
+  "normalized": {
+    "fragment": "strong",
+    "fp_rotation": true,
+    "fp_pool": [
+      "chrome",
+      "safari",
+      "firefox"
+    ],
+    "least_ping": true,
+    "hopping_ports": [
+      3000,
+      3001
+    ],
+    "honeypot": false,
+    "ipv6": false
+  },
+  "fingerprint": "safari",
+  "now": 1700000000,
+  "location": {
+    "country_code": "DE",
+    "country_name": "Германия",
+    "name": "Франкфурт"
+  },
+  "location_prefix": "🇩🇪 Германия · Франкфурт",
+  "form_cases": [
+    {
+      "form": {
+        "fragment": "light",
+        "fp_pool": "edge,random,edge",
+        "hopping_ports": "3004,3005",
+        "ipv6": true
+      },
+      "output": {
+        "fragment": "light",
+        "fp_rotation": true,
+        "fp_pool": [
+          "edge",
+          "random"
+        ],
+        "least_ping": true,
+        "hopping_ports": [
+          3004,
+          3005
+        ],
+        "honeypot": false,
+        "ipv6": true
+      }
+    },
+    {
+      "form": {
+        "fragment": "bad"
+      },
+      "error": "Неизвестный уровень фрагментации: bad"
+    },
+    {
+      "form": {
+        "fp_pool": "not-a-browser"
+      },
+      "error": "Неизвестный TLS-отпечаток: not-a-browser"
+    },
+    {
+      "form": {
+        "hopping_ports": "3001,3001"
+      },
+      "error": "Порты hopping не должны повторяться."
+    },
+    {
+      "form": {
+        "hopping_ports": "443"
+      },
+      "error": "Порт hopping должен быть в диапазоне 1024-65535."
+    }
+  ]
+}

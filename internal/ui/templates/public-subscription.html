@@ -1,0 +1,51 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>ZZONYXNAMEzz</title><style>
+:root{--bg:#0e1214;--surface:#161c1f;--surface-soft:#1c2427;--ink:#edf2f1;--ink-soft:#c8d2d0;--muted:#8b9796;--faint:#5c6866;--line:#252e2d;--line-soft:#1f2827;--accent:#2dd4bf;--accent-soft:rgba(45,212,191,.13);--accent-ink:#5eead4;--ok:#34d399;--ok-soft:rgba(52,211,153,.13);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.13);--err:#f87171;--r-lg:26px;--r-md:18px;--r-sm:12px;--shadow-1:0 1px 2px rgba(0,0,0,.35),0 10px 30px -12px rgba(0,0,0,.5);--shadow-2:0 2px 6px rgba(0,0,0,.4),0 24px 60px -20px rgba(0,0,0,.65);--shadow-accent:0 8px 28px -8px rgba(45,212,191,.5);--ease-spring:cubic-bezier(.32,.72,0,1);--font-mono:ui-monospace,"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.55 "Manrope","Segoe UI",system-ui,sans-serif;display:flex;justify-content:center;padding:34px 18px 60px;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.028) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(to bottom,black,transparent 60%);-webkit-mask-image:linear-gradient(to bottom,black,transparent 60%)}
+body:after{content:"";position:fixed;inset:-20% -10%;pointer-events:none;background:radial-gradient(38rem 38rem at 18% 22%,rgba(45,212,191,.075),transparent 65%),radial-gradient(34rem 34rem at 84% 78%,rgba(45,212,191,.055),transparent 65%),radial-gradient(26rem 26rem at 62% 12%,rgba(148,130,220,.05),transparent 65%);animation:onyx-drift 46s var(--ease-spring) infinite alternate}
+@keyframes onyx-drift{from{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(2.5%,-1.5%,0) scale(1.04)}to{transform:translate3d(-2%,2%,0) scale(1.02)}}
+.wrap{width:min(660px,100%);position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:26px}.brand img{width:38px;height:38px;border-radius:12px;background:#0c0a09;padding:5px}.brand b{font-size:13px;letter-spacing:.04em}.brand small{display:block;font:10px/1.6 var(--font-mono);color:var(--muted);letter-spacing:.14em}
+h1{font-size:30px;line-height:1.05;letter-spacing:-.03em;margin-bottom:8px;font-weight:600}
+.sub{color:var(--muted);font-size:14px;margin-bottom:26px}
+.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r-lg);padding:24px;margin-bottom:16px;box-shadow:var(--shadow-1)}
+.card h2{font-size:17px;margin-bottom:4px;letter-spacing:-.015em}.card>p{color:var(--muted);font-size:12.5px}
+.metrics{display:flex;gap:26px;flex-wrap:wrap;margin:16px 0 4px}.metrics div span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px;font-weight:600}.metrics div b{font:600 20px/1.1 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bar{height:8px;background:var(--line-soft);border-radius:5px;overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;background:var(--accent);border-radius:5px}.bar.warn i{background:var(--warn)}.bar.over i{background:var(--err)}
+.access{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line-soft)}
+.access:first-of-type{border-top:0;padding-top:0}
+.access .qr{width:96px;height:96px;flex:0 0 auto;background:#fff;border-radius:14px;padding:5px;box-shadow:inset 0 0 0 1px var(--line-soft)}
+.access .qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.access div{min-width:0}.access b{display:block;font-size:13.5px;margin-bottom:2px}.access small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:8px}
+.link-row{display:flex;gap:8px;margin-top:14px}.link-row input{flex:1;min-width:0;background:var(--surface-soft);border:1px solid var(--line);color:var(--ink);border-radius:var(--r-sm);padding:11px 14px;font:11px var(--font-mono)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .25s var(--ease-spring),box-shadow .25s var(--ease-spring),border-color .25s var(--ease-spring)}
+button:hover,.btn:hover{transform:translateY(-1px);border-color:var(--faint);box-shadow:var(--shadow-1)}
+button.primary,.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button.ghost,.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}button.ghost:hover,.btn.ghost:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+ol{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:13.5px}ol li{margin-bottom:9px}ol b{color:var(--ink);font-weight:600}
+.apps{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.apps span{padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:11.5px;color:var(--muted);font-weight:600}
+.until{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--line-soft);border-radius:999px;background:var(--surface-soft);font-size:12px;color:var(--muted);margin-top:6px}
+footer{color:var(--faint);font-size:10.5px;text-align:center;margin-top:26px;letter-spacing:.1em;font-family:var(--font-mono);text-transform:uppercase}
+.dead{text-align:center;padding:46px 20px}.dead b{display:block;font-size:19px;margin-bottom:8px}.dead p{color:var(--muted);font-size:13px}
+/* Подписка в духе концепта: hero + usage + QR-карточки */
+.sub-card{width:100%;max-width:860px}
+.sub-hero{text-align:center;padding:34px 24px 10px}
+.sub-hero .eyebrow{display:inline-flex;align-items:center;gap:7px;justify-content:center;font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.sub-hero .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft),0 0 10px rgba(52,211,153,.55)}
+.sub-hero h1{font-size:30px}
+.sub-hero .sub{margin-left:auto;margin-right:auto;max-width:56ch}
+.usage{padding:16px 24px 4px}
+.usage .usage-head{display:flex;justify-content:space-between;align-items:baseline}
+.usage .stat-label{font-size:12px;color:var(--muted);font-weight:600}
+.usage .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding:20px 24px 26px}
+.qr-card{background:var(--surface-soft);border:1px solid var(--line-soft);border-radius:var(--r-md);padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;transition:transform .3s var(--ease-spring),box-shadow .3s var(--ease-spring)}
+.qr-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-2)}
+.qr-box{width:148px;height:148px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line-soft);padding:8px}
+.qr-box img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.qr-card h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.015em}
+.qr-card p{margin:-6px 0 0;font-size:12px;color:var(--muted)}
+.links-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:4px 24px 26px}
+@media(max-width:520px){h1{font-size:26px}.card{padding:18px}.access .qr{width:82px;height:82px}.qr-grid{grid-template-columns:1fr 1fr;padding:16px 14px 20px}.qr-box{width:100%;height:auto;aspect-ratio:1}}
+</style></head><body><div class="wrap sub-card"><header class="brand"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20fill%3D%22%232dd4bf%22%20d%3D%22M50%205C25%205%205%2025%205%2050C5%2063%2010%2074%2019%2082C10%2057%2024%2031%2050%2028C66%2026%2077%2031%2087%2040C82%2020%2067%205%2050%205Z%22%2F%3E%3Cpath%20fill%3D%22%232dd4bf%22%20d%3D%22M50%2095C75%2095%2095%2075%2095%2050C95%2037%2090%2026%2081%2018C90%2043%2076%2069%2050%2072C34%2074%2023%2069%2013%2060C18%2080%2033%2095%2050%2095Z%22%2F%3E%3C%2Fsvg%3E" alt=""><div><b>Onyx Panel</b><small>ЛИЧНЫЙ ДОСТУП</small></div></header><div class="card" style="padding:0"><div class="sub-hero"><div class="eyebrow"><span class="dot"></span>ZZONYXEYEBROWzz</div><h1>ZZONYXNAMEzz</h1><p class="sub">Все протоколы в одном месте. Наведите камеру — клиент подхватит ключ сам.</p></div><div class="usage"><div class="usage-head"><span class="stat-label">Трафик за месяц</span><span class="num"><b>ZZONYXUSEDzz</b>ZZONYXLIMITzz</span></div>ZZONYXBARzz</div><div class="qr-grid">ZZONYXQRSzz</div><div class="links-row"><button type="button" class="btn ghost" id="toggleHelp">Инструкции по приложениям</button></div><div id="helpBlock" hidden style="padding:0 24px 24px"><h2 style="font-size:15px;margin-bottom:4px">Как подключить</h2><ol><li>Установите приложение: <b>Happ</b>, <b>Hiddify</b> или <b>v2rayNG</b> (Android), <b>Happ</b>, <b>Streisand</b> или <b>Hiddify</b> (iOS).</li><li>Нажмите <b>«+»</b> → <b>«Сканировать QR»</b> или <b>«Импорт из буфера»</b> — и подставьте ссылку выше.</li><li>Выберите сервер и включите подключение. Готово — трафик уже идёт через VPN.</li></ol><div class="apps"><span>Happ</span><span>Hiddify</span><span>v2rayNG</span><span>Streisand</span><span>V2Box</span></div></div></div><footer>ONYX PANEL · ССЫЛКА ЛИЧНАЯ — НЕ ПЕРЕДАВАЙТЕ ЕЁ ТРЕТЬИМ ЛИЦАМ</footer></div></body></html><script>document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Скопировано"}catch(err){}setTimeout(()=>b.textContent="Скопировать ключ",1600)});document.getElementById("toggleHelp").addEventListener("click",()=>{const h=document.getElementById("helpBlock");h.hidden=!h.hidden});</script>

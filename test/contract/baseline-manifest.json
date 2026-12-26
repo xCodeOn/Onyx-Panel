@@ -1,0 +1,6761 @@
+{
+  "baseline": {
+    "version": "3.1.5",
+    "git_commit": "47c476d093623ec70ab6494b3dd66ceacb708399"
+  },
+  "method": "AST equality/grouped route scan + explicit dynamic route selectors; source lines and auth gates; baseline inventory NOT proof of Go parity",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "{panel}/api/v1/ping",
+      "kind": "exact",
+      "guard": "external_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1302,
+      "end_line": 1303,
+      "predicate": "route == 'ping'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/api/v1/clients",
+      "kind": "exact",
+      "guard": "external_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1304,
+      "end_line": 1305,
+      "predicate": "route == 'clients'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/api/v1/clients/{uid}/link",
+      "kind": "pattern",
+      "guard": "external_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1306,
+      "end_line": 1309,
+      "predicate": "route.startswith('clients/') and route.endswith('/link')",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/onyx-api/v1/status",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1341,
+      "end_line": 1346,
+      "predicate": "path == node_api.API_PREFIX + '/status'",
+      "operations": [],
+      "calls": [
+        "node_api.load_location",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/onyx-api/v1/profiles",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1347,
+      "end_line": 1353,
+      "predicate": "path == node_api.API_PREFIX + '/profiles'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/onyx-api/v1/metrics",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1354,
+      "end_line": 1372,
+      "predicate": "path == node_api.API_PREFIX + '/metrics'",
+      "operations": [],
+      "calls": [
+        "self.send_json",
+        "server_metrics.read_state",
+        "server_metrics.read_state().get",
+        "web_updates.current_version"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/onyx-sub/{token}",
+      "kind": "pattern",
+      "guard": "public_token_rate_limit",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1374,
+      "end_line": 1375,
+      "predicate": "path.startswith(SUB_PREFIX)",
+      "operations": [],
+      "calls": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__health",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1377,
+      "end_line": 1385,
+      "predicate": "path == PANEL_PATH + '/__health'",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__favicon",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1387,
+      "end_line": 1400,
+      "predicate": "path == PANEL_PATH + '/__favicon'",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "self.send_logo"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__logo",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1401,
+      "end_line": 1414,
+      "predicate": "path == PANEL_PATH + '/__logo'",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "self.send_logo"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__icon/{size}",
+      "kind": "pattern",
+      "guard": "public_validated_asset",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1415,
+      "end_line": 1436,
+      "predicate": "path.startswith(PANEL_PATH + '/__icon/')",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "self.send_logo",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__/manifest.webmanifest",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1437,
+      "end_line": 1446,
+      "predicate": "path == PANEL_PATH + '/__/manifest.webmanifest'",
+      "operations": [],
+      "calls": [
+        "self.send_data"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__/sw.js",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1447,
+      "end_line": 1477,
+      "predicate": "path == PANEL_PATH + '/__/sw.js'",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_response",
+        "web_updates.current_version"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.ico",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1478,
+      "end_line": 1498,
+      "predicate": "path == '/favicon.ico'",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__font/{filename}",
+      "kind": "pattern",
+      "guard": "public_validated_asset",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1499,
+      "end_line": 1513,
+      "predicate": "path.startswith(PANEL_PATH + '/__font/')",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__granny",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1516,
+      "end_line": 1527,
+      "predicate": "path == PANEL_PATH + '/__granny'",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__static/app.css",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1531,
+      "end_line": 1532,
+      "predicate": "path == PANEL_PATH + '/__static/app.css'",
+      "operations": [],
+      "calls": [
+        "self.send_static"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__static/app.js",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1533,
+      "end_line": 1534,
+      "predicate": "path == PANEL_PATH + '/__static/app.js'",
+      "operations": [],
+      "calls": [
+        "self.send_static"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__flag/{country}.svg",
+      "kind": "pattern",
+      "guard": "public_validated_asset",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1537,
+      "end_line": 1546,
+      "predicate": "flag_match",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "self.send_svg"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/onyx-invite/{token}",
+      "kind": "pattern",
+      "guard": "public_token_rate_limit",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1551,
+      "end_line": 1553,
+      "predicate": "path.startswith('/onyx-invite/')",
+      "operations": [],
+      "calls": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/onyx-status",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1554,
+      "end_line": 1563,
+      "predicate": "path in ('/onyx-status', '/onyx-status/')",
+      "operations": [],
+      "calls": [
+        "self.send_data",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "/onyx-status/",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1554,
+      "end_line": 1563,
+      "predicate": "path in ('/onyx-status', '/onyx-status/')",
+      "operations": [],
+      "calls": [
+        "self.send_data",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/gdrive-callback",
+      "kind": "exact",
+      "guard": "session_oauth_state_no_explicit_role_check",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1564,
+      "end_line": 1580,
+      "predicate": "path == PANEL_PATH + '/gdrive-callback'",
+      "operations": [],
+      "calls": [
+        "onyx_cloud.gdrive_exchange",
+        "self.send_header",
+        "self.send_html",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/login",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1581,
+      "end_line": 1582,
+      "predicate": "path == PANEL_PATH + '/login'",
+      "operations": [],
+      "calls": [
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/logout",
+      "kind": "exact",
+      "guard": "public",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1583,
+      "end_line": 1584,
+      "predicate": "path == PANEL_PATH + '/logout'",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/export",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1598,
+      "end_line": 1612,
+      "predicate": "path == PANEL_PATH + '/export'",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_html",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1614,
+      "end_line": 1615,
+      "predicate": "path == PANEL_PATH or path == PANEL_PATH + '/'",
+      "operations": [],
+      "calls": [
+        "self.redirect"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1614,
+      "end_line": 1615,
+      "predicate": "path == PANEL_PATH or path == PANEL_PATH + '/'",
+      "operations": [],
+      "calls": [
+        "self.redirect"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/dashboard",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1617,
+      "end_line": 1629,
+      "predicate": "path in (PANEL_PATH + '/dashboard', PANEL_PATH + '/dashboard-data')",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "self.send_json",
+        "server_metrics.dashboard_data",
+        "web_updates.current_version",
+        "web_updates.get_status"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/dashboard-data",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1617,
+      "end_line": 1629,
+      "predicate": "path in (PANEL_PATH + '/dashboard', PANEL_PATH + '/dashboard-data')",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "self.send_json",
+        "server_metrics.dashboard_data",
+        "web_updates.current_version",
+        "web_updates.get_status"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/clients-state",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1631,
+      "end_line": 1667,
+      "predicate": "path == PANEL_PATH + '/clients-state'",
+      "operations": [],
+      "calls": [
+        "onyx_limits.limits",
+        "onyx_limits.load_bases",
+        "onyx_limits.profile_ids",
+        "onyx_limits.usage_for",
+        "openflux.profile_states",
+        "self.send_header",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/users",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1669,
+      "end_line": 1697,
+      "predicate": "path == PANEL_PATH + '/users'",
+      "operations": [],
+      "calls": [
+        "onyx_limits.limits",
+        "onyx_limits.load_bases",
+        "onyx_limits.usage_for",
+        "openflux.profile_states",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/nodes",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1698,
+      "end_line": 1701,
+      "predicate": "path == PANEL_PATH + '/nodes'",
+      "operations": [],
+      "calls": [
+        "node_api.load_location",
+        "node_api.load_nodes",
+        "node_api.make_connection_token",
+        "node_api.public_node",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/cascade",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1702,
+      "end_line": 1710,
+      "predicate": "path == PANEL_PATH + '/cascade'",
+      "operations": [],
+      "calls": [
+        "cascade_api.load_cascades",
+        "cascade_api.route_assignment",
+        "cascade_api.transport_label",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/cascade-state",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1711,
+      "end_line": 1714,
+      "predicate": "path == PANEL_PATH + '/cascade-state'",
+      "operations": [],
+      "calls": [
+        "cascade_api.load_cascades",
+        "cascade_api.route_assignment",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/routing",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1715,
+      "end_line": 1717,
+      "predicate": "path == PANEL_PATH + '/routing'",
+      "operations": [],
+      "calls": [
+        "routing_api.load",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/restart-status",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1718,
+      "end_line": 1724,
+      "predicate": "path == PANEL_PATH + '/restart-status'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/updates",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1725,
+      "end_line": 1726,
+      "predicate": "path == PANEL_PATH + '/updates'",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "web_updates.current_version"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/dashboard-stream",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1727,
+      "end_line": 1761,
+      "predicate": "path == PANEL_PATH + '/dashboard-stream'",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/logs",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1762,
+      "end_line": 1763,
+      "predicate": "path == PANEL_PATH + '/logs'",
+      "operations": [],
+      "calls": [
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/logs-stream",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1764,
+      "end_line": 1805,
+      "predicate": "path == PANEL_PATH + '/logs-stream'",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_json",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/diagnostics",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1806,
+      "end_line": 1807,
+      "predicate": "path == PANEL_PATH + '/diagnostics'",
+      "operations": [],
+      "calls": [
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/diagnostics-status",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1808,
+      "end_line": 1809,
+      "predicate": "path == PANEL_PATH + '/diagnostics-status'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/client-check-status",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1810,
+      "end_line": 1812,
+      "predicate": "path == PANEL_PATH + '/client-check-status'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/subscriptions",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1813,
+      "end_line": 1814,
+      "predicate": "path == PANEL_PATH + '/subscriptions'",
+      "operations": [],
+      "calls": [
+        "self.redirect"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/update-status",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1815,
+      "end_line": 1816,
+      "predicate": "path == PANEL_PATH + '/update-status'",
+      "operations": [],
+      "calls": [
+        "self.send_json",
+        "web_updates.get_status"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/notifications",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1817,
+      "end_line": 1818,
+      "predicate": "path == PANEL_PATH + '/notifications'",
+      "operations": [],
+      "calls": [
+        "self.send_json",
+        "web_updates.notes_public"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/push-config",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1819,
+      "end_line": 1821,
+      "predicate": "path == PANEL_PATH + '/push-config'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/component-status",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1822,
+      "end_line": 1823,
+      "predicate": "path == PANEL_PATH + '/component-status'",
+      "operations": [],
+      "calls": [
+        "components.status",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/nodes-state",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": true,
+      "source": "panel.py",
+      "line": 1824,
+      "end_line": 1842,
+      "predicate": "path == PANEL_PATH + '/nodes-state'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/openflux-mailru-status",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1843,
+      "end_line": 1844,
+      "predicate": "path == PANEL_PATH + '/openflux-mailru-status'",
+      "operations": [],
+      "calls": [
+        "openflux.mailru_status",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/openflux-qr",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1845,
+      "end_line": 1852,
+      "predicate": "path == PANEL_PATH + '/openflux-qr'",
+      "operations": [],
+      "calls": [
+        "openflux.profile_states",
+        "self.send_html",
+        "self.send_json",
+        "self.send_png"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/subscription-qr",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1853,
+      "end_line": 1859,
+      "predicate": "path == PANEL_PATH + '/subscription-qr'",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "self.send_json",
+        "self.send_png"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/invite-qr",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1860,
+      "end_line": 1866,
+      "predicate": "path == PANEL_PATH + '/invite-qr'",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "self.send_json",
+        "self.send_png"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/__qr",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1868,
+      "end_line": 1890,
+      "predicate": "path == PANEL_PATH + '/__qr'",
+      "operations": [],
+      "calls": [
+        "self.send_html",
+        "self.send_json",
+        "self.send_png"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/awg-config",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1892,
+      "end_line": 1902,
+      "predicate": "path == PANEL_PATH + '/awg-config'",
+      "operations": [],
+      "calls": [
+        "self.send_data",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "GET",
+      "path": "{panel}/settings",
+      "kind": "exact",
+      "guard": "session",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1905,
+      "end_line": 2247,
+      "predicate": "path == PANEL_PATH + '/settings'",
+      "operations": [],
+      "calls": [
+        "onyx_access.last_logins",
+        "onyx_adblock.enabled",
+        "onyx_adblock.normalize",
+        "onyx_audit.entries",
+        "onyx_censor.normalize_state",
+        "onyx_cloud.gdrive_config",
+        "onyx_cloud.gdrive_config().get",
+        "onyx_cloud.status",
+        "onyx_firewall._load",
+        "onyx_firewall.enabled",
+        "onyx_promo.normalize",
+        "onyx_webapi.public_keys",
+        "self.send_html",
+        "telegram_api.normalize_config",
+        "web_updates.current_version"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/api/v1/clients",
+      "kind": "exact",
+      "guard": "external_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1313,
+      "end_line": 1317,
+      "predicate": "route == 'clients'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "ctl_manager_json",
+        "onyx_webapi.check_create",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/api/v1/clients/{uid}/renew",
+      "kind": "pattern",
+      "guard": "external_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1320,
+      "end_line": 1324,
+      "predicate": "parts[2] == 'renew'",
+      "operations": [],
+      "calls": [
+        "onyx_webapi.check_renew",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/api/v1/clients/{uid}/toggle",
+      "kind": "pattern",
+      "guard": "external_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1325,
+      "end_line": 1328,
+      "predicate": "parts[2] == 'toggle'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/api/v1/clients/{uid}/delete",
+      "kind": "pattern",
+      "guard": "external_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 1329,
+      "end_line": 1334,
+      "predicate": "parts[2] == 'delete'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/onyx-api/v1/federation/sync",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2259,
+      "end_line": 2264,
+      "predicate": "path == node_api.API_PREFIX + '/federation/sync'",
+      "operations": [],
+      "calls": [
+        "ctl_manager_json",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/onyx-api/v1/federation/delete",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2265,
+      "end_line": 2267,
+      "predicate": "path == node_api.API_PREFIX + '/federation/delete'",
+      "operations": [],
+      "calls": [
+        "ctl_manager_json",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/onyx-api/v1/federation/purge",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2268,
+      "end_line": 2270,
+      "predicate": "path == node_api.API_PREFIX + '/federation/purge'",
+      "operations": [],
+      "calls": [
+        "ctl_manager_json",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/onyx-api/v1/routing",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2271,
+      "end_line": 2279,
+      "predicate": "path == node_api.API_PREFIX + '/routing'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "routing_api.normalize",
+        "routing_api.save",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/onyx-api/v1/profiles/create",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2280,
+      "end_line": 2288,
+      "predicate": "path == node_api.API_PREFIX + '/profiles/create'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "ctl_manager_json",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/onyx-api/v1/profiles/delete",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2289,
+      "end_line": 2292,
+      "predicate": "path == node_api.API_PREFIX + '/profiles/delete'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/onyx-api/v1/panel-update",
+      "kind": "exact",
+      "guard": "node_bearer",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2293,
+      "end_line": 2313,
+      "predicate": "path == node_api.API_PREFIX + '/panel-update'",
+      "operations": [],
+      "calls": [
+        "self.send_json",
+        "web_updates.check_release",
+        "web_updates.start_update"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/login",
+      "kind": "exact",
+      "guard": "public_login_rate_limit",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2325,
+      "end_line": 2430,
+      "predicate": "path == PANEL_PATH + '/login'",
+      "operations": [],
+      "calls": [
+        "onyx_access.record_login",
+        "onyx_audit.record",
+        "onyx_totp.verify_counter",
+        "self.send_header",
+        "self.send_html",
+        "self.send_json",
+        "self.send_response",
+        "telegram_api.configured",
+        "telegram_api.normalize_config"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "/onyx-invite/{token}/claim",
+      "kind": "pattern",
+      "guard": "public_token_rate_limit",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2432,
+      "end_line": 2444,
+      "predicate": "path.startswith('/onyx-invite/') and path.endswith('/claim')",
+      "operations": [],
+      "calls": [
+        "self.send_data",
+        "self.send_header",
+        "self.send_html",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/update-check",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2470,
+      "end_line": 2477,
+      "predicate": "path in (PANEL_PATH + '/update-check', PANEL_PATH + '/update-start')",
+      "operations": [],
+      "calls": [
+        "self.send_json",
+        "web_updates.check_release",
+        "web_updates.start_update"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/update-start",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2470,
+      "end_line": 2477,
+      "predicate": "path in (PANEL_PATH + '/update-check', PANEL_PATH + '/update-start')",
+      "operations": [],
+      "calls": [
+        "self.send_json",
+        "web_updates.check_release",
+        "web_updates.start_update"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/notifications-clear",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2479,
+      "end_line": 2482,
+      "predicate": "path in (PANEL_PATH + '/notifications-clear', PANEL_PATH + '/notifications-read')",
+      "operations": [],
+      "calls": [
+        "self.send_json",
+        "web_updates.clear_notes",
+        "web_updates.mark_notes_read"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/notifications-read",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2479,
+      "end_line": 2482,
+      "predicate": "path in (PANEL_PATH + '/notifications-clear', PANEL_PATH + '/notifications-read')",
+      "operations": [],
+      "calls": [
+        "self.send_json",
+        "web_updates.clear_notes",
+        "web_updates.mark_notes_read"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/push-subscribe",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2484,
+      "end_line": 2490,
+      "predicate": "path in (PANEL_PATH + '/push-subscribe', PANEL_PATH + '/push-unsubscribe')",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/push-unsubscribe",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2484,
+      "end_line": 2490,
+      "predicate": "path in (PANEL_PATH + '/push-subscribe', PANEL_PATH + '/push-unsubscribe')",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/component-verify",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2492,
+      "end_line": 2494,
+      "predicate": "path == PANEL_PATH + '/component-verify'",
+      "operations": [],
+      "calls": [
+        "components.verify",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/component-status",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2495,
+      "end_line": 2498,
+      "predicate": "path == PANEL_PATH + '/component-status'",
+      "operations": [],
+      "calls": [
+        "components.status",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/component-check",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2499,
+      "end_line": 2508,
+      "predicate": "path in (PANEL_PATH + '/component-check', PANEL_PATH + '/component-install')",
+      "operations": [],
+      "calls": [
+        "components.catalog",
+        "components.start",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/component-install",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2499,
+      "end_line": 2508,
+      "predicate": "path in (PANEL_PATH + '/component-check', PANEL_PATH + '/component-install')",
+      "operations": [],
+      "calls": [
+        "components.catalog",
+        "components.start",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/node-action",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2510,
+      "end_line": 2576,
+      "predicate": "path == PANEL_PATH + '/node-action'",
+      "operations": [
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "add"
+          ],
+          "line": 2513
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "delete"
+          ],
+          "line": 2533
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "location"
+          ],
+          "line": 2550
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "update"
+          ],
+          "line": 2552
+        }
+      ],
+      "calls": [
+        "node_api.NodeError",
+        "node_api.add_node",
+        "node_api.load_nodes",
+        "node_api.parse_connection_token",
+        "node_api.registry_lock",
+        "node_api.request",
+        "node_api.save_location",
+        "node_api.save_nodes",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json",
+        "web_updates.current_version"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/create-account",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2578,
+      "end_line": 2651,
+      "predicate": "path == PANEL_PATH + '/create-account'",
+      "operations": [
+        {
+          "selector": "kind",
+          "comparison": "Eq",
+          "values": [
+            "subscription"
+          ],
+          "line": 2589
+        },
+        {
+          "selector": "kind",
+          "comparison": "Eq",
+          "values": [
+            "subscription"
+          ],
+          "line": 2600
+        },
+        {
+          "selector": "kind",
+          "comparison": "In",
+          "values": [
+            "web",
+            "mtproto",
+            "vless",
+            "hysteria",
+            "tuic",
+            "awg20",
+            "awg31"
+          ],
+          "line": 2610
+        },
+        {
+          "selector": "kind",
+          "comparison": "Eq",
+          "values": [
+            "mtproto"
+          ],
+          "line": 2612
+        }
+      ],
+      "calls": [
+        "ctl",
+        "ctl_manager_json",
+        "ctl_subscription",
+        "onyx_limits.validate",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/openflux",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2653,
+      "end_line": 2665,
+      "predicate": "path == PANEL_PATH + '/openflux'",
+      "operations": [
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "save"
+          ],
+          "line": 2656
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "enable"
+          ],
+          "line": 2658
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "disable"
+          ],
+          "line": 2659
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "rotate"
+          ],
+          "line": 2660
+        }
+      ],
+      "calls": [
+        "openflux.OpenFluxError",
+        "openflux.configure",
+        "openflux.rotate_key",
+        "openflux.set_enabled",
+        "self.redirect",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/openflux-profile",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2667,
+      "end_line": 2685,
+      "predicate": "path == PANEL_PATH + '/openflux-profile'",
+      "operations": [
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "create"
+          ],
+          "line": 2671
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "enable"
+          ],
+          "line": 2673
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "disable"
+          ],
+          "line": 2674
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "rotate"
+          ],
+          "line": 2675
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "delete"
+          ],
+          "line": 2676
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "set-fallback"
+          ],
+          "line": 2677
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "clear-fallback"
+          ],
+          "line": 2678
+        }
+      ],
+      "calls": [
+        "openflux.OpenFluxError",
+        "openflux.clear_fallback",
+        "openflux.create_profile",
+        "openflux.delete_profile",
+        "openflux.profile_rotate",
+        "openflux.profile_set_enabled",
+        "openflux.set_fallback",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/openflux-mailru-disconnect",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2687,
+      "end_line": 2689,
+      "predicate": "path == PANEL_PATH + '/openflux-mailru-disconnect'",
+      "operations": [],
+      "calls": [
+        "openflux.disconnect_mailru",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/openflux-document",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2691,
+      "end_line": 2728,
+      "predicate": "path == PANEL_PATH + '/openflux-document'",
+      "operations": [
+        {
+          "selector": "provider",
+          "comparison": "Eq",
+          "values": [
+            "mailru"
+          ],
+          "line": 2698
+        }
+      ],
+      "calls": [
+        "openflux.create_mailru_document",
+        "openflux.create_yandex_document",
+        "openflux.save_mailru_credentials",
+        "openflux.save_yandex_token",
+        "self.redirect",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/client-action",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2730,
+      "end_line": 2807,
+      "predicate": "path == PANEL_PATH + '/client-action'",
+      "operations": [
+        {
+          "selector": "operation",
+          "comparison": "NotEq",
+          "values": [
+            "secret"
+          ],
+          "line": 2734
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "state"
+          ],
+          "line": 2736
+        },
+        {
+          "selector": "kind",
+          "comparison": "NotIn",
+          "values": [
+            "subscription",
+            "direct"
+          ],
+          "line": 2738
+        },
+        {
+          "selector": "operation",
+          "comparison": "NotIn",
+          "values": [
+            "state",
+            "rename",
+            "secret",
+            "expiry",
+            "limit"
+          ],
+          "line": 2738
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "limit"
+          ],
+          "line": 2740
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "state"
+          ],
+          "line": 2752
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "secret"
+          ],
+          "line": 2761
+        },
+        {
+          "selector": "kind",
+          "comparison": "NotEq",
+          "values": [
+            "direct"
+          ],
+          "line": 2761
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "rename"
+          ],
+          "line": 2763
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "expiry"
+          ],
+          "line": 2766
+        },
+        {
+          "selector": "kind",
+          "comparison": "Eq",
+          "values": [
+            "subscription"
+          ],
+          "line": 2776
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "state"
+          ],
+          "line": 2801
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "state"
+          ],
+          "line": 2779
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "rename"
+          ],
+          "line": 2784
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "state"
+          ],
+          "line": 2784
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "state"
+          ],
+          "line": 2786
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "state"
+          ],
+          "line": 2792
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "rename"
+          ],
+          "line": 2802
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "rename"
+          ],
+          "line": 2799
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "secret"
+          ],
+          "line": 2803
+        }
+      ],
+      "calls": [
+        "ctl",
+        "ctl_manager_json",
+        "ctl_subscription",
+        "onyx_limits.validate",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/client-check",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2809,
+      "end_line": 2822,
+      "predicate": "path == PANEL_PATH + '/client-check'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/subscription-action",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2824,
+      "end_line": 2844,
+      "predicate": "path == PANEL_PATH + '/subscription-action'",
+      "operations": [],
+      "calls": [
+        "ctl_subscription",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/custom-preset",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2846,
+      "end_line": 2886,
+      "predicate": "path == PANEL_PATH + '/custom-preset'",
+      "operations": [
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "create"
+          ],
+          "line": 2850
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "delete"
+          ],
+          "line": 2860
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "save"
+          ],
+          "line": 2866
+        }
+      ],
+      "calls": [
+        "self.redirect",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/discard-draft",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2888,
+      "end_line": 2904,
+      "predicate": "path in (PANEL_PATH + '/preview-html', PANEL_PATH + '/save-draft', PANEL_PATH + '/draft-preset', PANEL_PATH + '/discard-draft')",
+      "operations": [],
+      "calls": [
+        "self.redirect",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/draft-preset",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2888,
+      "end_line": 2904,
+      "predicate": "path in (PANEL_PATH + '/preview-html', PANEL_PATH + '/save-draft', PANEL_PATH + '/draft-preset', PANEL_PATH + '/discard-draft')",
+      "operations": [],
+      "calls": [
+        "self.redirect",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/preview-html",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2888,
+      "end_line": 2904,
+      "predicate": "path in (PANEL_PATH + '/preview-html', PANEL_PATH + '/save-draft', PANEL_PATH + '/draft-preset', PANEL_PATH + '/discard-draft')",
+      "operations": [],
+      "calls": [
+        "self.redirect",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/save-draft",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2888,
+      "end_line": 2904,
+      "predicate": "path in (PANEL_PATH + '/preview-html', PANEL_PATH + '/save-draft', PANEL_PATH + '/draft-preset', PANEL_PATH + '/discard-draft')",
+      "operations": [],
+      "calls": [
+        "self.redirect",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/add-user",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2906,
+      "end_line": 2919,
+      "predicate": "path == PANEL_PATH + '/add-user'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "self.redirect",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/delete-user",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2921,
+      "end_line": 2937,
+      "predicate": "path == PANEL_PATH + '/delete-user'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/client-delete-job",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2939,
+      "end_line": 2977,
+      "predicate": "path == PANEL_PATH + '/client-delete-job'",
+      "operations": [
+        {
+          "selector": "kind",
+          "comparison": "NotIn",
+          "values": [
+            "subscription",
+            "user",
+            "openflux"
+          ],
+          "line": 2954
+        },
+        {
+          "selector": "kind",
+          "comparison": "NotEq",
+          "values": [
+            "openflux"
+          ],
+          "line": 2955
+        }
+      ],
+      "calls": [
+        "node_api.load_nodes",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/client-delete-status",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2979,
+      "end_line": 2985,
+      "predicate": "path == PANEL_PATH + '/client-delete-status'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/site-html",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 2987,
+      "end_line": 3001,
+      "predicate": "path == PANEL_PATH + '/site-html'",
+      "operations": [],
+      "calls": [
+        "self.redirect",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/apply-preset",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3003,
+      "end_line": 3025,
+      "predicate": "path == PANEL_PATH + '/apply-preset'",
+      "operations": [],
+      "calls": [
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/service-restart",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3027,
+      "end_line": 3054,
+      "predicate": "path == PANEL_PATH + '/service-restart'",
+      "operations": [
+        {
+          "selector": "target",
+          "comparison": "NotIn",
+          "values": [
+            "panel",
+            "modules"
+          ],
+          "line": 3029
+        },
+        {
+          "selector": "target",
+          "comparison": "Eq",
+          "values": [
+            "panel"
+          ],
+          "line": 3031
+        }
+      ],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/routing-save",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3056,
+      "end_line": 3080,
+      "predicate": "path == PANEL_PATH + '/routing-save'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "routing_api.RoutingError",
+        "routing_api.load",
+        "routing_api.load(ROUTING_FILE).get",
+        "routing_api.save",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/routing-torrent",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3081,
+      "end_line": 3098,
+      "predicate": "path == PANEL_PATH + '/routing-torrent'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "routing_api.load",
+        "routing_api.save",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/reality-setup",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3099,
+      "end_line": 3139,
+      "predicate": "path == PANEL_PATH + '/reality-setup'",
+      "operations": [
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "enable"
+          ],
+          "line": 3102
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "test-mask"
+          ],
+          "line": 3114
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "selftest"
+          ],
+          "line": 3119
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "disable"
+          ],
+          "line": 3128
+        }
+      ],
+      "calls": [
+        "ctl",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/routing-warp",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3140,
+      "end_line": 3169,
+      "predicate": "path == PANEL_PATH + '/routing-warp'",
+      "operations": [
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "register"
+          ],
+          "line": 3143
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "config"
+          ],
+          "line": 3147
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "test"
+          ],
+          "line": 3151
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "disable"
+          ],
+          "line": 3158
+        }
+      ],
+      "calls": [
+        "ctl",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/warp-user",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3170,
+      "end_line": 3196,
+      "predicate": "path == PANEL_PATH + '/warp-user'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/cascade-speed",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3197,
+      "end_line": 3213,
+      "predicate": "path == PANEL_PATH + '/cascade-speed'",
+      "operations": [],
+      "calls": [
+        "cascade_api.load_cascades",
+        "cascade_api.speedtest",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/failover-toggle",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3214,
+      "end_line": 3220,
+      "predicate": "path == PANEL_PATH + '/failover-toggle'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/telegram-save",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3221,
+      "end_line": 3247,
+      "predicate": "path == PANEL_PATH + '/telegram-save'",
+      "operations": [
+        {
+          "selector": "action",
+          "comparison": "NotEq",
+          "values": [
+            "test"
+          ],
+          "line": 3239
+        },
+        {
+          "selector": "action",
+          "comparison": "Eq",
+          "values": [
+            "test"
+          ],
+          "line": 3228
+        }
+      ],
+      "calls": [
+        "self.send_json",
+        "telegram_api.get_me",
+        "telegram_api.normalize_config",
+        "telegram_api.send_message"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/totp-setup",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3248,
+      "end_line": 3273,
+      "predicate": "path == PANEL_PATH + '/totp-setup'",
+      "operations": [],
+      "calls": [
+        "onyx_totp.generate_secret",
+        "onyx_totp.provisioning_uri",
+        "onyx_totp.verify_counter",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/totp-enable",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3274,
+      "end_line": 3284,
+      "predicate": "path == PANEL_PATH + '/totp-enable'",
+      "operations": [],
+      "calls": [
+        "onyx_totp.verify",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/totp-disable",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3285,
+      "end_line": 3295,
+      "predicate": "path == PANEL_PATH + '/totp-disable'",
+      "operations": [],
+      "calls": [
+        "onyx_totp.verify",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/api-keys-create",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3296,
+      "end_line": 3307,
+      "predicate": "path == PANEL_PATH + '/api-keys-create'",
+      "operations": [],
+      "calls": [
+        "onyx_webapi.new_key",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/api-keys-delete",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3308,
+      "end_line": 3315,
+      "predicate": "path == PANEL_PATH + '/api-keys-delete'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/backups-save",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3316,
+      "end_line": 3327,
+      "predicate": "path == PANEL_PATH + '/backups-save'",
+      "operations": [
+        {
+          "selector": "mode",
+          "comparison": "NotIn",
+          "values": [
+            "off",
+            "telegram"
+          ],
+          "line": 3321
+        }
+      ],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/observer-save",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3328,
+      "end_line": 3348,
+      "predicate": "path == PANEL_PATH + '/observer-save'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/security-save",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3349,
+      "end_line": 3371,
+      "predicate": "path == PANEL_PATH + '/security-save'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/security-preset",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3372,
+      "end_line": 3384,
+      "predicate": "path == PANEL_PATH + '/security-preset'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/promo-create",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3385,
+      "end_line": 3399,
+      "predicate": "path == PANEL_PATH + '/promo-create'",
+      "operations": [],
+      "calls": [
+        "onyx_promo.create",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/promo-delete",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3400,
+      "end_line": 3409,
+      "predicate": "path == PANEL_PATH + '/promo-delete'",
+      "operations": [],
+      "calls": [
+        "onyx_promo.delete",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/unbound-toggle",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3410,
+      "end_line": 3427,
+      "predicate": "path == PANEL_PATH + '/unbound-toggle'",
+      "operations": [],
+      "calls": [
+        "onyx_adblock.enabled",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/adblock-save",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3429,
+      "end_line": 3477,
+      "predicate": "path == PANEL_PATH + '/adblock-save'",
+      "operations": [],
+      "calls": [
+        "onyx_adblock.apply",
+        "onyx_adblock.enabled",
+        "onyx_adblock.normalize",
+        "onyx_adblock.parse_custom",
+        "onyx_adblock.probe_unbound",
+        "onyx_adblock.refresh",
+        "onyx_adblock.remove",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/adblock-update",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3479,
+      "end_line": 3494,
+      "predicate": "path == PANEL_PATH + '/adblock-update'",
+      "operations": [],
+      "calls": [
+        "onyx_adblock.enabled",
+        "onyx_adblock.normalize",
+        "onyx_adblock.refresh",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/cascade-add",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3496,
+      "end_line": 3587,
+      "predicate": "path in (PANEL_PATH + '/cascade-add', PANEL_PATH + '/cascade-toggle', PANEL_PATH + '/cascade-delete', PANEL_PATH + '/cascade-users', PANEL_PATH + '/cascade-ping')",
+      "operations": [],
+      "calls": [
+        "cascade_api.CascadeError",
+        "cascade_api.load_cascades",
+        "cascade_api.ping",
+        "cascade_api.prepare",
+        "cascade_api.save_cascades",
+        "ctl",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/cascade-delete",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3496,
+      "end_line": 3587,
+      "predicate": "path in (PANEL_PATH + '/cascade-add', PANEL_PATH + '/cascade-toggle', PANEL_PATH + '/cascade-delete', PANEL_PATH + '/cascade-users', PANEL_PATH + '/cascade-ping')",
+      "operations": [],
+      "calls": [
+        "cascade_api.CascadeError",
+        "cascade_api.load_cascades",
+        "cascade_api.ping",
+        "cascade_api.prepare",
+        "cascade_api.save_cascades",
+        "ctl",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/cascade-ping",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3496,
+      "end_line": 3587,
+      "predicate": "path in (PANEL_PATH + '/cascade-add', PANEL_PATH + '/cascade-toggle', PANEL_PATH + '/cascade-delete', PANEL_PATH + '/cascade-users', PANEL_PATH + '/cascade-ping')",
+      "operations": [],
+      "calls": [
+        "cascade_api.CascadeError",
+        "cascade_api.load_cascades",
+        "cascade_api.ping",
+        "cascade_api.prepare",
+        "cascade_api.save_cascades",
+        "ctl",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/cascade-toggle",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3496,
+      "end_line": 3587,
+      "predicate": "path in (PANEL_PATH + '/cascade-add', PANEL_PATH + '/cascade-toggle', PANEL_PATH + '/cascade-delete', PANEL_PATH + '/cascade-users', PANEL_PATH + '/cascade-ping')",
+      "operations": [],
+      "calls": [
+        "cascade_api.CascadeError",
+        "cascade_api.load_cascades",
+        "cascade_api.ping",
+        "cascade_api.prepare",
+        "cascade_api.save_cascades",
+        "ctl",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/cascade-users",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3496,
+      "end_line": 3587,
+      "predicate": "path in (PANEL_PATH + '/cascade-add', PANEL_PATH + '/cascade-toggle', PANEL_PATH + '/cascade-delete', PANEL_PATH + '/cascade-users', PANEL_PATH + '/cascade-ping')",
+      "operations": [],
+      "calls": [
+        "cascade_api.CascadeError",
+        "cascade_api.load_cascades",
+        "cascade_api.ping",
+        "cascade_api.prepare",
+        "cascade_api.save_cascades",
+        "ctl",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/invite-action",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3589,
+      "end_line": 3627,
+      "predicate": "path == PANEL_PATH + '/invite-action'",
+      "operations": [
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "create"
+          ],
+          "line": 3592
+        },
+        {
+          "selector": "operation",
+          "comparison": "In",
+          "values": [
+            "delete",
+            "toggle"
+          ],
+          "line": 3610
+        },
+        {
+          "selector": "operation",
+          "comparison": "Eq",
+          "values": [
+            "delete"
+          ],
+          "line": 3617
+        }
+      ],
+      "calls": [
+        "onyx_subscriptions.clean_name",
+        "onyx_subscriptions.limits",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/import-preview",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3629,
+      "end_line": 3641,
+      "predicate": "path == PANEL_PATH + '/import-preview'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/alerts-save",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3643,
+      "end_line": 3661,
+      "predicate": "path == PANEL_PATH + '/alerts-save'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/audit-clear",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3663,
+      "end_line": 3666,
+      "predicate": "path == PANEL_PATH + '/audit-clear'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/backup-now",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3668,
+      "end_line": 3789,
+      "predicate": "path == PANEL_PATH + '/backup-now'",
+      "operations": [],
+      "calls": [
+        "onyx_cloud.upload",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/plans-save",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3791,
+      "end_line": 3836,
+      "predicate": "path == PANEL_PATH + '/plans-save'",
+      "operations": [
+        {
+          "selector": "op",
+          "comparison": "Eq",
+          "values": [
+            "create"
+          ],
+          "line": 3800
+        },
+        {
+          "selector": "op",
+          "comparison": "Eq",
+          "values": [
+            "delete"
+          ],
+          "line": 3819
+        },
+        {
+          "selector": "op",
+          "comparison": "Eq",
+          "values": [
+            "trial"
+          ],
+          "line": 3822
+        }
+      ],
+      "calls": [
+        "onyx_limits.validate",
+        "self.redirect",
+        "self.send_html"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/backup-cloud-save",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3837,
+      "end_line": 3846,
+      "predicate": "path == PANEL_PATH + '/backup-cloud-save'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/gdrive-start",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3848,
+      "end_line": 3860,
+      "predicate": "path == PANEL_PATH + '/gdrive-start'",
+      "operations": [],
+      "calls": [
+        "onyx_cloud.gdrive_oauth_url",
+        "onyx_cloud.gdrive_save_client",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/yandex-connect",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3862,
+      "end_line": 3871,
+      "predicate": "path == PANEL_PATH + '/yandex-connect'",
+      "operations": [],
+      "calls": [
+        "onyx_cloud.yandex_save_token",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/yandex-disconnect",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3873,
+      "end_line": 3876,
+      "predicate": "path == PANEL_PATH + '/yandex-disconnect'",
+      "operations": [],
+      "calls": [
+        "onyx_cloud.yandex_disconnect",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/mailru-connect",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3878,
+      "end_line": 3885,
+      "predicate": "path == PANEL_PATH + '/mailru-connect'",
+      "operations": [],
+      "calls": [
+        "onyx_cloud.mailru_connect",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/mailru-disconnect",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3887,
+      "end_line": 3890,
+      "predicate": "path == PANEL_PATH + '/mailru-disconnect'",
+      "operations": [],
+      "calls": [
+        "onyx_cloud.mailru_disconnect",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/gdrive-disconnect",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3892,
+      "end_line": 3895,
+      "predicate": "path == PANEL_PATH + '/gdrive-disconnect'",
+      "operations": [],
+      "calls": [
+        "onyx_cloud.gdrive_disconnect",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/firewall-port",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3897,
+      "end_line": 3907,
+      "predicate": "path == PANEL_PATH + '/firewall-port'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/diagnostics-run",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3909,
+      "end_line": 3911,
+      "predicate": "path == PANEL_PATH + '/diagnostics-run'",
+      "operations": [],
+      "calls": [
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/import",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 3913,
+      "end_line": 4065,
+      "predicate": "path == PANEL_PATH + '/import'",
+      "operations": [],
+      "calls": [
+        "ctl",
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/panel-password",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 4067,
+      "end_line": 4088,
+      "predicate": "path == PANEL_PATH + '/panel-password'",
+      "operations": [],
+      "calls": [
+        "self.send_header",
+        "self.send_html",
+        "self.send_json",
+        "self.send_response"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/panel-login",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 4090,
+      "end_line": 4107,
+      "predicate": "path == PANEL_PATH + '/panel-login'",
+      "operations": [],
+      "calls": [
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "method": "POST",
+      "path": "{panel}/panel-path",
+      "kind": "exact",
+      "guard": "session_admin_csrf",
+      "observer_allowed": false,
+      "source": "panel.py",
+      "line": 4109,
+      "end_line": 4181,
+      "predicate": "path == PANEL_PATH + '/panel-path'",
+      "operations": [],
+      "calls": [
+        "self.redirect",
+        "self.send_html",
+        "self.send_json"
+      ],
+      "migration_status": "UNVERIFIED"
+    }
+  ],
+  "observer_get_suffixes": [
+    "/",
+    "/dashboard",
+    "/dashboard-data",
+    "/clients-state",
+    "/users",
+    "/nodes",
+    "/nodes-state",
+    "/cascade",
+    "/cascade-state",
+    "/routing",
+    "/updates",
+    "/restart-status",
+    "/logout"
+  ],
+  "observer_post_suffixes": [
+    "/logout"
+  ],
+  "observer_post_note": "Authorization exception only: no explicit POST logout handler, GET logout clears cookie.",
+  "workers": [
+    "heal_caddy_route",
+    "expiry_sweep",
+    "notifications_worker",
+    "backup_worker",
+    "failover_worker",
+    "openflux_watchdog",
+    "limits_worker",
+    "alerts_worker",
+    "traffic_sampler",
+    "censor_worker",
+    "defense_worker",
+    "unbound_worker",
+    "adblock_worker"
+  ],
+  "modules": [
+    {
+      "name": "onyx_access.py",
+      "lines": 63,
+      "sha256": "5e143b8098df1b57777ef6c3119f49805328c751e50d1183b2185a4bb90cff13",
+      "functions": [
+        {
+          "name": "device_hash",
+          "line": 22,
+          "end_line": 23
+        },
+        {
+          "name": "record_login",
+          "line": 26,
+          "end_line": 46
+        },
+        {
+          "name": "last_logins",
+          "line": 49,
+          "end_line": 55
+        },
+        {
+          "name": "observer_can_get",
+          "line": 58,
+          "end_line": 59
+        },
+        {
+          "name": "observer_can_post",
+          "line": 62,
+          "end_line": 63
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_adblock.py",
+      "lines": 253,
+      "sha256": "9f695898824bd305303779a953f81931a2e6dbc34dc43c78014e187311a3c0b2",
+      "functions": [
+        {
+          "name": "normalize",
+          "line": 30,
+          "end_line": 42
+        },
+        {
+          "name": "enabled",
+          "line": 45,
+          "end_line": 46
+        },
+        {
+          "name": "parse_list",
+          "line": 49,
+          "end_line": 76
+        },
+        {
+          "name": "parse_custom",
+          "line": 79,
+          "end_line": 82
+        },
+        {
+          "name": "gateway_ips",
+          "line": 85,
+          "end_line": 97
+        },
+        {
+          "name": "render_conf",
+          "line": 100,
+          "end_line": 115
+        },
+        {
+          "name": "fetch_list",
+          "line": 118,
+          "end_line": 128
+        },
+        {
+          "name": "_reload_unbound",
+          "line": 131,
+          "end_line": 145
+        },
+        {
+          "name": "_unbound_why",
+          "line": 148,
+          "end_line": 157
+        },
+        {
+          "name": "_is_active",
+          "line": 160,
+          "end_line": 162
+        },
+        {
+          "name": "_heal_trust_anchor",
+          "line": 165,
+          "end_line": 184
+        },
+        {
+          "name": "probe_unbound",
+          "line": 187,
+          "end_line": 206
+        },
+        {
+          "name": "apply",
+          "line": 209,
+          "end_line": 233
+        },
+        {
+          "name": "remove",
+          "line": 236,
+          "end_line": 242
+        },
+        {
+          "name": "refresh",
+          "line": 245,
+          "end_line": 253
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 21,
+          "assignment": "LIST_CACHE = '/var/lib/onyx-panel/adblock-list.txt'"
+        },
+        {
+          "line": 23,
+          "assignment": "ENABLED_MARKER = '/etc/onyx-panel/adblock.enabled'"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_audit.py",
+      "lines": 46,
+      "sha256": "ebefce57e8683ce531051726264a575fc8a3d218d1fc2abebbe8c98e68a8c2ce",
+      "functions": [
+        {
+          "name": "entries",
+          "line": 28,
+          "end_line": 33
+        },
+        {
+          "name": "record",
+          "line": 36,
+          "end_line": 46
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_awg.py",
+      "lines": 365,
+      "sha256": "ff06dda48f788c96390ccdedbac8e9b2e344737354a0b3360dec2f98e0ef514e",
+      "functions": [
+        {
+          "name": "_mtu",
+          "line": 32,
+          "end_line": 33
+        },
+        {
+          "name": "_run",
+          "line": 36,
+          "end_line": 41
+        },
+        {
+          "name": "_key",
+          "line": 44,
+          "end_line": 48
+        },
+        {
+          "name": "_public",
+          "line": 51,
+          "end_line": 55
+        },
+        {
+          "name": "_interface",
+          "line": 58,
+          "end_line": 61
+        },
+        {
+          "name": "_occupied_udp_ports",
+          "line": 64,
+          "end_line": 66
+        },
+        {
+          "name": "_allocate_port",
+          "line": 69,
+          "end_line": 75
+        },
+        {
+          "name": "_allocate_network",
+          "line": 78,
+          "end_line": 87
+        },
+        {
+          "name": "_parameters",
+          "line": 90,
+          "end_line": 135
+        },
+        {
+          "name": "new_user",
+          "line": 138,
+          "end_line": 164
+        },
+        {
+          "name": "upgrade_users",
+          "line": 167,
+          "end_line": 200
+        },
+        {
+          "name": "_parameter_lines",
+          "line": 203,
+          "end_line": 209
+        },
+        {
+          "name": "_server_config",
+          "line": 212,
+          "end_line": 219
+        },
+        {
+          "name": "_atomic_text",
+          "line": 222,
+          "end_line": 241
+        },
+        {
+          "name": "_validate_user",
+          "line": 244,
+          "end_line": 279
+        },
+        {
+          "name": "service_for",
+          "line": 282,
+          "end_line": 283
+        },
+        {
+          "name": "sync",
+          "line": 286,
+          "end_line": 320
+        },
+        {
+          "name": "_client_dns",
+          "line": 323,
+          "end_line": 333
+        },
+        {
+          "name": "client_config",
+          "line": 336,
+          "end_line": 345
+        },
+        {
+          "name": "traffic",
+          "line": 348,
+          "end_line": 363
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 18,
+          "assignment": "CONFIG_DIR = '/etc/onyx-panel/awg'"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_bypass.py",
+      "lines": 162,
+      "sha256": "fe299fbef6029dfa152f74d6b0a3466643dbebf1174ea345119c3471d1c256a1",
+      "functions": [
+        {
+          "name": "_port",
+          "line": 35,
+          "end_line": 44
+        },
+        {
+          "name": "normalize",
+          "line": 47,
+          "end_line": 76
+        },
+        {
+          "name": "apply_form",
+          "line": 79,
+          "end_line": 119
+        },
+        {
+          "name": "fragment_settings",
+          "line": 122,
+          "end_line": 127
+        },
+        {
+          "name": "fp_for",
+          "line": 130,
+          "end_line": 145
+        },
+        {
+          "name": "preset_apply",
+          "line": 148,
+          "end_line": 162
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_cascade.py",
+      "lines": 548,
+      "sha256": "337ce8f232ea935def8233e7631f299e1dfaa3846f856d594469065aa9b15db2",
+      "functions": [
+        {
+          "name": "user_email",
+          "line": 42,
+          "end_line": 44
+        },
+        {
+          "name": "_first",
+          "line": 47,
+          "end_line": 52
+        },
+        {
+          "name": "_host_header",
+          "line": 55,
+          "end_line": 56
+        },
+        {
+          "name": "_websocket_path",
+          "line": 59,
+          "end_line": 67
+        },
+        {
+          "name": "parse_link",
+          "line": 70,
+          "end_line": 186
+        },
+        {
+          "name": "transport_label",
+          "line": 189,
+          "end_line": 197
+        },
+        {
+          "name": "_normalize",
+          "line": 200,
+          "end_line": 230
+        },
+        {
+          "name": "load_cascades",
+          "line": 233,
+          "end_line": 242
+        },
+        {
+          "name": "save_cascades",
+          "line": 245,
+          "end_line": 258
+        },
+        {
+          "name": "_is_own_address",
+          "line": 261,
+          "end_line": 264
+        },
+        {
+          "name": "prepare",
+          "line": 267,
+          "end_line": 284
+        },
+        {
+          "name": "build_outbound",
+          "line": 287,
+          "end_line": 295
+        },
+        {
+          "name": "_cascadable_uids",
+          "line": 298,
+          "end_line": 303
+        },
+        {
+          "name": "route_assignment",
+          "line": 306,
+          "end_line": 334
+        },
+        {
+          "name": "xray_balancer",
+          "line": 337,
+          "end_line": 355
+        },
+        {
+          "name": "xray_additions",
+          "line": 358,
+          "end_line": 380
+        },
+        {
+          "name": "wait_for_port",
+          "line": 383,
+          "end_line": 393
+        },
+        {
+          "name": "ping",
+          "line": 478,
+          "end_line": 512
+        },
+        {
+          "name": "speedtest",
+          "line": 515,
+          "end_line": 548
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 19,
+          "assignment": "XRAY_BIN = '/opt/onyx-panel/xray/xray'"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_censor.py",
+      "lines": 198,
+      "sha256": "76e562abdbf3723359767bacbcc7c274d5b01a6faec769f828d15bd105d1295e",
+      "functions": [
+        {
+          "name": "normalize_target",
+          "line": 29,
+          "end_line": 42
+        },
+        {
+          "name": "default_targets",
+          "line": 45,
+          "end_line": 63
+        },
+        {
+          "name": "probe_tcp",
+          "line": 66,
+          "end_line": 78
+        },
+        {
+          "name": "probe_tls",
+          "line": 81,
+          "end_line": 101
+        },
+        {
+          "name": "probe",
+          "line": 104,
+          "end_line": 115
+        },
+        {
+          "name": "run_probes",
+          "line": 118,
+          "end_line": 133
+        },
+        {
+          "name": "transitions",
+          "line": 136,
+          "end_line": 147
+        },
+        {
+          "name": "summarize",
+          "line": 150,
+          "end_line": 158
+        },
+        {
+          "name": "normalize_state",
+          "line": 161,
+          "end_line": 182
+        },
+        {
+          "name": "record_round",
+          "line": 185,
+          "end_line": 194
+        },
+        {
+          "name": "_elapsed",
+          "line": 197,
+          "end_line": 198
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_cloud.py",
+      "lines": 476,
+      "sha256": "20df0da3a4f7fa6a8cbb4614b5b1d2d6349fc7a65e1ea9b7e26757ba7d03cce5",
+      "functions": [
+        {
+          "name": "load_config",
+          "line": 40,
+          "end_line": 46
+        },
+        {
+          "name": "save_config",
+          "line": 49,
+          "end_line": 56
+        },
+        {
+          "name": "_drop_config",
+          "line": 59,
+          "end_line": 62
+        },
+        {
+          "name": "_human_gb",
+          "line": 65,
+          "end_line": 70
+        },
+        {
+          "name": "yandex_config",
+          "line": 75,
+          "end_line": 77
+        },
+        {
+          "name": "_yandex_own_token",
+          "line": 80,
+          "end_line": 82
+        },
+        {
+          "name": "yandex_save_token",
+          "line": 85,
+          "end_line": 91
+        },
+        {
+          "name": "yandex_disconnect",
+          "line": 94,
+          "end_line": 95
+        },
+        {
+          "name": "yandex_status",
+          "line": 98,
+          "end_line": 114
+        },
+        {
+          "name": "yandex_upload",
+          "line": 117,
+          "end_line": 132
+        },
+        {
+          "name": "yandex_prune",
+          "line": 135,
+          "end_line": 148
+        },
+        {
+          "name": "mailru_config",
+          "line": 153,
+          "end_line": 155
+        },
+        {
+          "name": "mailru_connect",
+          "line": 158,
+          "end_line": 176
+        },
+        {
+          "name": "mailru_disconnect",
+          "line": 179,
+          "end_line": 180
+        },
+        {
+          "name": "_mailru_own_token",
+          "line": 183,
+          "end_line": 205
+        },
+        {
+          "name": "_mailru_store_envelope",
+          "line": 208,
+          "end_line": 217
+        },
+        {
+          "name": "mailru_status",
+          "line": 220,
+          "end_line": 231
+        },
+        {
+          "name": "mailru_upload",
+          "line": 234,
+          "end_line": 264
+        },
+        {
+          "name": "mailru_prune",
+          "line": 267,
+          "end_line": 281
+        },
+        {
+          "name": "gdrive_config",
+          "line": 286,
+          "end_line": 288
+        },
+        {
+          "name": "gdrive_disconnect",
+          "line": 291,
+          "end_line": 292
+        },
+        {
+          "name": "gdrive_status",
+          "line": 295,
+          "end_line": 305
+        },
+        {
+          "name": "_gdrive_token",
+          "line": 308,
+          "end_line": 328
+        },
+        {
+          "name": "gdrive_call",
+          "line": 331,
+          "end_line": 349
+        },
+        {
+          "name": "gdrive_folder_id",
+          "line": 352,
+          "end_line": 361
+        },
+        {
+          "name": "gdrive_upload",
+          "line": 364,
+          "end_line": 391
+        },
+        {
+          "name": "gdrive_prune",
+          "line": 394,
+          "end_line": 409
+        },
+        {
+          "name": "gdrive_save_client",
+          "line": 412,
+          "end_line": 420
+        },
+        {
+          "name": "gdrive_oauth_url",
+          "line": 423,
+          "end_line": 431
+        },
+        {
+          "name": "gdrive_exchange",
+          "line": 434,
+          "end_line": 460
+        },
+        {
+          "name": "status",
+          "line": 463,
+          "end_line": 464
+        },
+        {
+          "name": "upload",
+          "line": 467,
+          "end_line": 476
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 22,
+          "assignment": "CONFIG_FILE = '/var/lib/onyx-panel/cloud-backup.json'"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_components.py",
+      "lines": 548,
+      "sha256": "348aeec8aa72d863142fbab6ab4d1804ed069e744fd48007282d05a4067b83f4",
+      "functions": [
+        {
+          "name": "_run",
+          "line": 60,
+          "end_line": 61
+        },
+        {
+          "name": "_version_tuple",
+          "line": 64,
+          "end_line": 66
+        },
+        {
+          "name": "_version_file",
+          "line": 69,
+          "end_line": 71
+        },
+        {
+          "name": "_current",
+          "line": 74,
+          "end_line": 120
+        },
+        {
+          "name": "_fetch_releases",
+          "line": 127,
+          "end_line": 138
+        },
+        {
+          "name": "_openflux_releases",
+          "line": 141,
+          "end_line": 168
+        },
+        {
+          "name": "_tags",
+          "line": 171,
+          "end_line": 181
+        },
+        {
+          "name": "catalog",
+          "line": 184,
+          "end_line": 207
+        },
+        {
+          "name": "_asset_url",
+          "line": 214,
+          "end_line": 220
+        },
+        {
+          "name": "verify",
+          "line": 223,
+          "end_line": 249
+        },
+        {
+          "name": "status",
+          "line": 252,
+          "end_line": 261
+        },
+        {
+          "name": "start",
+          "line": 264,
+          "end_line": 307
+        },
+        {
+          "name": "_download",
+          "line": 310,
+          "end_line": 316
+        },
+        {
+          "name": "_safe_extract_sources",
+          "line": 319,
+          "end_line": 337
+        },
+        {
+          "name": "_find_go",
+          "line": 340,
+          "end_line": 352
+        },
+        {
+          "name": "_active_awg_units",
+          "line": 355,
+          "end_line": 359
+        },
+        {
+          "name": "_active_openflux_units",
+          "line": 362,
+          "end_line": 368
+        },
+        {
+          "name": "_replace_file",
+          "line": 371,
+          "end_line": 379
+        },
+        {
+          "name": "_install",
+          "line": 382,
+          "end_line": 501
+        },
+        {
+          "name": "run",
+          "line": 504,
+          "end_line": 542
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 23,
+          "assignment": "ROOT = Path('/var/lib/onyx-panel-components')"
+        },
+        {
+          "line": 26,
+          "assignment": "PACKAGE_DIR = Path('/opt/onyx-panel-package')"
+        },
+        {
+          "line": 28,
+          "assignment": "SPECS = {'xray': {'name': 'Xray', 'repo': 'https://github.com/XTLS/Xray-core.git', 'asset': 'https://github.com/XTLS/Xray-core/releases/download/{tag}/Xray-linux-64.zip', 'binary': Path('/opt/onyx-panel/xray/xray'), 'service': 'onyx-panel-xray.service', 'mode': 'asset'}, 'openflux': {'name': 'OpenFlux', 'repo': 'https://github.com/damnurmum/OpenFlux-Android.git', 'upstream': 'https://github.com/p1neappleXpress/OpenFlux.git', 'asset': 'https://github.com/damnurmum/OpenFlux-Android/releases/download/{tag}/openflux-linux-amd64', 'binary': Path('/opt/onyx-panel/openflux/openflux'), 'service': 'onyx-panel-openflux.service', 'mode': 'asset'}, 'awg': {'name': 'AmneziaWG', 'repo': 'https://github.com/amnezia-vpn/amneziawg-go.git', 'binary': Path('/usr/local/bin/amneziawg-go'), 'mode': 'source'}, 'mtproto': {'name': 'MTProto', 'binary': Path('/opt/MTProxy/objs/bin/mtproto-proxy'), 'mode': 'refresh'}}"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_defense.py",
+      "lines": 181,
+      "sha256": "cecb9f901920d11297479f64e303d2a58fdbd9d02624e3c8f846595aea0a06b1",
+      "functions": [
+        {
+          "name": "_signature",
+          "line": 31,
+          "end_line": 35
+        },
+        {
+          "name": "classify",
+          "line": 38,
+          "end_line": 40
+        },
+        {
+          "name": "ban_command",
+          "line": 43,
+          "end_line": 53
+        },
+        {
+          "name": "_key",
+          "line": 56,
+          "end_line": 57
+        },
+        {
+          "name": "note_hit",
+          "line": 60,
+          "end_line": 72
+        },
+        {
+          "name": "normalize_state",
+          "line": 75,
+          "end_line": 87
+        },
+        {
+          "name": "start",
+          "line": 94,
+          "end_line": 109
+        },
+        {
+          "name": "running",
+          "line": 112,
+          "end_line": 115
+        },
+        {
+          "name": "stop",
+          "line": 118,
+          "end_line": 123
+        },
+        {
+          "name": "_run",
+          "line": 126,
+          "end_line": 181
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_failover.py",
+      "lines": 49,
+      "sha256": "b989c6192067ebd560ed828d2aed9b2ab830b413a42c1c4673a2474781fa2b17",
+      "functions": [
+        {
+          "name": "active_cascade",
+          "line": 16,
+          "end_line": 20
+        },
+        {
+          "name": "standby_cascade",
+          "line": 23,
+          "end_line": 27
+        },
+        {
+          "name": "note_result",
+          "line": 30,
+          "end_line": 36
+        },
+        {
+          "name": "decide",
+          "line": 39,
+          "end_line": 49
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_firewall.py",
+      "lines": 163,
+      "sha256": "a06dd341ea325d77a20476c539e45d852c5e0f03a6be3aa4c272e258d9313f94",
+      "functions": [
+        {
+          "name": "_run",
+          "line": 26,
+          "end_line": 30
+        },
+        {
+          "name": "enabled",
+          "line": 33,
+          "end_line": 40
+        },
+        {
+          "name": "_load",
+          "line": 43,
+          "end_line": 67
+        },
+        {
+          "name": "_save",
+          "line": 70,
+          "end_line": 85
+        },
+        {
+          "name": "_existing",
+          "line": 88,
+          "end_line": 92
+        },
+        {
+          "name": "_present",
+          "line": 95,
+          "end_line": 97
+        },
+        {
+          "name": "_command_ok",
+          "line": 100,
+          "end_line": 103
+        },
+        {
+          "name": "reconcile",
+          "line": 106,
+          "end_line": 149
+        },
+        {
+          "name": "purge",
+          "line": 152,
+          "end_line": 163
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 17,
+          "assignment": "STATE = Path('/etc/onyx-panel/ufw-owned.json')"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_i18n.py",
+      "lines": 1864,
+      "sha256": "ec23c76453475119bd1ccbc04e2040e6400276f3701368ebc01574f568d03526",
+      "functions": [
+        {
+          "name": "set_request",
+          "line": 16,
+          "end_line": 38
+        },
+        {
+          "name": "lang",
+          "line": 41,
+          "end_line": 42
+        },
+        {
+          "name": "_engine",
+          "line": 1809,
+          "end_line": 1814
+        },
+        {
+          "name": "_translate_run",
+          "line": 1817,
+          "end_line": 1828
+        },
+        {
+          "name": "_plain",
+          "line": 1831,
+          "end_line": 1836
+        },
+        {
+          "name": "t",
+          "line": 1839,
+          "end_line": 1843
+        },
+        {
+          "name": "walk",
+          "line": 1846,
+          "end_line": 1856
+        },
+        {
+          "name": "document",
+          "line": 1859,
+          "end_line": 1864
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_limits.py",
+      "lines": 157,
+      "sha256": "c6b825021bf1566b9e8747ab6416c81d5103335546a7a6de27bae2138c1796fc",
+      "functions": [
+        {
+          "name": "month_key",
+          "line": 21,
+          "end_line": 22
+        },
+        {
+          "name": "validate",
+          "line": 25,
+          "end_line": 32
+        },
+        {
+          "name": "limits",
+          "line": 35,
+          "end_line": 37
+        },
+        {
+          "name": "profile_ids",
+          "line": 40,
+          "end_line": 46
+        },
+        {
+          "name": "client_name",
+          "line": 49,
+          "end_line": 56
+        },
+        {
+          "name": "is_enabled",
+          "line": 59,
+          "end_line": 66
+        },
+        {
+          "name": "load_bases",
+          "line": 69,
+          "end_line": 75
+        },
+        {
+          "name": "save_bases",
+          "line": 78,
+          "end_line": 84
+        },
+        {
+          "name": "usage_for",
+          "line": 87,
+          "end_line": 102
+        },
+        {
+          "name": "roll",
+          "line": 105,
+          "end_line": 122
+        },
+        {
+          "name": "marks",
+          "line": 125,
+          "end_line": 127
+        },
+        {
+          "name": "evaluate",
+          "line": 130,
+          "end_line": 140
+        },
+        {
+          "name": "expired_marks",
+          "line": 143,
+          "end_line": 157
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_metrics.py",
+      "lines": 266,
+      "sha256": "c4123c5cf7a2b55d86bf6786f138a96b689ba7d5c80a3eab6344d8a5b74652b4",
+      "functions": [
+        {
+          "name": "read_state",
+          "line": 23,
+          "end_line": 29
+        },
+        {
+          "name": "atomic_json",
+          "line": 32,
+          "end_line": 47
+        },
+        {
+          "name": "proc_text",
+          "line": 50,
+          "end_line": 54
+        },
+        {
+          "name": "_service_fields",
+          "line": 57,
+          "end_line": 65
+        },
+        {
+          "name": "_openflux_snapshot",
+          "line": 68,
+          "end_line": 87
+        },
+        {
+          "name": "_awg_snapshot",
+          "line": 90,
+          "end_line": 107
+        },
+        {
+          "name": "service_snapshot",
+          "line": 110,
+          "end_line": 125
+        },
+        {
+          "name": "make_sample",
+          "line": 128,
+          "end_line": 168
+        },
+        {
+          "name": "sample_metrics",
+          "line": 171,
+          "end_line": 195
+        },
+        {
+          "name": "_roll_hourly",
+          "line": 201,
+          "end_line": 219
+        },
+        {
+          "name": "_range_series",
+          "line": 222,
+          "end_line": 237
+        },
+        {
+          "name": "dashboard_data",
+          "line": 240,
+          "end_line": 245
+        },
+        {
+          "name": "collect_once",
+          "line": 248,
+          "end_line": 258
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 13,
+          "assignment": "STATE = Path('/var/lib/onyx-panel/metrics.json')"
+        },
+        {
+          "line": 14,
+          "assignment": "TRAFFIC = Path('/var/lib/onyx-panel/traffic.json')"
+        },
+        {
+          "line": 15,
+          "assignment": "ERROR = Path('/var/lib/onyx-panel/metrics-error.json')"
+        },
+        {
+          "line": 19,
+          "assignment": "OPENFLUX_PROFILES = Path('/etc/onyx-panel/openflux/profiles')"
+        },
+        {
+          "line": 20,
+          "assignment": "AWG_CONFIGS = Path('/etc/onyx-panel/awg')"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_nodes.py",
+      "lines": 389,
+      "sha256": "ef824298920038f205819d4891d6bc09ec405ea34d6044090ef31ee80de6745a",
+      "functions": [
+        {
+          "name": "atomic_json",
+          "line": 48,
+          "end_line": 63
+        },
+        {
+          "name": "ensure_api_key",
+          "line": 66,
+          "end_line": 80
+        },
+        {
+          "name": "make_connection_token",
+          "line": 83,
+          "end_line": 90
+        },
+        {
+          "name": "parse_connection_token",
+          "line": 93,
+          "end_line": 107
+        },
+        {
+          "name": "bearer_valid",
+          "line": 110,
+          "end_line": 120
+        },
+        {
+          "name": "clean_text",
+          "line": 123,
+          "end_line": 127
+        },
+        {
+          "name": "flag",
+          "line": 130,
+          "end_line": 134
+        },
+        {
+          "name": "location",
+          "line": 137,
+          "end_line": 144
+        },
+        {
+          "name": "location_prefix",
+          "line": 147,
+          "end_line": 153
+        },
+        {
+          "name": "load_location",
+          "line": 156,
+          "end_line": 161
+        },
+        {
+          "name": "save_location",
+          "line": 164,
+          "end_line": 167
+        },
+        {
+          "name": "detect_location",
+          "line": 170,
+          "end_line": 191
+        },
+        {
+          "name": "load_nodes",
+          "line": 194,
+          "end_line": 202
+        },
+        {
+          "name": "save_nodes",
+          "line": 205,
+          "end_line": 206
+        },
+        {
+          "name": "registry_lock",
+          "line": 209,
+          "end_line": 211
+        },
+        {
+          "name": "sync_registry",
+          "line": 214,
+          "end_line": 248
+        },
+        {
+          "name": "public_node",
+          "line": 251,
+          "end_line": 252
+        },
+        {
+          "name": "normalize_url",
+          "line": 255,
+          "end_line": 282
+        },
+        {
+          "name": "resolve_public",
+          "line": 285,
+          "end_line": 291
+        },
+        {
+          "name": "request",
+          "line": 299,
+          "end_line": 318
+        },
+        {
+          "name": "add_node",
+          "line": 321,
+          "end_line": 355
+        },
+        {
+          "name": "sync_profile",
+          "line": 358,
+          "end_line": 364
+        },
+        {
+          "name": "delete_profile",
+          "line": 367,
+          "end_line": 370
+        },
+        {
+          "name": "purge_profiles",
+          "line": 373,
+          "end_line": 375
+        },
+        {
+          "name": "metrics",
+          "line": 378,
+          "end_line": 381
+        },
+        {
+          "name": "node_status",
+          "line": 384,
+          "end_line": 387
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_openflux.py",
+      "lines": 1296,
+      "sha256": "465d369e827d41c49e06719444d821a40b1fb3f2f4ee47622048a91ae22d418b",
+      "functions": [
+        {
+          "name": "_mailru_grant",
+          "line": 80,
+          "end_line": 98
+        },
+        {
+          "name": "_store_mailru_credentials",
+          "line": 101,
+          "end_line": 108
+        },
+        {
+          "name": "save_mailru_credentials",
+          "line": 111,
+          "end_line": 123
+        },
+        {
+          "name": "load_mailru_credentials",
+          "line": 126,
+          "end_line": 133
+        },
+        {
+          "name": "_mailru_access_token",
+          "line": 136,
+          "end_line": 156
+        },
+        {
+          "name": "mailru_status",
+          "line": 159,
+          "end_line": 167
+        },
+        {
+          "name": "disconnect_mailru",
+          "line": 170,
+          "end_line": 176
+        },
+        {
+          "name": "_codec_for",
+          "line": 179,
+          "end_line": 181
+        },
+        {
+          "name": "_clean_transport",
+          "line": 184,
+          "end_line": 188
+        },
+        {
+          "name": "_transport_for",
+          "line": 191,
+          "end_line": 193
+        },
+        {
+          "name": "_run",
+          "line": 196,
+          "end_line": 201
+        },
+        {
+          "name": "_atomic",
+          "line": 204,
+          "end_line": 220
+        },
+        {
+          "name": "validate_document_url",
+          "line": 223,
+          "end_line": 244
+        },
+        {
+          "name": "_load",
+          "line": 247,
+          "end_line": 254
+        },
+        {
+          "name": "_service_active",
+          "line": 257,
+          "end_line": 265
+        },
+        {
+          "name": "_identity",
+          "line": 268,
+          "end_line": 273
+        },
+        {
+          "name": "_write_private_files",
+          "line": 276,
+          "end_line": 290
+        },
+        {
+          "name": "_unit_text",
+          "line": 293,
+          "end_line": 329
+        },
+        {
+          "name": "install_service",
+          "line": 332,
+          "end_line": 359
+        },
+        {
+          "name": "_start",
+          "line": 362,
+          "end_line": 375
+        },
+        {
+          "name": "configure",
+          "line": 378,
+          "end_line": 409
+        },
+        {
+          "name": "set_enabled",
+          "line": 412,
+          "end_line": 429
+        },
+        {
+          "name": "rotate_key",
+          "line": 432,
+          "end_line": 451
+        },
+        {
+          "name": "restore_if_configured",
+          "line": 454,
+          "end_line": 473
+        },
+        {
+          "name": "state",
+          "line": 476,
+          "end_line": 491
+        },
+        {
+          "name": "_clean_profile_name",
+          "line": 494,
+          "end_line": 498
+        },
+        {
+          "name": "_clean_platform",
+          "line": 501,
+          "end_line": 505
+        },
+        {
+          "name": "_extra_id",
+          "line": 508,
+          "end_line": 512
+        },
+        {
+          "name": "_extra_paths",
+          "line": 515,
+          "end_line": 524
+        },
+        {
+          "name": "_extra_service",
+          "line": 527,
+          "end_line": 528
+        },
+        {
+          "name": "_extra_configs",
+          "line": 531,
+          "end_line": 546
+        },
+        {
+          "name": "_write_extra_files",
+          "line": 549,
+          "end_line": 564
+        },
+        {
+          "name": "_extra_unit_text",
+          "line": 567,
+          "end_line": 603
+        },
+        {
+          "name": "_install_extra_service",
+          "line": 606,
+          "end_line": 617
+        },
+        {
+          "name": "_extra_active",
+          "line": 620,
+          "end_line": 623
+        },
+        {
+          "name": "_start_extra",
+          "line": 626,
+          "end_line": 641
+        },
+        {
+          "name": "profile_states",
+          "line": 644,
+          "end_line": 671
+        },
+        {
+          "name": "create_profile",
+          "line": 674,
+          "end_line": 708
+        },
+        {
+          "name": "profile_set_enabled",
+          "line": 711,
+          "end_line": 728
+        },
+        {
+          "name": "profile_rotate",
+          "line": 731,
+          "end_line": 741
+        },
+        {
+          "name": "delete_profile",
+          "line": 744,
+          "end_line": 769
+        },
+        {
+          "name": "_clean_expires",
+          "line": 782,
+          "end_line": 791
+        },
+        {
+          "name": "expired_profiles",
+          "line": 794,
+          "end_line": 799
+        },
+        {
+          "name": "_fetch_page",
+          "line": 802,
+          "end_line": 816
+        },
+        {
+          "name": "_page_state",
+          "line": 819,
+          "end_line": 827
+        },
+        {
+          "name": "_yandex_public_state",
+          "line": 830,
+          "end_line": 840
+        },
+        {
+          "name": "check_document",
+          "line": 843,
+          "end_line": 856
+        },
+        {
+          "name": "_load_health",
+          "line": 859,
+          "end_line": 864
+        },
+        {
+          "name": "_save_health",
+          "line": 867,
+          "end_line": 869
+        },
+        {
+          "name": "_profile_config",
+          "line": 872,
+          "end_line": 880
+        },
+        {
+          "name": "_store_profile",
+          "line": 883,
+          "end_line": 888
+        },
+        {
+          "name": "_used_urls",
+          "line": 891,
+          "end_line": 898
+        },
+        {
+          "name": "_start_profile",
+          "line": 901,
+          "end_line": 905
+        },
+        {
+          "name": "set_fallback",
+          "line": 908,
+          "end_line": 928
+        },
+        {
+          "name": "clear_fallback",
+          "line": 931,
+          "end_line": 940
+        },
+        {
+          "name": "apply_fallback",
+          "line": 943,
+          "end_line": 961
+        },
+        {
+          "name": "watchdog_tick",
+          "line": 964,
+          "end_line": 1024
+        },
+        {
+          "name": "_transport_label",
+          "line": 1027,
+          "end_line": 1031
+        },
+        {
+          "name": "_yandex_request",
+          "line": 1034,
+          "end_line": 1063
+        },
+        {
+          "name": "validate_yandex_token",
+          "line": 1066,
+          "end_line": 1071
+        },
+        {
+          "name": "load_yandex_token",
+          "line": 1074,
+          "end_line": 1078
+        },
+        {
+          "name": "save_yandex_token",
+          "line": 1081,
+          "end_line": 1084
+        },
+        {
+          "name": "_upload_plain",
+          "line": 1087,
+          "end_line": 1095
+        },
+        {
+          "name": "_resolve_public_url",
+          "line": 1098,
+          "end_line": 1112
+        },
+        {
+          "name": "create_yandex_document",
+          "line": 1115,
+          "end_line": 1148
+        },
+        {
+          "name": "_mailru_docx",
+          "line": 1166,
+          "end_line": 1186
+        },
+        {
+          "name": "_mailru_call",
+          "line": 1189,
+          "end_line": 1236
+        },
+        {
+          "name": "_mailru_upload",
+          "line": 1239,
+          "end_line": 1256
+        },
+        {
+          "name": "create_mailru_document",
+          "line": 1259,
+          "end_line": 1296
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 21,
+          "assignment": "CONFIG_DIR = Path('/etc/onyx-panel/openflux')"
+        },
+        {
+          "line": 26,
+          "assignment": "BIN = Path('/opt/onyx-panel/openflux/openflux')"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_panel_extras.py",
+      "lines": 13,
+      "sha256": "dd4b94348ece4ee48cb93519c4a9fb755939a94ed6892db76bea2897e7c30a60",
+      "functions": [
+        {
+          "name": "preview_document",
+          "line": 4,
+          "end_line": 13
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_promo.py",
+      "lines": 94,
+      "sha256": "4db3595048868a1c301ca5e235e21720bea55c05aec5508a50d3afa44bbf95df",
+      "functions": [
+        {
+          "name": "_code",
+          "line": 23,
+          "end_line": 27
+        },
+        {
+          "name": "normalize",
+          "line": 30,
+          "end_line": 61
+        },
+        {
+          "name": "create",
+          "line": 64,
+          "end_line": 88
+        },
+        {
+          "name": "delete",
+          "line": 91,
+          "end_line": 94
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_reality.py",
+      "lines": 293,
+      "sha256": "a2ce885e9eaf6dba6d01ef0ce8815e23bb2e685148ff53eae2e3e6f0d7c8fd61",
+      "functions": [
+        {
+          "name": "_b64key",
+          "line": 35,
+          "end_line": 37
+        },
+        {
+          "name": "load",
+          "line": 44,
+          "end_line": 58
+        },
+        {
+          "name": "save",
+          "line": 61,
+          "end_line": 68
+        },
+        {
+          "name": "reset",
+          "line": 71,
+          "end_line": 76
+        },
+        {
+          "name": "validate",
+          "line": 79,
+          "end_line": 103
+        },
+        {
+          "name": "setup",
+          "line": 106,
+          "end_line": 118
+        },
+        {
+          "name": "enabled",
+          "line": 121,
+          "end_line": 122
+        },
+        {
+          "name": "eligible_users",
+          "line": 125,
+          "end_line": 129
+        },
+        {
+          "name": "inbound",
+          "line": 132,
+          "end_line": 148
+        },
+        {
+          "name": "link",
+          "line": 151,
+          "end_line": 168
+        },
+        {
+          "name": "check_dest",
+          "line": 171,
+          "end_line": 203
+        },
+        {
+          "name": "_wait_port",
+          "line": 206,
+          "end_line": 216
+        },
+        {
+          "name": "selftest",
+          "line": 219,
+          "end_line": 293
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_routing.py",
+      "lines": 106,
+      "sha256": "553ad4c8f651817cec9fc11172e73b389a7d024ba5d423d99a16436b106e4fab",
+      "functions": [
+        {
+          "name": "_clean_entry",
+          "line": 31,
+          "end_line": 40
+        },
+        {
+          "name": "_clean_list",
+          "line": 43,
+          "end_line": 54
+        },
+        {
+          "name": "normalize",
+          "line": 57,
+          "end_line": 61
+        },
+        {
+          "name": "load",
+          "line": 64,
+          "end_line": 70
+        },
+        {
+          "name": "save",
+          "line": 73,
+          "end_line": 83
+        },
+        {
+          "name": "xray_additions",
+          "line": 86,
+          "end_line": 106
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_subscriptions.py",
+      "lines": 187,
+      "sha256": "6801282fd7cfbfa73c19f3a0dd7c2459ade19eff2f3ac77ba2f29a9b192defe8",
+      "functions": [
+        {
+          "name": "accounts",
+          "line": 20,
+          "end_line": 24
+        },
+        {
+          "name": "find_account",
+          "line": 27,
+          "end_line": 31
+        },
+        {
+          "name": "clean_name",
+          "line": 34,
+          "end_line": 38
+        },
+        {
+          "name": "limits",
+          "line": 41,
+          "end_line": 48
+        },
+        {
+          "name": "protocols",
+          "line": 51,
+          "end_line": 55
+        },
+        {
+          "name": "drop_profiles",
+          "line": 58,
+          "end_line": 60
+        },
+        {
+          "name": "provision",
+          "line": 63,
+          "end_line": 80
+        },
+        {
+          "name": "mutate",
+          "line": 83,
+          "end_line": 147
+        },
+        {
+          "name": "issue",
+          "line": 150,
+          "end_line": 187
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_telegram.py",
+      "lines": 104,
+      "sha256": "b4562015279f80a2a80d14ec9dc2d75be061e2b93a9e580073c755a88ae2b60a",
+      "functions": [
+        {
+          "name": "normalize_config",
+          "line": 22,
+          "end_line": 35
+        },
+        {
+          "name": "configured",
+          "line": 38,
+          "end_line": 40
+        },
+        {
+          "name": "_post",
+          "line": 43,
+          "end_line": 51
+        },
+        {
+          "name": "get_me",
+          "line": 54,
+          "end_line": 56
+        },
+        {
+          "name": "send_message",
+          "line": 59,
+          "end_line": 65
+        },
+        {
+          "name": "send_document",
+          "line": 68,
+          "end_line": 78
+        },
+        {
+          "name": "quiet_active",
+          "line": 81,
+          "end_line": 95
+        },
+        {
+          "name": "notify",
+          "line": 98,
+          "end_line": 104
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_totp.py",
+      "lines": 78,
+      "sha256": "99029e6c26f5fa460d4a6299647117bf0b5ff8b812a12ed26a34587e9a210b62",
+      "functions": [
+        {
+          "name": "generate_secret",
+          "line": 18,
+          "end_line": 19
+        },
+        {
+          "name": "_decode",
+          "line": 22,
+          "end_line": 27
+        },
+        {
+          "name": "totp_at",
+          "line": 30,
+          "end_line": 37
+        },
+        {
+          "name": "verify",
+          "line": 40,
+          "end_line": 50
+        },
+        {
+          "name": "verify_counter",
+          "line": 53,
+          "end_line": 70
+        },
+        {
+          "name": "provisioning_uri",
+          "line": 73,
+          "end_line": 78
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_ui.py",
+      "lines": 3935,
+      "sha256": "7ad4e37c291a84c2e63c6a933e079ad7732cb2ab61a322af178ce38f5ba9e6f6",
+      "functions": [
+        {
+          "name": "_installed_version",
+          "line": 15,
+          "end_line": 25
+        },
+        {
+          "name": "login_version",
+          "line": 28,
+          "end_line": 32
+        },
+        {
+          "name": "esc",
+          "line": 35,
+          "end_line": 35
+        },
+        {
+          "name": "size",
+          "line": 38,
+          "end_line": 43
+        },
+        {
+          "name": "duration",
+          "line": 46,
+          "end_line": 49
+        },
+        {
+          "name": "icon",
+          "line": 52,
+          "end_line": 79
+        },
+        {
+          "name": "qr_attributes",
+          "line": 342,
+          "end_line": 356
+        },
+        {
+          "name": "qr_dialog",
+          "line": 528,
+          "end_line": 529
+        },
+        {
+          "name": "restart_buttons",
+          "line": 637,
+          "end_line": 640
+        },
+        {
+          "name": "bell_button",
+          "line": 643,
+          "end_line": 647
+        },
+        {
+          "name": "ui_version",
+          "line": 811,
+          "end_line": 813
+        },
+        {
+          "name": "page_layout",
+          "line": 816,
+          "end_line": 826
+        },
+        {
+          "name": "login_ui",
+          "line": 829,
+          "end_line": 983
+        },
+        {
+          "name": "hidden",
+          "line": 1000,
+          "end_line": 1001
+        },
+        {
+          "name": "aggregate",
+          "line": 1004,
+          "end_line": 1007
+        },
+        {
+          "name": "badge",
+          "line": 1010,
+          "end_line": 1011
+        },
+        {
+          "name": "protocol_checks",
+          "line": 1014,
+          "end_line": 1016
+        },
+        {
+          "name": "subscription_card",
+          "line": 1019,
+          "end_line": 1041
+        },
+        {
+          "name": "direct_card",
+          "line": 1044,
+          "end_line": 1081
+        },
+        {
+          "name": "live_subscriptions",
+          "line": 1084,
+          "end_line": 1087
+        },
+        {
+          "name": "node_pills",
+          "line": 1090,
+          "end_line": 1094
+        },
+        {
+          "name": "client_records",
+          "line": 1097,
+          "end_line": 1143
+        },
+        {
+          "name": "client_protocols",
+          "line": 1146,
+          "end_line": 1148
+        },
+        {
+          "name": "client_summary",
+          "line": 1151,
+          "end_line": 1155
+        },
+        {
+          "name": "client_glances",
+          "line": 1158,
+          "end_line": 1169
+        },
+        {
+          "name": "flux_health_note",
+          "line": 1178,
+          "end_line": 1189
+        },
+        {
+          "name": "flux_until_note",
+          "line": 1192,
+          "end_line": 1194
+        },
+        {
+          "name": "flux_fallback_html",
+          "line": 1197,
+          "end_line": 1224
+        },
+        {
+          "name": "openflux_profiles_ui",
+          "line": 1229,
+          "end_line": 1246
+        },
+        {
+          "name": "openflux_create_dialog",
+          "line": 1249,
+          "end_line": 1251
+        },
+        {
+          "name": "users_ui",
+          "line": 1254,
+          "end_line": 1355
+        },
+        {
+          "name": "node_flag",
+          "line": 1392,
+          "end_line": 1394
+        },
+        {
+          "name": "node_flag_image",
+          "line": 1397,
+          "end_line": 1400
+        },
+        {
+          "name": "nodes_live_block",
+          "line": 1403,
+          "end_line": 1425
+        },
+        {
+          "name": "node_state_script",
+          "line": 1428,
+          "end_line": 1552
+        },
+        {
+          "name": "node_country_select",
+          "line": 1555,
+          "end_line": 1564
+        },
+        {
+          "name": "node_add_script",
+          "line": 1567,
+          "end_line": 1622
+        },
+        {
+          "name": "nodes_ui",
+          "line": 1625,
+          "end_line": 1649
+        },
+        {
+          "name": "editor_ui",
+          "line": 2336,
+          "end_line": 2427
+        },
+        {
+          "name": "_line_path",
+          "line": 2444,
+          "end_line": 2452
+        },
+        {
+          "name": "chart",
+          "line": 2455,
+          "end_line": 2479
+        },
+        {
+          "name": "nodes_glances_script",
+          "line": 2482,
+          "end_line": 2497
+        },
+        {
+          "name": "nodes_glances",
+          "line": 2498,
+          "end_line": 2537
+        },
+        {
+          "name": "_plural",
+          "line": 2543,
+          "end_line": 2549
+        },
+        {
+          "name": "_mini_avatar",
+          "line": 2552,
+          "end_line": 2564
+        },
+        {
+          "name": "_gauge_card",
+          "line": 2567,
+          "end_line": 2578
+        },
+        {
+          "name": "dashboard_body",
+          "line": 2581,
+          "end_line": 2641
+        },
+        {
+          "name": "_top_consumers_card",
+          "line": 2644,
+          "end_line": 2665
+        },
+        {
+          "name": "dashboard_page",
+          "line": 2668,
+          "end_line": 2692
+        },
+        {
+          "name": "_chip_editor",
+          "line": 2964,
+          "end_line": 2972
+        },
+        {
+          "name": "routing_ui",
+          "line": 2975,
+          "end_line": 3024
+        },
+        {
+          "name": "cascade_check_html",
+          "line": 3156,
+          "end_line": 3164
+        },
+        {
+          "name": "cascade_speed_html",
+          "line": 3167,
+          "end_line": 3177
+        },
+        {
+          "name": "cascade_state_view",
+          "line": 3180,
+          "end_line": 3200
+        },
+        {
+          "name": "cascade_card",
+          "line": 3206,
+          "end_line": 3227
+        },
+        {
+          "name": "cascade_ui",
+          "line": 3230,
+          "end_line": 3238
+        },
+        {
+          "name": "updates_ui",
+          "line": 3244,
+          "end_line": 3269
+        },
+        {
+          "name": "extra_icon",
+          "line": 3285,
+          "end_line": 3287
+        },
+        {
+          "name": "card_expand",
+          "line": 3290,
+          "end_line": 3294
+        },
+        {
+          "name": "spark_svg",
+          "line": 3297,
+          "end_line": 3309
+        },
+        {
+          "name": "limit_bar",
+          "line": 3312,
+          "end_line": 3322
+        },
+        {
+          "name": "_public_document",
+          "line": 3378,
+          "end_line": 3382
+        },
+        {
+          "name": "subscription_page_html",
+          "line": 3390,
+          "end_line": 3431
+        },
+        {
+          "name": "status_page_html",
+          "line": 3434,
+          "end_line": 3445
+        },
+        {
+          "name": "invite_page_html",
+          "line": 3448,
+          "end_line": 3493
+        },
+        {
+          "name": "settings_extras",
+          "line": 3630,
+          "end_line": 3831
+        },
+        {
+          "name": "logs_ui",
+          "line": 3839,
+          "end_line": 3854
+        },
+        {
+          "name": "diagnostics_ui",
+          "line": 3891,
+          "end_line": 3909
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_update.py",
+      "lines": 412,
+      "sha256": "a6143305b885a9ad1492f547375f20a605d442b10581ba554274f680d51f71bb",
+      "functions": [
+        {
+          "name": "package_available",
+          "line": 35,
+          "end_line": 37
+        },
+        {
+          "name": "failure_message",
+          "line": 40,
+          "end_line": 61
+        },
+        {
+          "name": "current_version",
+          "line": 64,
+          "end_line": 66
+        },
+        {
+          "name": "version_tuple",
+          "line": 69,
+          "end_line": 72
+        },
+        {
+          "name": "newer",
+          "line": 75,
+          "end_line": 77
+        },
+        {
+          "name": "unit_running",
+          "line": 80,
+          "end_line": 82
+        },
+        {
+          "name": "get_status",
+          "line": 85,
+          "end_line": 129
+        },
+        {
+          "name": "load_notes",
+          "line": 141,
+          "end_line": 146
+        },
+        {
+          "name": "save_notes",
+          "line": 149,
+          "end_line": 150
+        },
+        {
+          "name": "notes_public",
+          "line": 153,
+          "end_line": 155
+        },
+        {
+          "name": "add_note",
+          "line": 158,
+          "end_line": 183
+        },
+        {
+          "name": "mark_notes_read",
+          "line": 186,
+          "end_line": 190
+        },
+        {
+          "name": "clear_notes",
+          "line": 193,
+          "end_line": 195
+        },
+        {
+          "name": "prune_available",
+          "line": 198,
+          "end_line": 203
+        },
+        {
+          "name": "repo_slug",
+          "line": 206,
+          "end_line": 209
+        },
+        {
+          "name": "parse_notes",
+          "line": 212,
+          "end_line": 221
+        },
+        {
+          "name": "release_notes",
+          "line": 224,
+          "end_line": 242
+        },
+        {
+          "name": "announce_finished",
+          "line": 245,
+          "end_line": 285
+        },
+        {
+          "name": "_lock",
+          "line": 288,
+          "end_line": 297
+        },
+        {
+          "name": "check_release",
+          "line": 300,
+          "end_line": 356
+        },
+        {
+          "name": "start_update",
+          "line": 359,
+          "end_line": 383
+        },
+        {
+          "name": "run_update",
+          "line": 386,
+          "end_line": 407
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 12,
+          "assignment": "ROOT = Path('/var/lib/onyx-panel-update')"
+        },
+        {
+          "line": 15,
+          "assignment": "VERSION = Path('/etc/onyx-panel/version')"
+        },
+        {
+          "line": 31,
+          "assignment": "PACKAGE_DIR = Path('/opt/onyx-panel-package')"
+        },
+        {
+          "line": 32,
+          "assignment": "UPDATER = '/usr/local/sbin/onyx-panel-update'"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_warp.py",
+      "lines": 370,
+      "sha256": "0023f9df7d9b7bc35a7ad4ed4b24281cfd1eb7b651c9d7d6fc584c66e6f10a42",
+      "functions": [
+        {
+          "name": "configured",
+          "line": 43,
+          "end_line": 44
+        },
+        {
+          "name": "load",
+          "line": 47,
+          "end_line": 57
+        },
+        {
+          "name": "save",
+          "line": 60,
+          "end_line": 67
+        },
+        {
+          "name": "reset",
+          "line": 70,
+          "end_line": 75
+        },
+        {
+          "name": "_validate_keys",
+          "line": 78,
+          "end_line": 93
+        },
+        {
+          "name": "_x25519_base",
+          "line": 100,
+          "end_line": 134
+        },
+        {
+          "name": "keypair",
+          "line": 137,
+          "end_line": 145
+        },
+        {
+          "name": "register",
+          "line": 148,
+          "end_line": 203
+        },
+        {
+          "name": "import_config",
+          "line": 206,
+          "end_line": 237
+        },
+        {
+          "name": "xray_outbound",
+          "line": 240,
+          "end_line": 248
+        },
+        {
+          "name": "xray_additions",
+          "line": 251,
+          "end_line": 262
+        },
+        {
+          "name": "set_users",
+          "line": 265,
+          "end_line": 278
+        },
+        {
+          "name": "has_users",
+          "line": 281,
+          "end_line": 283
+        },
+        {
+          "name": "record_check",
+          "line": 286,
+          "end_line": 291
+        },
+        {
+          "name": "_wait_port",
+          "line": 294,
+          "end_line": 304
+        },
+        {
+          "name": "check",
+          "line": 307,
+          "end_line": 370
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 32,
+          "assignment": "XRAY_BIN = '/opt/onyx-panel/xray/xray'"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_webapi.py",
+      "lines": 89,
+      "sha256": "05c770b19ec66a427451bcfd96b6cab93ac5ca106b5da0ba692e938c5f1c7de7",
+      "functions": [
+        {
+          "name": "create_token",
+          "line": 17,
+          "end_line": 18
+        },
+        {
+          "name": "key_hash",
+          "line": 21,
+          "end_line": 22
+        },
+        {
+          "name": "new_key",
+          "line": 25,
+          "end_line": 28
+        },
+        {
+          "name": "find_key",
+          "line": 31,
+          "end_line": 39
+        },
+        {
+          "name": "public_keys",
+          "line": 42,
+          "end_line": 48
+        },
+        {
+          "name": "check_create",
+          "line": 51,
+          "end_line": 66
+        },
+        {
+          "name": "check_renew",
+          "line": 69,
+          "end_line": 77
+        },
+        {
+          "name": "normalize_uid",
+          "line": 80,
+          "end_line": 84
+        },
+        {
+          "name": "touch_key",
+          "line": 87,
+          "end_line": 89
+        }
+      ],
+      "legacy_paths": [],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "onyx_webpush.py",
+      "lines": 191,
+      "sha256": "fedcbdf464159914fff7ac3e70e91324ecb6a5b15eb166c93b1297f135bad325",
+      "functions": [
+        {
+          "name": "_b64url",
+          "line": 25,
+          "end_line": 26
+        },
+        {
+          "name": "_atomic_json",
+          "line": 29,
+          "end_line": 40
+        },
+        {
+          "name": "_read_json",
+          "line": 43,
+          "end_line": 47
+        },
+        {
+          "name": "_openssl",
+          "line": 50,
+          "end_line": 51
+        },
+        {
+          "name": "_generate_keys",
+          "line": 54,
+          "end_line": 73
+        },
+        {
+          "name": "public_key",
+          "line": 76,
+          "end_line": 86
+        },
+        {
+          "name": "_der_to_raw",
+          "line": 89,
+          "end_line": 102
+        },
+        {
+          "name": "_vapid_jwt",
+          "line": 105,
+          "end_line": 120
+        },
+        {
+          "name": "_load_subs",
+          "line": 123,
+          "end_line": 125
+        },
+        {
+          "name": "_save_subs",
+          "line": 128,
+          "end_line": 129
+        },
+        {
+          "name": "save_subscription",
+          "line": 132,
+          "end_line": 143
+        },
+        {
+          "name": "remove_subscription",
+          "line": 146,
+          "end_line": 148
+        },
+        {
+          "name": "_send",
+          "line": 151,
+          "end_line": 169
+        },
+        {
+          "name": "notify_new",
+          "line": 172,
+          "end_line": 191
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 17,
+          "assignment": "ROOT = Path('/var/lib/onyx-panel-update')"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    },
+    {
+      "name": "panel.py",
+      "lines": 5321,
+      "sha256": "7c223d52ee70e5086b08a5fc662cc10ce758193ecb21076a7c64c40dc88cd22b",
+      "functions": [
+        {
+          "name": "atomic_private",
+          "line": 200,
+          "end_line": 203
+        },
+        {
+          "name": "read_private",
+          "line": 205,
+          "end_line": 210
+        },
+        {
+          "name": "audit",
+          "line": 212,
+          "end_line": 220
+        },
+        {
+          "name": "load_bans",
+          "line": 222,
+          "end_line": 225
+        },
+        {
+          "name": "save_bans",
+          "line": 227,
+          "end_line": 229
+        },
+        {
+          "name": "client_check_state",
+          "line": 231,
+          "end_line": 234
+        },
+        {
+          "name": "write_client_check",
+          "line": 236,
+          "end_line": 239
+        },
+        {
+          "name": "write_diagnostics",
+          "line": 241,
+          "end_line": 243
+        },
+        {
+          "name": "read_diagnostics",
+          "line": 245,
+          "end_line": 247
+        },
+        {
+          "name": "esc",
+          "line": 249,
+          "end_line": 249
+        },
+        {
+          "name": "hash_password",
+          "line": 250,
+          "end_line": 253
+        },
+        {
+          "name": "check_password",
+          "line": 254,
+          "end_line": 260
+        },
+        {
+          "name": "sign",
+          "line": 261,
+          "end_line": 261
+        },
+        {
+          "name": "rotate_session_key",
+          "line": 262,
+          "end_line": 270
+        },
+        {
+          "name": "client_id",
+          "line": 271,
+          "end_line": 275
+        },
+        {
+          "name": "login_blocked",
+          "line": 276,
+          "end_line": 290
+        },
+        {
+          "name": "login_failed",
+          "line": 291,
+          "end_line": 300
+        },
+        {
+          "name": "login_succeeded",
+          "line": 301,
+          "end_line": 305
+        },
+        {
+          "name": "_read_json_cached",
+          "line": 315,
+          "end_line": 331
+        },
+        {
+          "name": "load",
+          "line": 333,
+          "end_line": 337
+        },
+        {
+          "name": "save",
+          "line": 338,
+          "end_line": 350
+        },
+        {
+          "name": "primary",
+          "line": 351,
+          "end_line": 354
+        },
+        {
+          "name": "users",
+          "line": 355,
+          "end_line": 359
+        },
+        {
+          "name": "traffic",
+          "line": 360,
+          "end_line": 362
+        },
+        {
+          "name": "human_bytes",
+          "line": 363,
+          "end_line": 370
+        },
+        {
+          "name": "traffic_info",
+          "line": 371,
+          "end_line": 378
+        },
+        {
+          "name": "read_site_html",
+          "line": 379,
+          "end_line": 388
+        },
+        {
+          "name": "install_public_file",
+          "line": 389,
+          "end_line": 400
+        },
+        {
+          "name": "install_private_file",
+          "line": 401,
+          "end_line": 412
+        },
+        {
+          "name": "restart_public_site",
+          "line": 413,
+          "end_line": 427
+        },
+        {
+          "name": "fetch_published",
+          "line": 428,
+          "end_line": 444
+        },
+        {
+          "name": "verify_public_asset",
+          "line": 445,
+          "end_line": 448
+        },
+        {
+          "name": "verify_public_page",
+          "line": 449,
+          "end_line": 457
+        },
+        {
+          "name": "insert_into_head",
+          "line": 458,
+          "end_line": 468
+        },
+        {
+          "name": "externalize_inline_assets",
+          "line": 469,
+          "end_line": 524
+        },
+        {
+          "name": "hydrate_legacy_assets",
+          "line": 525,
+          "end_line": 545
+        },
+        {
+          "name": "write_site_html",
+          "line": 546,
+          "end_line": 613
+        },
+        {
+          "name": "custom_presets",
+          "line": 614,
+          "end_line": 623
+        },
+        {
+          "name": "save_custom_presets",
+          "line": 624,
+          "end_line": 625
+        },
+        {
+          "name": "all_presets",
+          "line": 626,
+          "end_line": 627
+        },
+        {
+          "name": "get_preset",
+          "line": 628,
+          "end_line": 631
+        },
+        {
+          "name": "ctl",
+          "line": 633,
+          "end_line": 636
+        },
+        {
+          "name": "cascade_detail",
+          "line": 638,
+          "end_line": 641
+        },
+        {
+          "name": "cascade_touch",
+          "line": 643,
+          "end_line": 653
+        },
+        {
+          "name": "cascade_apply_bg",
+          "line": 655,
+          "end_line": 670
+        },
+        {
+          "name": "_cascade_apply_flush",
+          "line": 672,
+          "end_line": 690
+        },
+        {
+          "name": "cascade_ping_bg",
+          "line": 692,
+          "end_line": 702
+        },
+        {
+          "name": "write_restart_status",
+          "line": 704,
+          "end_line": 710
+        },
+        {
+          "name": "subscription_registry",
+          "line": 719,
+          "end_line": 724
+        },
+        {
+          "name": "ctl_subscription",
+          "line": 725,
+          "end_line": 735
+        },
+        {
+          "name": "ctl_manager_json",
+          "line": 736,
+          "end_line": 746
+        },
+        {
+          "name": "federation_id",
+          "line": 747,
+          "end_line": 748
+        },
+        {
+          "name": "purge_remote_profiles",
+          "line": 749,
+          "end_line": 757
+        },
+        {
+          "name": "purge_remote_profiles_async",
+          "line": 758,
+          "end_line": 761
+        },
+        {
+          "name": "purge_deleted_node_profiles_async",
+          "line": 763,
+          "end_line": 773
+        },
+        {
+          "name": "delete_job_step",
+          "line": 775,
+          "end_line": 780
+        },
+        {
+          "name": "run_client_delete_job",
+          "line": 782,
+          "end_line": 842
+        },
+        {
+          "name": "warp_profile_ids",
+          "line": 844,
+          "end_line": 854
+        },
+        {
+          "name": "sync_routing_to_nodes",
+          "line": 856,
+          "end_line": 874
+        },
+        {
+          "name": "federation_names",
+          "line": 876,
+          "end_line": 885
+        },
+        {
+          "name": "fetch_node_live",
+          "line": 887,
+          "end_line": 943
+        },
+        {
+          "name": "refresh_nodes_live",
+          "line": 945,
+          "end_line": 971
+        },
+        {
+          "name": "nodes_live",
+          "line": 976,
+          "end_line": 986
+        },
+        {
+          "name": "nodes_client_summary",
+          "line": 988,
+          "end_line": 1003
+        },
+        {
+          "name": "_load_nodes_traffic",
+          "line": 1005,
+          "end_line": 1012
+        },
+        {
+          "name": "record_nodes_history",
+          "line": 1014,
+          "end_line": 1027
+        },
+        {
+          "name": "nodes_chart_series",
+          "line": 1030,
+          "end_line": 1048
+        },
+        {
+          "name": "allow_subscription_request",
+          "line": 1049,
+          "end_line": 1058
+        },
+        {
+          "name": "validate_html",
+          "line": 1059,
+          "end_line": 1062
+        },
+        {
+          "name": "web_link",
+          "line": 1063,
+          "end_line": 1064
+        },
+        {
+          "name": "mtproto_link",
+          "line": 1065,
+          "end_line": 1070
+        },
+        {
+          "name": "xray_path",
+          "line": 1071,
+          "end_line": 1074
+        },
+        {
+          "name": "proxy_link",
+          "line": 1075,
+          "end_line": 1097
+        },
+        {
+          "name": "reality_link",
+          "line": 1098,
+          "end_line": 1103
+        },
+        {
+          "name": "qr_png_bytes",
+          "line": 1113,
+          "end_line": 1126
+        },
+        {
+          "name": "web_api_clients",
+          "line": 1128,
+          "end_line": 1143
+        },
+        {
+          "name": "web_api_find",
+          "line": 1145,
+          "end_line": 1149
+        },
+        {
+          "name": "layout",
+          "line": 1150,
+          "end_line": 1151
+        },
+        {
+          "name": "dashboard_stream_payload",
+          "line": 1153,
+          "end_line": 1160
+        },
+        {
+          "name": "backup_manifest",
+          "line": 4283,
+          "end_line": 4286
+        },
+        {
+          "name": "build_backup_tar",
+          "line": 4306,
+          "end_line": 4329
+        },
+        {
+          "name": "backup_preview",
+          "line": 4331,
+          "end_line": 4356
+        },
+        {
+          "name": "openflux_watchdog",
+          "line": 4358,
+          "end_line": 4380
+        },
+        {
+          "name": "expiry_sweep",
+          "line": 4383,
+          "end_line": 4424
+        },
+        {
+          "name": "telegram_notify",
+          "line": 4426,
+          "end_line": 4435
+        },
+        {
+          "name": "expiry_notifications",
+          "line": 4437,
+          "end_line": 4465
+        },
+        {
+          "name": "notifications_worker",
+          "line": 4467,
+          "end_line": 4472
+        },
+        {
+          "name": "run_scheduled_backup",
+          "line": 4474,
+          "end_line": 4522
+        },
+        {
+          "name": "backup_worker",
+          "line": 4524,
+          "end_line": 4537
+        },
+        {
+          "name": "failover_worker",
+          "line": 4540,
+          "end_line": 4570
+        },
+        {
+          "name": "cert_watch",
+          "line": 4572,
+          "end_line": 4610
+        },
+        {
+          "name": "bell_note",
+          "line": 4613,
+          "end_line": 4616
+        },
+        {
+          "name": "limits_client_disable",
+          "line": 4618,
+          "end_line": 4627
+        },
+        {
+          "name": "limits_client_enable",
+          "line": 4629,
+          "end_line": 4635
+        },
+        {
+          "name": "limits_worker",
+          "line": 4637,
+          "end_line": 4699
+        },
+        {
+          "name": "alerts_worker",
+          "line": 4702,
+          "end_line": 4749
+        },
+        {
+          "name": "traffic_sampler",
+          "line": 4751,
+          "end_line": 4779
+        },
+        {
+          "name": "sparkline_for",
+          "line": 4781,
+          "end_line": 4794
+        },
+        {
+          "name": "client_month_usage",
+          "line": 4796,
+          "end_line": 4802
+        },
+        {
+          "name": "public_base_url",
+          "line": 4804,
+          "end_line": 4805
+        },
+        {
+          "name": "invites_registry",
+          "line": 4808,
+          "end_line": 4811
+        },
+        {
+          "name": "invite_valid",
+          "line": 4813,
+          "end_line": 4818
+        },
+        {
+          "name": "invite_claim",
+          "line": 4820,
+          "end_line": 4845
+        },
+        {
+          "name": "invite_public",
+          "line": 4847,
+          "end_line": 4873
+        },
+        {
+          "name": "client_check_config",
+          "line": 4877,
+          "end_line": 4896
+        },
+        {
+          "name": "client_check_bg",
+          "line": 4898,
+          "end_line": 4949
+        },
+        {
+          "name": "_diag_check",
+          "line": 4953,
+          "end_line": 4956
+        },
+        {
+          "name": "_diag_dns",
+          "line": 4959,
+          "end_line": 4965
+        },
+        {
+          "name": "_diag_cert",
+          "line": 4968,
+          "end_line": 4984
+        },
+        {
+          "name": "_diag_public",
+          "line": 4987,
+          "end_line": 4994
+        },
+        {
+          "name": "_diag_services",
+          "line": 4997,
+          "end_line": 5005
+        },
+        {
+          "name": "_diag_xray",
+          "line": 5008,
+          "end_line": 5012
+        },
+        {
+          "name": "_diag_nft",
+          "line": 5015,
+          "end_line": 5019
+        },
+        {
+          "name": "_diag_ports",
+          "line": 5022,
+          "end_line": 5036
+        },
+        {
+          "name": "_diag_collectors",
+          "line": 5039,
+          "end_line": 5048
+        },
+        {
+          "name": "_diag_disk",
+          "line": 5051,
+          "end_line": 5056
+        },
+        {
+          "name": "_diag_backup",
+          "line": 5059,
+          "end_line": 5065
+        },
+        {
+          "name": "diagnostics_bg",
+          "line": 5070,
+          "end_line": 5080
+        },
+        {
+          "name": "firewall_extra",
+          "line": 5085,
+          "end_line": 5087
+        },
+        {
+          "name": "firewall_port",
+          "line": 5089,
+          "end_line": 5103
+        },
+        {
+          "name": "listening_sockets",
+          "line": 5105,
+          "end_line": 5127
+        },
+        {
+          "name": "heal_caddy_route",
+          "line": 5129,
+          "end_line": 5160
+        },
+        {
+          "name": "_ctl_apply_job",
+          "line": 5162,
+          "end_line": 5168
+        },
+        {
+          "name": "censor_worker",
+          "line": 5170,
+          "end_line": 5197
+        },
+        {
+          "name": "defense_worker",
+          "line": 5200,
+          "end_line": 5220
+        },
+        {
+          "name": "_defense_on_hit",
+          "line": 5222,
+          "end_line": 5239
+        },
+        {
+          "name": "_defense_on_ban",
+          "line": 5241,
+          "end_line": 5247
+        },
+        {
+          "name": "adblock_worker",
+          "line": 5249,
+          "end_line": 5274
+        },
+        {
+          "name": "unbound_worker",
+          "line": 5276,
+          "end_line": 5293
+        },
+        {
+          "name": "main",
+          "line": 5295,
+          "end_line": 5311
+        }
+      ],
+      "legacy_paths": [
+        {
+          "line": 61,
+          "assignment": "DATA = '/var/lib/onyx-panel/data.json'"
+        },
+        {
+          "line": 62,
+          "assignment": "KEY = '/var/lib/onyx-panel/session.key'"
+        },
+        {
+          "line": 66,
+          "assignment": "PRIMARY = '/etc/onyx-panel/primary-secret'"
+        },
+        {
+          "line": 67,
+          "assignment": "PROFILES = '/etc/tproxy-server/profiles.json'"
+        },
+        {
+          "line": 68,
+          "assignment": "USERS = '/etc/onyx-panel/users.json'"
+        },
+        {
+          "line": 69,
+          "assignment": "TRAFFIC = '/var/lib/onyx-panel/traffic.json'"
+        },
+        {
+          "line": 70,
+          "assignment": "XRAY_PATH_FILE = '/etc/onyx-panel/xray-path'"
+        },
+        {
+          "line": 73,
+          "assignment": "UNBOUND_MARKER = '/etc/onyx-panel/unbound.enabled'"
+        },
+        {
+          "line": 74,
+          "assignment": "MANAGER = '/usr/local/sbin/onyx-panelctl'"
+        },
+        {
+          "line": 76,
+          "assignment": "LOGO = '/opt/onyx-panel/onyx-logo.png'"
+        },
+        {
+          "line": 77,
+          "assignment": "FAVICON = '/opt/onyx-panel/onyx-favicon.png'"
+        },
+        {
+          "line": 78,
+          "assignment": "FLAGS = '/opt/onyx-panel/flags'"
+        },
+        {
+          "line": 79,
+          "assignment": "SITE_INDEX = '/srv/tproxy-site/index.html'"
+        },
+        {
+          "line": 80,
+          "assignment": "SITE_BACKUP = '/var/lib/onyx-panel/index.html.bak'"
+        },
+        {
+          "line": 81,
+          "assignment": "SITE_SOURCE = '/var/lib/onyx-panel/site-source.html'"
+        },
+        {
+          "line": 82,
+          "assignment": "SITE_SOURCE_BACKUP = '/var/lib/onyx-panel/site-source.html.bak'"
+        },
+        {
+          "line": 83,
+          "assignment": "SITE_CSS = '/srv/tproxy-site/panel-site.css'"
+        },
+        {
+          "line": 84,
+          "assignment": "SITE_CSS_BACKUP = '/var/lib/onyx-panel/panel-site.css.bak'"
+        },
+        {
+          "line": 85,
+          "assignment": "SITE_JS = '/srv/tproxy-site/panel-site.js'"
+        },
+        {
+          "line": 86,
+          "assignment": "SITE_JS_BACKUP = '/var/lib/onyx-panel/panel-site.js.bak'"
+        },
+        {
+          "line": 88,
+          "assignment": "SITE_DRAFT = '/var/lib/onyx-panel/site-draft.html'"
+        },
+        {
+          "line": 89,
+          "assignment": "CUSTOM_PRESETS_FILE = '/var/lib/onyx-panel/custom-presets.json'"
+        },
+        {
+          "line": 90,
+          "assignment": "API_KEY_FILE = '/var/lib/onyx-panel/api.key'"
+        },
+        {
+          "line": 91,
+          "assignment": "NODES_FILE = '/var/lib/onyx-panel/nodes.json'"
+        },
+        {
+          "line": 92,
+          "assignment": "NODES_TRAFFIC_FILE = '/var/lib/onyx-panel/nodes-traffic.json'"
+        },
+        {
+          "line": 94,
+          "assignment": "LOCATION_FILE = '/var/lib/onyx-panel/location.json'"
+        },
+        {
+          "line": 95,
+          "assignment": "CASCADES_FILE = '/var/lib/onyx-panel/cascades.json'"
+        },
+        {
+          "line": 96,
+          "assignment": "ROUTING_FILE = '/var/lib/onyx-panel/routing.json'"
+        },
+        {
+          "line": 97,
+          "assignment": "WARP_FILE = '/var/lib/onyx-panel/warp.json'"
+        },
+        {
+          "line": 98,
+          "assignment": "REALITY_FILE = '/var/lib/onyx-panel/reality.json'"
+        },
+        {
+          "line": 99,
+          "assignment": "RESTART_STATUS = '/var/lib/onyx-panel/restart-status.json'"
+        },
+        {
+          "line": 193,
+          "assignment": "LOGIN_BANS = '/var/lib/onyx-panel/login-bans.json'"
+        },
+        {
+          "line": 194,
+          "assignment": "TRAFFIC_HISTORY = '/var/lib/onyx-panel/traffic-history.json'"
+        },
+        {
+          "line": 195,
+          "assignment": "LIMITS_FILE = '/var/lib/onyx-panel/traffic-month.json'"
+        },
+        {
+          "line": 196,
+          "assignment": "CLIENT_CHECKS = '/var/lib/onyx-panel/client-checks.json'"
+        },
+        {
+          "line": 197,
+          "assignment": "DIAGNOSTICS_FILE = '/var/lib/onyx-panel/diagnostics.json'"
+        },
+        {
+          "line": 198,
+          "assignment": "XRAY_BIN = '/opt/onyx-panel/xray/xray'"
+        },
+        {
+          "line": 4288,
+          "assignment": "BACKUP_FILES = (('panel/data.json', '/var/lib/onyx-panel/data.json', True), ('panel/site-draft.html', '/var/lib/onyx-panel/site-draft.html', False), ('panel/custom-presets.json', '/var/lib/onyx-panel/custom-presets.json', False), ('panel/cascades.json', '/var/lib/onyx-panel/cascades.json', False), ('panel/routing.json', '/var/lib/onyx-panel/routing.json', False), ('panel/warp.json', '/var/lib/onyx-panel/warp.json', False), ('panel/reality.json', '/var/lib/onyx-panel/reality.json', False), ('panel/location.json', '/var/lib/onyx-panel/location.json', False), ('panel/api.key', '/var/lib/onyx-panel/api.key', False), ('onyx-panel/users.json', '/etc/onyx-panel/users.json', True), ('onyx-panel/mtproxy-secrets', '/etc/onyx-panel/mtproxy-secrets', False), ('onyx-panel/mtproto-host', '/etc/onyx-panel/mtproto-host', False), ('onyx-panel/manifest', '/etc/onyx-panel/manifest', False), ('onyx-panel/xray-path', '/etc/onyx-panel/xray-path', False), ('onyx-xray/config.json', '/etc/onyx-panel-xray/confi"
+        },
+        {
+          "line": 5084,
+          "assignment": "UFW_EXTRA = '/etc/onyx-panel/ufw-extra.json'"
+        }
+      ],
+      "migration_status": "UNVERIFIED"
+    }
+  ],
+  "backup_files": [
+    {
+      "archive_entry": "panel/data.json",
+      "legacy_path": "/var/lib/onyx-panel/data.json",
+      "required": true
+    },
+    {
+      "archive_entry": "panel/site-draft.html",
+      "legacy_path": "/var/lib/onyx-panel/site-draft.html",
+      "required": false
+    },
+    {
+      "archive_entry": "panel/custom-presets.json",
+      "legacy_path": "/var/lib/onyx-panel/custom-presets.json",
+      "required": false
+    },
+    {
+      "archive_entry": "panel/cascades.json",
+      "legacy_path": "/var/lib/onyx-panel/cascades.json",
+      "required": false
+    },
+    {
+      "archive_entry": "panel/routing.json",
+      "legacy_path": "/var/lib/onyx-panel/routing.json",
+      "required": false
+    },
+    {
+      "archive_entry": "panel/warp.json",
+      "legacy_path": "/var/lib/onyx-panel/warp.json",
+      "required": false
+    },
+    {
+      "archive_entry": "panel/reality.json",
+      "legacy_path": "/var/lib/onyx-panel/reality.json",
+      "required": false
+    },
+    {
+      "archive_entry": "panel/location.json",
+      "legacy_path": "/var/lib/onyx-panel/location.json",
+      "required": false
+    },
+    {
+      "archive_entry": "panel/api.key",
+      "legacy_path": "/var/lib/onyx-panel/api.key",
+      "required": false
+    },
+    {
+      "archive_entry": "onyx-panel/users.json",
+      "legacy_path": "/etc/onyx-panel/users.json",
+      "required": true
+    },
+    {
+      "archive_entry": "onyx-panel/mtproxy-secrets",
+      "legacy_path": "/etc/onyx-panel/mtproxy-secrets",
+      "required": false
+    },
+    {
+      "archive_entry": "onyx-panel/mtproto-host",
+      "legacy_path": "/etc/onyx-panel/mtproto-host",
+      "required": false
+    },
+    {
+      "archive_entry": "onyx-panel/manifest",
+      "legacy_path": "/etc/onyx-panel/manifest",
+      "required": false
+    },
+    {
+      "archive_entry": "onyx-panel/xray-path",
+      "legacy_path": "/etc/onyx-panel/xray-path",
+      "required": false
+    },
+    {
+      "archive_entry": "onyx-xray/config.json",
+      "legacy_path": "/etc/onyx-panel-xray/config.json",
+      "required": false
+    }
+  ]
+}

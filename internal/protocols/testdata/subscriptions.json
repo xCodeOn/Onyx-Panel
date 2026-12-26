@@ -1,0 +1,1187 @@
+[
+  {
+    "mode": "mutate",
+    "req": {
+      "operation": "create",
+      "name": "  Тест  ",
+      "max_devices": 1,
+      "protocols": [
+        "vless",
+        "hysteria",
+        "vless"
+      ]
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Тест",
+          "enabled": true,
+          "max_devices": 1,
+          "protocols": [
+            "vless",
+            "hysteria"
+          ],
+          "devices": [],
+          "created_at": 1700000000
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "id": "0001020304050607"
+    }
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+      "hwid": "BAD"
+    },
+    "error": "Нужен клиент, передающий X-HWID (например, Happ).",
+    "status": 403,
+    "code": "hwid_required"
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+      "hwid": "test-hwid-one"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "3031323334353637",
+          "name": "Тест / Устройство 28292a",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "38393a3b-3c3d-4e3f-8041-424344454647",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "48494a4b4c4d4e4f",
+          "name": "Тест / Устройство 28292a",
+          "protocol": "hysteria",
+          "enabled": true,
+          "secret": "50515253-5455-4657-9859-5a5b5c5d5e5f",
+          "backend_port": 8443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Тест",
+          "enabled": true,
+          "max_devices": 1,
+          "protocols": [
+            "vless",
+            "hysteria"
+          ],
+          "devices": [
+            {
+              "id": "28292a2b2c2d2e2f",
+              "hwid_hash": "3f5c9e68e598ff545037d7bbc91e8a4aa683d9ac851c04245d5e30e024aa1cd6",
+              "name": "Устройство 28292a",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": false
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "name": "Тест",
+      "limited": true,
+      "users": [
+        {
+          "id": "3031323334353637",
+          "name": "Тест / Устройство 28292a",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "38393a3b-3c3d-4e3f-8041-424344454647",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "48494a4b4c4d4e4f",
+          "name": "Тест / Устройство 28292a",
+          "protocol": "hysteria",
+          "enabled": true,
+          "secret": "50515253-5455-4657-9859-5a5b5c5d5e5f",
+          "backend_port": 8443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        }
+      ]
+    }
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+      "hwid": "test-hwid-one"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "3031323334353637",
+          "name": "Тест / Устройство 28292a",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "38393a3b-3c3d-4e3f-8041-424344454647",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "48494a4b4c4d4e4f",
+          "name": "Тест / Устройство 28292a",
+          "protocol": "hysteria",
+          "enabled": true,
+          "secret": "50515253-5455-4657-9859-5a5b5c5d5e5f",
+          "backend_port": 8443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Тест",
+          "enabled": true,
+          "max_devices": 1,
+          "protocols": [
+            "vless",
+            "hysteria"
+          ],
+          "devices": [
+            {
+              "id": "28292a2b2c2d2e2f",
+              "hwid_hash": "3f5c9e68e598ff545037d7bbc91e8a4aa683d9ac851c04245d5e30e024aa1cd6",
+              "name": "Устройство 28292a",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": false
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "name": "Тест",
+      "limited": true,
+      "users": [
+        {
+          "id": "3031323334353637",
+          "name": "Тест / Устройство 28292a",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "38393a3b-3c3d-4e3f-8041-424344454647",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "48494a4b4c4d4e4f",
+          "name": "Тест / Устройство 28292a",
+          "protocol": "hysteria",
+          "enabled": true,
+          "secret": "50515253-5455-4657-9859-5a5b5c5d5e5f",
+          "backend_port": 8443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        }
+      ]
+    }
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+      "hwid": "test-hwid-two"
+    },
+    "error": "Лимит устройств исчерпан. Обратитесь к администратору.",
+    "status": 403,
+    "code": "device_limit"
+  },
+  {
+    "mode": "mutate",
+    "req": {
+      "operation": "update",
+      "id": "0001020304050607",
+      "name": "Новое",
+      "protocols": [
+        "tuic",
+        "vless"
+      ]
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "3031323334353637",
+          "name": "Новое / Устройство 28292a",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "38393a3b-3c3d-4e3f-8041-424344454647",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "6061626364656667",
+          "name": "Новое / Устройство 28292a",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "68696a6b-6c6d-4e6f-b071-727374757677",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 1,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [
+            {
+              "id": "28292a2b2c2d2e2f",
+              "hwid_hash": "3f5c9e68e598ff545037d7bbc91e8a4aa683d9ac851c04245d5e30e024aa1cd6",
+              "name": "Устройство 28292a",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": false
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "id": "0001020304050607"
+    }
+  },
+  {
+    "mode": "mutate",
+    "req": {
+      "operation": "set-enabled",
+      "id": "0001020304050607",
+      "enabled": false
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "3031323334353637",
+          "name": "Новое / Устройство 28292a",
+          "protocol": "vless",
+          "enabled": false,
+          "secret": "38393a3b-3c3d-4e3f-8041-424344454647",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "6061626364656667",
+          "name": "Новое / Устройство 28292a",
+          "protocol": "tuic",
+          "enabled": false,
+          "secret": "68696a6b-6c6d-4e6f-b071-727374757677",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Новое",
+          "enabled": false,
+          "max_devices": 1,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [
+            {
+              "id": "28292a2b2c2d2e2f",
+              "hwid_hash": "3f5c9e68e598ff545037d7bbc91e8a4aa683d9ac851c04245d5e30e024aa1cd6",
+              "name": "Устройство 28292a",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": false
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "id": "0001020304050607"
+    }
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+      "hwid": "test-hwid-one"
+    },
+    "error": "Подписка не найдена или отключена.",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "mode": "mutate",
+    "req": {
+      "operation": "toggle",
+      "id": "0001020304050607"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "3031323334353637",
+          "name": "Новое / Устройство 28292a",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "38393a3b-3c3d-4e3f-8041-424344454647",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "6061626364656667",
+          "name": "Новое / Устройство 28292a",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "68696a6b-6c6d-4e6f-b071-727374757677",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "28292a2b2c2d2e2f",
+          "created_at": 1700000000
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 1,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [
+            {
+              "id": "28292a2b2c2d2e2f",
+              "hwid_hash": "3f5c9e68e598ff545037d7bbc91e8a4aa683d9ac851c04245d5e30e024aa1cd6",
+              "name": "Устройство 28292a",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": false
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "id": "0001020304050607"
+    }
+  },
+  {
+    "mode": "mutate",
+    "req": {
+      "operation": "revoke",
+      "id": "0001020304050607",
+      "device_id": "28292a2b2c2d2e2f"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 1,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [
+            {
+              "id": "28292a2b2c2d2e2f",
+              "hwid_hash": "3f5c9e68e598ff545037d7bbc91e8a4aa683d9ac851c04245d5e30e024aa1cd6",
+              "name": "Устройство 28292a",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": true
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "id": "0001020304050607"
+    }
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+      "hwid": "test-hwid-one"
+    },
+    "error": "Доступ этого устройства отозван.",
+    "status": 403,
+    "code": "revoked"
+  },
+  {
+    "mode": "mutate",
+    "req": {
+      "operation": "allow",
+      "id": "0001020304050607",
+      "device_id": "28292a2b2c2d2e2f"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 1,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "id": "0001020304050607"
+    }
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+      "hwid": "test-hwid-one"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "8081828384858687",
+          "name": "Новое / Устройство 78797a",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "78797a7b7c7d7e7f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "98999a9b9c9d9e9f",
+          "name": "Новое / Устройство 78797a",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "a0a1a2a3-a4a5-46a7-a8a9-aaabacadaeaf",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "78797a7b7c7d7e7f",
+          "created_at": 1700000000
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 1,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [
+            {
+              "id": "78797a7b7c7d7e7f",
+              "hwid_hash": "3f5c9e68e598ff545037d7bbc91e8a4aa683d9ac851c04245d5e30e024aa1cd6",
+              "name": "Устройство 78797a",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": false
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667",
+            "8081828384858687",
+            "98999a9b9c9d9e9f"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "name": "Новое",
+      "limited": true,
+      "users": [
+        {
+          "id": "8081828384858687",
+          "name": "Новое / Устройство 78797a",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "88898a8b-8c8d-4e8f-9091-929394959697",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "78797a7b7c7d7e7f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "98999a9b9c9d9e9f",
+          "name": "Новое / Устройство 78797a",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "a0a1a2a3-a4a5-46a7-a8a9-aaabacadaeaf",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "78797a7b7c7d7e7f",
+          "created_at": 1700000000
+        }
+      ]
+    }
+  },
+  {
+    "mode": "mutate",
+    "req": {
+      "operation": "update",
+      "id": "0001020304050607",
+      "max_devices": 0
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 0,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667",
+            "8081828384858687",
+            "98999a9b9c9d9e9f"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "id": "0001020304050607"
+    }
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "b8b9babbbcbdbebf",
+          "name": "Новое / Общий профиль",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "c0c1c2c3-c4c5-46c7-88c9-cacbcccdcecf",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "b0b1b2b3b4b5b6b7",
+          "created_at": 1700000000
+        },
+        {
+          "id": "d0d1d2d3d4d5d6d7",
+          "name": "Новое / Общий профиль",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "d8d9dadb-dcdd-4edf-a0e1-e2e3e4e5e6e7",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "b0b1b2b3b4b5b6b7",
+          "created_at": 1700000000
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 0,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [
+            {
+              "id": "b0b1b2b3b4b5b6b7",
+              "hwid_hash": "shared",
+              "name": "Общий профиль",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": false
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667",
+            "8081828384858687",
+            "98999a9b9c9d9e9f",
+            "b8b9babbbcbdbebf",
+            "d0d1d2d3d4d5d6d7"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "name": "Новое",
+      "limited": false,
+      "users": [
+        {
+          "id": "b8b9babbbcbdbebf",
+          "name": "Новое / Общий профиль",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "c0c1c2c3-c4c5-46c7-88c9-cacbcccdcecf",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "b0b1b2b3b4b5b6b7",
+          "created_at": 1700000000
+        },
+        {
+          "id": "d0d1d2d3d4d5d6d7",
+          "name": "Новое / Общий профиль",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "d8d9dadb-dcdd-4edf-a0e1-e2e3e4e5e6e7",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "b0b1b2b3b4b5b6b7",
+          "created_at": 1700000000
+        }
+      ]
+    }
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+      "hwid": "ignored"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "b8b9babbbcbdbebf",
+          "name": "Новое / Общий профиль",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "c0c1c2c3-c4c5-46c7-88c9-cacbcccdcecf",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "b0b1b2b3b4b5b6b7",
+          "created_at": 1700000000
+        },
+        {
+          "id": "d0d1d2d3d4d5d6d7",
+          "name": "Новое / Общий профиль",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "d8d9dadb-dcdd-4edf-a0e1-e2e3e4e5e6e7",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "b0b1b2b3b4b5b6b7",
+          "created_at": 1700000000
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 0,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [
+            {
+              "id": "b0b1b2b3b4b5b6b7",
+              "hwid_hash": "shared",
+              "name": "Общий профиль",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": false
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667",
+            "8081828384858687",
+            "98999a9b9c9d9e9f",
+            "b8b9babbbcbdbebf",
+            "d0d1d2d3d4d5d6d7"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "name": "Новое",
+      "limited": false,
+      "users": [
+        {
+          "id": "b8b9babbbcbdbebf",
+          "name": "Новое / Общий профиль",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "c0c1c2c3-c4c5-46c7-88c9-cacbcccdcecf",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "b0b1b2b3b4b5b6b7",
+          "created_at": 1700000000
+        },
+        {
+          "id": "d0d1d2d3d4d5d6d7",
+          "name": "Новое / Общий профиль",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "d8d9dadb-dcdd-4edf-a0e1-e2e3e4e5e6e7",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "b0b1b2b3b4b5b6b7",
+          "created_at": 1700000000
+        }
+      ]
+    }
+  },
+  {
+    "mode": "mutate",
+    "req": {
+      "operation": "rotate",
+      "id": "0001020304050607"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff0001020304050607",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 0,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667",
+            "8081828384858687",
+            "98999a9b9c9d9e9f",
+            "b8b9babbbcbdbebf",
+            "d0d1d2d3d4d5d6d7"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "id": "0001020304050607"
+    }
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "08090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627"
+    },
+    "error": "Подписка не найдена или отключена.",
+    "status": 404,
+    "code": "not_found"
+  },
+  {
+    "mode": "issue",
+    "req": {
+      "token": "e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff0001020304050607"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        },
+        {
+          "id": "1011121314151617",
+          "name": "Новое / Общий профиль",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "18191a1b-1c1d-4e1f-a021-222324252627",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "08090a0b0c0d0e0f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "28292a2b2c2d2e2f",
+          "name": "Новое / Общий профиль",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "30313233-3435-4637-b839-3a3b3c3d3e3f",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "08090a0b0c0d0e0f",
+          "created_at": 1700000000
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": [
+        {
+          "id": "0001020304050607",
+          "token": "e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff0001020304050607",
+          "name": "Новое",
+          "enabled": true,
+          "max_devices": 0,
+          "protocols": [
+            "tuic",
+            "vless"
+          ],
+          "devices": [
+            {
+              "id": "08090a0b0c0d0e0f",
+              "hwid_hash": "shared",
+              "name": "Общий профиль",
+              "created_at": 1700000000,
+              "last_seen": 1700000000,
+              "revoked": false
+            }
+          ],
+          "created_at": 1700000000,
+          "profile_ids": [
+            "3031323334353637",
+            "48494a4b4c4d4e4f",
+            "6061626364656667",
+            "8081828384858687",
+            "98999a9b9c9d9e9f",
+            "b8b9babbbcbdbebf",
+            "d0d1d2d3d4d5d6d7",
+            "1011121314151617",
+            "28292a2b2c2d2e2f"
+          ]
+        }
+      ]
+    },
+    "response": {
+      "ok": true,
+      "name": "Новое",
+      "limited": false,
+      "users": [
+        {
+          "id": "1011121314151617",
+          "name": "Новое / Общий профиль",
+          "protocol": "tuic",
+          "enabled": true,
+          "secret": "18191a1b-1c1d-4e1f-a021-222324252627",
+          "backend_port": 9443,
+          "subscription_id": "0001020304050607",
+          "device_id": "08090a0b0c0d0e0f",
+          "created_at": 1700000000
+        },
+        {
+          "id": "28292a2b2c2d2e2f",
+          "name": "Новое / Общий профиль",
+          "protocol": "vless",
+          "enabled": true,
+          "secret": "30313233-3435-4637-b839-3a3b3c3d3e3f",
+          "backend_port": 443,
+          "subscription_id": "0001020304050607",
+          "device_id": "08090a0b0c0d0e0f",
+          "created_at": 1700000000
+        }
+      ]
+    }
+  },
+  {
+    "mode": "mutate",
+    "req": {
+      "operation": "delete",
+      "id": "0001020304050607"
+    },
+    "data": {
+      "users": [
+        {
+          "id": "legacy",
+          "protocol": "web",
+          "custom": {
+            "hello": [
+              1,
+              "x"
+            ]
+          }
+        }
+      ],
+      "unknown": "preserved",
+      "subscriptions": []
+    },
+    "response": {
+      "ok": true
+    }
+  }
+]
