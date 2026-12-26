@@ -59,7 +59,7 @@ func BootstrapCoreAssets(tuicDigest string) []CoreAsset {
 		case "Caddy":
 			a.BaselineSHA256 = "527fbf917c39189a1e3b31d34fa955601680b2d5c8055d2a87b8b9588dec7bb9"
 		case "Pinned relay source":
-			a.BaselineSHA256 = "a5be20394fc01ce1cc985fd6469fff768fc45be94d24e2fa64676c12b48318"
+			a.BaselineSHA256 = "a5be20394fc01ce1cc985fd6469fff768fc45be94d24e7e2fa64676c12b48318"
 		}
 
 		if a.TargetPath != "" {

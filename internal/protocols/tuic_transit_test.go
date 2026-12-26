@@ -172,6 +172,21 @@ func TestNativeTUICLocalTransit(t *testing.T) {
 	rows, _ := array(sb["inbounds"])
 	safeInbound, _ := object(rows[0])
 	safeInbound["listen"] = "127.0.0.1"
+	// This offline test namespace has no default route/interface. The exact
+	// sing-box version pauses networking when no default interface exists;
+	// explicitly bind only the lab route to its sole loopback interface.
+	safeRoute, _ := object(sb["route"])
+	safeRoute["default_interface"] = "lo"
+	// Xray's real freedom outbound blocks private targets by default. Allow
+	// only this test's exact local TCP/UDP echo ports and reject all else.
+	// Keep production render output and its default egress policy unchanged.
+	xrayOuts, _ := array(xr["outbounds"])
+	xrayDirect, _ := object(xrayOuts[0])
+	xrayDirect["settings"] = Object{"finalRules": []Object{
+		{"action": "allow", "network": "tcp", "ip": []string{"127.0.0.1/32"}, "port": fmt.Sprint(httpPort)},
+		{"action": "allow", "network": "udp", "ip": []string{"127.0.0.1/32"}, "port": fmt.Sprint(udpPort)},
+		{"action": "block"},
+	}}
 	write := func(name string, d Object) string {
 		b, e := json.Marshal(d)
 		if e != nil {
@@ -189,7 +204,7 @@ func TestNativeTUICLocalTransit(t *testing.T) {
 			"log":       Object{"level": "warn"},
 			"inbounds":  []Object{{"type": "socks", "tag": "local", "listen": "127.0.0.1", "listen_port": port}},
 			"outbounds": []Object{{"type": "tuic", "tag": "tuic-out", "server": "127.0.0.1", "server_port": tuicPort, "uuid": secret, "password": password, "congestion_control": "bbr", "tls": Object{"enabled": true, "server_name": "fixture.invalid", "certificate_path": cert, "alpn": []string{"h3"}}}},
-			"route":     Object{"final": "tuic-out"},
+			"route":     Object{"final": "tuic-out", "default_interface": "lo"},
 		}
 	}
 	goodFile, badFile := write("good-client", client(socksPort, secret)), write("bad-client", client(badSocksPort, "incorrect-fixture-password"))

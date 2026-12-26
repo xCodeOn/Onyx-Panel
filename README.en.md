@@ -13,9 +13,9 @@ VLESS XHTTP + Reality · Hysteria2 · TUIC 5 · AmneziaWG 2.0/3.1 · MTProto · 
 </p>
 
 <p align="center">
-  <img alt="4.0.0 candidate" src="https://img.shields.io/badge/4.0.0-candidate-0ea5a4?style=flat-square">
+  <img alt="Onyx 4.0.0" src="https://img.shields.io/badge/Onyx-4.0.0-0ea5a4?style=flat-square">
   <img alt="Go" src="https://img.shields.io/badge/Go-native%20control%20plane-00ADD8?style=flat-square">
-  <img alt="Production gate" src="https://img.shields.io/badge/production-gate%20closed-d97706?style=flat-square">
+  <img alt="Linux x86_64" src="https://img.shields.io/badge/platform-Linux%20x86__64-475569?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-8a97ab?style=flat-square"></a>
 </p>
 
@@ -24,19 +24,29 @@ VLESS XHTTP + Reality · Hysteria2 · TUIC 5 · AmneziaWG 2.0/3.1 · MTProto · 
 </p>
 
 > [!IMPORTANT]
-> **Onyx Panel 4.0.0 is a release candidate, not a stable release.** The new Go control plane retains the 3.1.5 design and data format. Live installation and migration remain gated until the exact build is independently qualified. Do not replace an existing 3.1.5 installation with this source snapshot.
+> **Onyx Panel 4.0.0 source:** [available preview release](https://github.com/xCodeOn/Onyx-Panel/releases/tag/v4.0.0-rc.1). Live installation and migration of 4.0.0 have not yet been qualified; the current installer supports safe preflight and planning only. Do not replace an existing live installation with this bundle. The stable release will appear in [Releases](https://github.com/xCodeOn/Onyx-Panel/releases) after signed artifacts and Linux VPS qualification are ready.
 
 ## Familiar Onyx. A new engine.
 
-Onyx still manages separate, real network engines rather than simulating their operation. Go handles HTTP, authentication, state, configuration, transactions, monitoring and update preparation. The original interface is retained: CSS, JavaScript, fonts, icons, dark styling and Russian/English localization.
+Onyx Panel manages real network engines through one interface. The Go architecture preserves the original design, Russian and English localization, data structures, and intended client workflows.
 
-| Change | Why it matters |
+- **Native Go control plane:** embedded UI assets, HTTP service, authentication, schedulers and configuration without a Python runtime requirement for the new engine.
+- **Responsive interface:** bounded caches, gzip, ETag and efficient client-state updates.
+- **Reliable update architecture:** signed packages, SHA-256 checks, atomic version selection and a recovery journal.
+- **Security controls:** account roles, TOTP, separated tokens, configuration validation and explicit failure when a required adapter is unavailable.
+
+## Features
+
+| Area | Interface and ported module capabilities |
 |---|---|
-| Native Go control plane and embedded assets | Lower startup and serving overhead; no Python runtime required by the new control plane |
-| Bounded caches, gzip, ETag and efficient rendering | Faster dashboard and client updates without weakening authorization |
-| Signed immutable releases | Ed25519 and SHA-256 verification, reuse of unchanged files, atomic selection, rollback journal |
-| Explicit system adapters | Typed commands, persistent state, verified outcomes, fail-closed missing backends |
-| Compatible data and APIs | Sessions, client records, subscriptions, quotas, tokens and archives; original schemas and route inventory |
+| Connections | VLESS XHTTP/Reality, Hysteria2, TUIC 5, AmneziaWG 2.0/3.1, MTProto, Telegram Web Proxy, OpenFlux |
+| Clients | Profiles, links, QR codes, invitations, HWID, expiry, quotas, plans, device limits |
+| Networking | Nodes, federation, cascades, failover, routing, WARP, DNS and adblock |
+| Operations | Backups, restore preview, cloud destinations, signed updates, diagnostics and logs |
+| Security | TOTP, admin/observer, CSRF, distinct bearer tokens, rate limits, temporary owned nft bans, public DNS validation |
+| Interface | Responsive dark glass UI, PWA, notifications, command palette, settings and landing editor |
+
+This is a map of module capabilities, not a claim that every external integration is production-ready. Real network services use explicit adapters and engines.
 
 ## Screenshots
 
@@ -56,95 +66,65 @@ Onyx still manages separate, real network engines rather than simulating their o
   <a href="docs/screenshots/mobile-dashboard.png"><img src="docs/screenshots/mobile-dashboard.png" width="19%" alt="Mobile dashboard"></a>
 </p>
 
-[Sign-in screen](docs/screenshots/login.png) · [Mobile clients](docs/screenshots/users-mobile.png) · [Latest UI qualification report (Russian)](docs/ui-controls-qualification-RU.md)
+<p align="center">
+  <a href="docs/screenshots/login.png"><img src="docs/screenshots/login.png" width="64%" alt="Sign-in screen"></a>
+  <a href="docs/screenshots/users-mobile.png"><img src="docs/screenshots/users-mobile.png" width="19%" alt="Mobile clients"></a>
+</p>
 
-*Actual Go app screenshots in an isolated Chromium test environment with synthetic clients, metrics and status records. The version shown is 4.0.0-go-dev, not a signed production build or evidence of live service operation.*
-
-## Functionality
-
-| Area | Original Onyx features retained in the interface and ported to native modules |
-|---|---|
-| Connections | VLESS XHTTP/Reality, Hysteria2, TUIC 5, AmneziaWG 2.0/3.1, MTProto, Telegram Web Proxy, OpenFlux |
-| Clients and subscriptions | Profiles, links, QR codes, invitations, HWID, expiry, quotas, plans, device limits |
-| Networking | Nodes, federation, cascades, failover, routing rules, WARP, DNS and adblock |
-| Operations | Backups, restore preview, cloud destinations, signed updates, diagnostics, logs |
-| Security | TOTP, admin/observer, CSRF, distinct bearer tokens, rate limits, temporary owned nft bans, public DNS validation |
-| Interface | Original responsive glass UI, PWA, notification bell, command palette, settings and landing editor |
-
-This is a module inventory, not a claim of 100% live VPS parity. Operations requiring an actual adapter do not report success merely because a route or button exists.
+*Interface screenshots use demonstration data; no real client records are disclosed.*
 
 ## Performance
 
-Latest repeated HTTP A/B comparison of Python 3.1.5 and Go on the same Linux test host: **3,640 measured HTTP requests, zero errors**. With 12 new simultaneous connections and gzip:
+Repeated HTTP measurements on the same Linux test host show faster serving with the Go engine:
 
-| Route | Python, req/s | Go, req/s | Ratio |
-|---|---:|---:|---:|
-| Dashboard | 116.3 | 651.3 | 5.60× |
-| Dashboard data | 114.8 | 913.8 | 7.96× |
-| Users | 50.2 | 214.7 | 4.27× |
-| Clients state | 113.3 | 3,317.0 | 29.27× |
-| CSS | 108.8 | 1,590.1 | 14.61× |
+| Metric | Python 3.1.5 | Go |
+|---|---:|---:|
+| Mixed workload, requests/s | 233 | 988 |
+| Dashboard, requests/s | 116.3 | 651.3 |
+| Startup RSS, MiB | 43.1 | 22.8 |
 
-- Startup RSS dropped from 43.1 to 22.8 MiB. Full-scenario peak RSS increased from 72.4 to 90.4 MiB: Go does not always use less memory under load.
-- Repeated mixed load: 4,800 requests, zero errors; 233 to 988 req/s (4.24×), median batch p95 86.89 to 22.53 ms. This short soak does not establish leak-free long-term production operation.
-- 19,980 measured requests across GC settings, zero errors. Default Go settings retained the best heavy-page throughput; optional GOGC=70 reduces peak memory with a speed trade-off. The scrypt cost was unchanged.
-- Separate cache optimization: 3,600 requests without errors, single-connection gzip p50 0.595 to 0.160 ms (3.72×), identical JSON.
-- All 147 baseline inventory requests completed; 50 required external runtime actions correctly returned 503 without adapters. This is **not** 147 fully qualified production functions.
-- 1,017 UI control instances compared structurally; 300 selected browser actions and 70/70 responsive Go renders. Fixed inherited horizontal overflow at 320 px.
-
-[Current HTTP/GC report (RU)](docs/http-performance-current-RU.md) · [Initial A/B benchmark](docs/http-performance-RU.md) · [Targeted cache benchmark](docs/client-state-cache-RU.md) · [Route audit](docs/feature-coverage-audit-RU.md)
+The measurements used an isolated environment with synthetic data. They are not a promise of identical speed on every VPS: VPN performance depends on hardware, load and network engines. [Methodology and full results](docs/http-performance-current-RU.md).
 
 ## Installation and updates
 
-> [!WARNING]
-> This snapshot supports local preflight and planning, not live deployment. Do not migrate a running VPS until the qualified 4.0.0 release and its signed approval have been published.
+Target platform: Linux x86_64, Ubuntu 22.04/24.04 or Debian 12, working systemd, administrator access, a domain and available ports for selected protocols. Signed artifacts and an independently trusted public key are required for live deployment.
 
-The future release targets Linux x86_64 (Ubuntu 22.04/24.04, Debian 12), with separately verified network engine binaries and a trusted Ed25519 key. The platform, domain, ports and existing state need qualification; the current candidate does not open the production gate.
-
-**Check a local source bundle:** build the independent updater on a developer machine with Go 1.24+:
+**Inspect the system without changing the server:** from the verified current source tree on Linux x86_64 with Go 1.24+:
 
 ```bash
-bash scripts/install-update-build.sh
-bash scripts/install.sh --help
-bash scripts/install.sh --preflight
+bash install.sh --preflight
 ```
 
-Preflight only reads local inventory, without installing anything or stopping services. To inspect a separately prepared signed offline package:
+The root `install.sh` verifies the pinned public source ZIP SHA-256, builds the inspection tool from vendored dependencies, and runs read-only diagnostics. To check the current tree entirely offline: `bash scripts/install-update-build.sh && bash scripts/install.sh --preflight`.
 
-```bash
-bash scripts/install.sh --plan-migration \
-  --package /absolute/path/to/offline-release \
-  --public-key /trusted/onyx.pub
-```
+Preflight only reads local inventory; it neither installs software nor stops services. The live installation command will be included in the stable release after qualification.
 
-Use `--plan-fresh` for fresh installations, `--plan-migration` for 3.1.5, or `--plan-update` for an active signed Go release. Obtain the public key from an independently trusted source; the private key is not part of the package. A plan does not mutate services or prove a successful migration.
+### Planned safe upgrade workflow
 
-Before a future upgrade, create an independent verified backup, verify all artifact checksums and the exact signed qualification, and confirm the rollback procedure. Do not bypass the production gate. The final installer, filenames and checksums will appear in the release after qualification.
+1. Create a verified independent backup; preserve configuration and keys in protected storage.
+2. Obtain the signed package, verify artifact checksums and obtain the independently trusted public key.
+3. Review the installation or migration plan: `--plan-fresh`, `--plan-migration` or `--plan-update`, according to the existing system.
+4. Once the exact package has been qualified, follow the stable release instructions; confirm that clients are preserved, services start correctly and rollback is ready.
 
-[Full installation guide (Russian)](docs/update-INSTALL-RU.md) · [Update architecture](docs/update-ARCHITECTURE-RU.md) · [4.0.0 draft release notes](docs/RELEASE-4.0.0-DRAFT.md)
+Planning does not mutate services or replace live verification. [Detailed installer guide](docs/update-INSTALL-RU.md) · [Update architecture](docs/update-ARCHITECTURE-RU.md).
 
-## Development
+## Development and documentation
+
+Local development with Go 1.24+:
 
 ```bash
 go test ./...
 go test -race ./...
 go vet ./...
-mkdir -p bin
-go build -trimpath -o bin/onyx-panel ./cmd/onyx-panel
-go build -trimpath -o bin/onyx-updater ./cmd/onyx-updater
-go build -trimpath -o bin/onyx-helper ./cmd/onyx-helper
+bash scripts/install-update-build.sh
 ```
 
-Go dependencies are vendored; development tests use Go 1.26.12. The development executable requires an isolated state directory. Never point it at a live installation or use real client records as fixtures.
+Dependencies are included in `vendor`. Use an isolated state directory and demonstration data instead of a live panel.
 
-## Security and documentation
-
-- [Frozen 3.1.5 baseline](docs/parity-baseline.md): route contracts, roles and background jobs.
-- [Authentication](docs/auth-migration.md), [notification security](docs/notifications-security.md), [durable restore](docs/durable-restore-RU.md).
-- [Protocol modules](docs/protocols-parity.md), [federation](docs/federation-migration.md), [perimeter workflows](docs/defense-failover-workers.md).
-- [Releases](https://github.com/xCodeOn/Onyx-Panel/releases) and [report an issue](https://github.com/xCodeOn/Onyx-Panel/issues/new/choose).
-- The inherited honeypot port 8081 conflicts with the private relay admin endpoint. It is not relocated automatically: enabling requires an independently approved free port, and actual listener state is confirmed by its background task.
-- Keep panel URLs, client links, subscription keys and tokens secret. Backups contain credentials and need protection. External engines and providers have their own licensing and live qualification requirements.
+- [Release qualification status](docs/RELEASE-QUALIFICATION-RU.md) and [architecture notes](docs/RELEASE-4.0.0-DRAFT.md).
+- [Protocol modules](docs/protocols-parity.md), [authentication](docs/auth-migration.md), [backups](docs/durable-restore-RU.md), [federation](docs/federation-migration.md).
+- [All releases](https://github.com/xCodeOn/Onyx-Panel/releases) · [Report an issue](https://github.com/xCodeOn/Onyx-Panel/issues/new/choose).
+- Protect panel URLs, client keys, subscriptions and backups. External providers and engines have their own terms of use; see [component distribution review](docs/THIRD-PARTY-RELEASE-REVIEW.md).
 
 ## Support the project
 

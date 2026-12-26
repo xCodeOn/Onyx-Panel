@@ -15,7 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 TOP_FILES = {
     "LICENSE", "README.md", "README.en.md", "README-RU.md", "go.mod", "go.sum",
-    "onyx-panel-graphite.svg", "onyx-panel-white.svg",
+    "onyx-panel-graphite.svg", "onyx-panel-white.svg", "install.sh",
 }
 TOP_DIRS = {"cmd", "docs", "internal", "scripts", "test", "vendor"}
 EXCLUDED_DIRS = {".git", ".svn", ".hg", ".cache", "__pycache__", ".pytest_cache", "qa", "node_modules", "coverage", "build", "dist", "bin", ".onyx-system-runtime", ".onyx-fixture"}
@@ -75,7 +75,7 @@ def collect() -> tuple[list[tuple[str, int, bytes]], list[str]]:
             excluded.append(name)
     for name in sorted(TOP_FILES):
         path = ROOT / name
-        entries.append((name, 0o644, read_regular(path, name)))
+        entries.append((name, 0o755 if name == "install.sh" else 0o644, read_regular(path, name)))
     for name in sorted(TOP_DIRS):
         base = ROOT / name
         if not stat.S_ISDIR(base.lstat().st_mode):
