@@ -1,0 +1,5 @@
+#!/usr/bin/bash
+# Migration-only bridge mode: old automatic/tag-fallback CLI disabled.
+# Candidate source only, not automatically installed.
+printf '%s\n' 'Onyx: старый установщик отключён. Используйте подтверждённую миграцию через отдельную службу; произвольные версии и автоматический fallback запрещены.' >&2
+exit 78

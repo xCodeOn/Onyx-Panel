@@ -744,7 +744,7 @@ func main() {
 		err = prepareBootstrap(os.Args[2:], os.Stdin)
 	case "operator-update-ack", "operator-prepare-update":
 		err = operatorUpdateAction(ctx, action, os.Args[2:])
-	case "operator-migration-ack", "operator-prepare-migration", "operator-migrate", "operator-recover-migration":
+	case "operator-migration-ack", "operator-migration-check", "operator-prepare-migration", "operator-migrate", "operator-recover-migration":
 		err = operatorMigrationAction(ctx, action, os.Args[2:])
 	case "prepare-remote-update", "seed-remote-index":
 		if len(os.Args) != 2 {

@@ -75,6 +75,114 @@ func PrepareLocalOperatorMigration(packageDir, releaseKeyPath, qualificationKeyP
 	return PrepareLocalOperatorMigrationAcceptance("/", req.Release, r, q, ack, time.Now())
 }
 
+// LocalOperatorMigrationCheck is a non-authorizing view of a prepared
+// migration. It binds the old UI listing to exact local signed bytes, not a
+// remote Git tag, and grants no runtime privileges or independent receipt.
+type LocalOperatorMigrationCheck struct {
+	Target                  string `json:"target"`
+	ReleaseID               string `json:"release_id"`
+	BinarySHA256            string `json:"binary_sha256"`
+	OperatorAuthorizationID string `json:"operator_authorization_id"`
+	ExpiresAt               int64  `json:"expires_at"`
+}
+
+func CheckLocalOperatorMigration(ctx context.Context, packageDir, releaseKeyPath, qualificationKeyPath string) (LocalOperatorMigrationCheck, error) {
+	var zero LocalOperatorMigrationCheck
+	if !OperatorTrialBuild() {
+		return zero, ErrProductionLocked
+	}
+	req, r, q, e := readOperatorMigrationPackage(packageDir, releaseKeyPath, qualificationKeyPath)
+	if e != nil {
+		return zero, e
+	}
+	m, rid, e := req.Release.Verify(r)
+	if e != nil {
+		return zero, e
+	}
+	now := time.Now()
+	v, e := VerifyLocalOperatorMigrationAcceptance("/", req.Release, r, q, now)
+	if e != nil {
+		return zero, e
+	}
+	a, aid, ok := v.Identity()
+	if !ok || a.Target.ManifestID != rid {
+		return zero, errors.New("operator migration acceptance mismatch")
+	}
+	// The calling updater must itself be the exact signed target tool.
+	self, e := runningDigest(os.Getpid())
+	if e != nil || self != a.UpdaterSHA256 {
+		return zero, errors.New("operator migration check updater differs from exact signed tool")
+	}
+	for _, path := range []string{filepath.Join(qualifiedReleaseRoot, "current"), filepath.Join(LiveMigrationWorkDir, "release-migration.json"), filepath.Join(LiveMigrationWorkDir, "migration-committed.json"), filepath.Join(LiveMigrationWorkDir, "migration-rolledback.json")} {
+		if _, e = os.Lstat(path); !errors.Is(e, os.ErrNotExist) {
+			return zero, errors.New("existing migration or installed release requires separate reconciliation")
+		}
+	}
+	old, e := update.InspectLegacy("/")
+	if e != nil || old.Version != LegacyVersion || len(old.Issues) > 0 || old.FilesPresent != old.FilesRequired {
+		return zero, errors.New("legacy structure preflight failed")
+	}
+	layout := inspectLayout("/")
+	if layout.UnsafeEnvironment || layout.CustomPanelDropIns || !layout.StandardExecStart {
+		return zero, errors.New("legacy unit environment, drop-ins or ExecStart not qualified")
+	}
+	f := req.Fetcher.(update.DirectoryFetcher)
+	if e = verifyOperatorLegacyAssets(ctx, f, m, rid, v); e != nil {
+		return zero, e
+	}
+	// Reject known eligibility blockers before displaying an installable
+	// button. The actual engine repeats these after taking its lock and
+	// performs the full transactional preflight; this is only read-only.
+	xgid, e := preflightGroup("xray")
+	if e != nil {
+		return zero, e
+	}
+	if e = verifyMigrationDormantTUICRegistry(xgid); e != nil {
+		return zero, e
+	}
+	if _, e = openFluxParentOwnership(); e != nil {
+		return zero, e
+	}
+	for _, core := range []struct {
+		path, digest string
+		limit        int64
+	}{{"/opt/onyx-panel/xray/xray", XrayVerifiedBaselineBinarySHA256, 128 << 20}, {"/opt/onyx-panel/openflux/openflux", pinnedOpenFluxDigest, 256 << 20}} {
+		fd, er := preflightBinary(core.path, core.digest, core.limit)
+		if er != nil {
+			return zero, errors.New("existing pinned core differs or missing")
+		}
+		fd.Close()
+	}
+	caddy, e := openPinnedCaddyAt("/", 0)
+	if e != nil {
+		return zero, e
+	}
+	caddy.Close()
+	if _, e = os.Lstat(TUICCorePath); errors.Is(e, os.ErrNotExist) {
+		if _, _, e = approvedOperatorTUICAsset(ctx, f, m, rid, v); e != nil {
+			return zero, e
+		}
+	} else if e != nil {
+		return zero, e
+	} else {
+		fd, er := preflightBinary(TUICCorePath, operatorTUICAssetSHA256, 256<<20)
+		if er != nil {
+			return zero, er
+		}
+		fd.Close()
+	}
+	// Repeat host acceptance after potentially expensive artifact hashing.
+	again, e := VerifyLocalOperatorMigrationAcceptance("/", req.Release, r, q, time.Now())
+	if e != nil {
+		return zero, e
+	}
+	_, againID, ok := again.Identity()
+	if !ok || againID != aid {
+		return zero, errors.New("operator migration acceptance changed")
+	}
+	return LocalOperatorMigrationCheck{a.Target.Version, rid, a.PanelSHA256, aid, a.ExpiresAt}, nil
+}
+
 // RunLocalOperatorMigration is a separate, explicit owner-accepted trial
 // command. No independent Passed receipt is created or substituted. Before
 // consuming the one-time authorization, check each signed local artifact,

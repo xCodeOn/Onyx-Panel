@@ -40,6 +40,14 @@ COMPAT_CANDIDATE_FILES = {
     "compat/legacybridge/prepare_worker.py",
     "compat/legacybridge/test_adapter.py",
     "compat/legacybridge/test_release_tag.py",
+    "compat/operatorbridge/BRIDGE.md",
+    "compat/operatorbridge/install-bridge",
+    "compat/operatorbridge/onyx-panel-operator-migration.service.example",
+    "compat/operatorbridge/onyx-panel-update.example",
+    "compat/operatorbridge/onyx_operator_bridge.py",
+    "compat/operatorbridge/prepare_worker.py",
+    "compat/operatorbridge/test_adapter.py",
+    "compat/operatorbridge/test_install_bridge.py",
 }
 PRIVATE_NAMES = {".env", "session.key", "api.key", "users.json", "data.json", "config.local.json", "manifest.sig", "qualification.sig", "release.key", "qualification.key", "credentials.json", "release-index.json", "release-index.sig", "release-checkpoint.json", "external-assets-qualification.json", "dashboard-fonts-qualification.json", "web-relay-qualification.json", "core-qualification.json"}
 SECRET_PATTERNS = {
@@ -52,7 +60,7 @@ SECRET_PATTERNS = {
 }
 MAX_FILE = 16 * 1024 * 1024
 MAX_TOTAL = 96 * 1024 * 1024
-PREFIX = "Onyx-Panel-4.0.1-Source"
+PREFIX = "Onyx-Panel-4.0.2-Source"
 EPOCH = (1980, 1, 1, 0, 0, 0)
 
 

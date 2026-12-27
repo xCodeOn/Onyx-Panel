@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Onyx Panel 4.0.1 preparatory bootstrap. Trust this script independently.
+# Onyx Panel 4.0.2 preparatory bootstrap. Trust this script independently.
 # Only read-only diagnostics/plans; no operating-system or service installation.
 set -Eeuo pipefail
 umask 077
 
-readonly SOURCE_URL='https://github.com/xCodeOn/Onyx-Panel/releases/download/4.0.1/Onyx-Panel-4.0.1-Source.zip'
-readonly SOURCE_SHA='63c5a91f1480b59b7dac0f66a545e0e563601b191ec347d6ff4cefbea2f1a788'
-readonly SOURCE_SIZE=8492611
-readonly SOURCE_ROOT='Onyx-Panel-4.0.1-Source'
+readonly SOURCE_URL='https://github.com/xCodeOn/Onyx-Panel/releases/download/4.0.2/Onyx-Panel-4.0.2-Source.zip'
+readonly SOURCE_SHA='d98e713dfd6584e7ee9add4a052ce8ab0a10a3789fe434b716fdc3bd599ef09b'
+readonly SOURCE_SIZE=8534426
+readonly SOURCE_ROOT='Onyx-Panel-4.0.2-Source'
 
 usage() {
     cat <<'HELP'
-Onyx Panel 4.0.1 — предварительная диагностика и подписанный план
+Onyx Panel 4.0.2 — предварительная диагностика и подписанный план
 
   bash install.sh --preflight [--source-archive /absolute/source.zip]
   bash install.sh --plan-fresh --package /absolute/package --public-key /trusted/release.pub

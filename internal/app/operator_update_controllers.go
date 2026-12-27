@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/xCodeOn/Onyx-Panel/next/internal/migrate"
+	"github.com/xCodeOn/Onyx-Panel/next/internal/store"
 	"github.com/xCodeOn/Onyx-Panel/next/internal/update"
 )
 
@@ -115,7 +116,12 @@ func PrepareOperatorUpdateControllers(ctx context.Context, i QualifiedUpdateCont
 	current := update.ReleaseIdentity{Version: id.Version, Sequence: id.Sequence, ManifestID: id.ID}
 	out := &QualifiedUpdateControllers{Identity: id}
 	out.Updates = &NativeUpdateCoordinator{Engine: update.Engine{Root: qualifiedReleaseTree, PublicKey: ed25519.PublicKey(releaseKey)}, Source: OperatorLocalUpdateSource{scheduler: sched, ReleaseKey: ed25519.PublicKey(releaseKey), QualificationKey: ed25519.PublicKey(qualificationKey), Current: current}, Scheduler: sched, StatusPath: qualifiedUpdateStatus, JobPath: migrate.NativeUpdateJobPath, CurrentVersion: id.Version}
-	// This explicit SSH migration is not the legacy 4.0.0 bridge job.
-	// Its own authenticated release journal gates normal runtime and updates.
+	// Operator UI bridge progress survives the old panel stopping. Manual
+	// SSH migrations have no bridge receipt and continue as before.
+	out.Updates.LegacyMigrationStatus = func() (store.Document, error) {
+		return operatorBridgeMigrationStatus(func(path string, max int64, private bool) ([]byte, error) {
+			return operatorBridgeStatusRead(sched, path, max, private)
+		}, id)
+	}
 	return out, nil
 }

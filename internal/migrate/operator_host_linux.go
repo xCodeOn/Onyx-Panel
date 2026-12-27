@@ -445,6 +445,45 @@ func verifyOperatorMaterial(mat operatorHostMaterial, operation string, source u
 	return migration, run, nil
 }
 
+// VerifyLocalOperatorMigrationAcceptance is a read-only check for the
+// explicitly staged legacy UI bridge. It never writes a consumed marker,
+// grants host provenance or creates a runtime permit. Consumption repeats
+// these checks and exclusively publishes the marker before any migration.
+func VerifyLocalOperatorMigrationAcceptance(root string, release update.SignedManifest, releaseKey, qualificationKey ed25519.PublicKey, now time.Time) (VerifiedOperatorDeploymentAuthorization, error) {
+	var zero VerifiedOperatorDeploymentAuthorization
+	host, etc, panel, e := operatorHostDirs(root)
+	if e != nil {
+		return zero, e
+	}
+	defer host.Close()
+	defer etc.Close()
+	defer panel.Close()
+	if e = requireOperatorLegacy(panel); e != nil {
+		return zero, e
+	}
+	d, e := openOperatorAcceptance(panel, release, releaseKey)
+	if e != nil {
+		return zero, e
+	}
+	defer d.Close()
+	var st unix.Stat_t
+	if e = unix.Fstatat(int(d.Fd()), operatorConsumedFile, &st, unix.AT_SYMLINK_NOFOLLOW); !errors.Is(e, unix.ENOENT) {
+		return zero, errors.New("operator migration acceptance already consumed")
+	}
+	mat, e := loadLocalOperatorMaterial(etc, d, release, releaseKey, qualificationKey, now)
+	if e != nil {
+		return zero, e
+	}
+	migration, _, e := verifyOperatorMaterial(mat, OperatorMigratePanel, update.ReleaseIdentity{Version: LegacyVersion}, now, now)
+	if e != nil {
+		return zero, e
+	}
+	if e = unix.Fstatat(int(d.Fd()), operatorConsumedFile, &st, unix.AT_SYMLINK_NOFOLLOW); !errors.Is(e, unix.ENOENT) {
+		return zero, errors.New("operator migration acceptance already consumed")
+	}
+	return migration, nil
+}
+
 // ConsumeLocalOperatorMigrationAcceptance admits exactly one explicit initial
 // migration preparation. It creates a durable exclusive consumed marker
 // before returning. No actual migration occurs; a crash/incomplete marker

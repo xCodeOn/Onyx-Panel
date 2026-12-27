@@ -156,5 +156,5 @@ TXT
 chmod 0644 "$STAGE/ASSET-SHA256SUMS" "$STAGE/README-OPERATOR-TRIAL.txt" "$STAGE/PLAN.json"
 mv -nT -- "$STAGE" "$OUT"
 [[ ! -e "$STAGE" && -f "$OUT/manifest.json" ]] || die 'Output unexpectedly exists'
-printf 'Local signed 4.0.1 operator trial package assembled: %s\n' "$OUT"
+printf 'Local signed %s operator trial package assembled: %s\n' "$VERSION" "$OUT"
 printf 'No install, production qualification, public key distribution or publication performed.\n'

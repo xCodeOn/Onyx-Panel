@@ -35,6 +35,15 @@ func operatorMigrationAction(ctx context.Context, action string, args []string) 
 		}
 		fmt.Println(value)
 		return nil
+	case "operator-migration-check":
+		if *ack != "" {
+			return errors.New("unexpected acknowledgment")
+		}
+		report, e := migrate.CheckLocalOperatorMigration(ctx, *pkg, *key, *qkey)
+		if e != nil {
+			return e
+		}
+		return printJSON(report)
 	case "operator-prepare-migration":
 		if *ack == "" {
 			return errors.New("operator acknowledgment is required")

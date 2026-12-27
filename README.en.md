@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h1 align="center">Onyx Panel 4.0.1 · Go Edition</h1>
+<h1 align="center">Onyx Panel 4.0.2 · Go Edition</h1>
 <p align="center"><b>One panel. Your VPS. Your rules.</b><br>
 Manage VPN connections, clients, subscriptions and network infrastructure<br>
 with a familiar interface and a new native Go engine.</p>
@@ -17,7 +17,7 @@ with a familiar interface and a new native Go engine.</p>
 </p>
 
 <p align="center">
-  <img alt="Onyx 4.0.1" src="https://img.shields.io/badge/Onyx-4.0.1-0ea5a4?style=flat-square">
+  <img alt="Onyx 4.0.2" src="https://img.shields.io/badge/Onyx-4.0.2-0ea5a4?style=flat-square">
   <img alt="Go" src="https://img.shields.io/badge/engine-native%20Go-00ADD8?style=flat-square">
   <img alt="Linux AMD64" src="https://img.shields.io/badge/platform-Linux%20AMD64-475569?style=flat-square">
   <a href="LICENSE"><img alt="First-party MIT license" src="https://img.shields.io/badge/source-MIT-8a97ab?style=flat-square"></a>
@@ -28,11 +28,11 @@ with a familiar interface and a new native Go engine.</p>
 </p>
 
 > [!IMPORTANT]
-> **Current status: 4.0.1 introduces an owner-authorized migration and signed panel-update mode.** The deliberately tagged operator build requires an exact local signed package, a host-specific explicit acceptance and verified backup. The ordinary build retains the independent production gate. This is not an automatic GitHub upgrade from 3.1.5 or a fresh installation. See the [operator guide](docs/OPERATOR-TRIAL-4.0.1-RU.md).
+> **Current status: 4.0.2 adds the existing legacy panel update-button bridge.** A one-time owner-controlled SSH setup on exact 3.1.5 is required, then the authenticated panel starts the exact locally signed and host-accepted migration. The regular build retains the independent production gate; untouched legacy GitHub polling and fresh installation remain separate. [Bridge guide (Russian)](docs/OPERATOR-BRIDGE-4.0.2-RU.md).
 
 ## Familiar Onyx. A new engine.
 
-Version 4.0.1 builds on the move of the control plane to Go while preserving the original design, Russian and English localization and intended client workflows.
+Version 4.0.2 builds on the move of the control plane to Go while preserving the original design, Russian and English localization and intended client workflows.
 
 - **Native control plane:** HTTP, authentication, schedules, configuration and interface assets without Python in the new engine.
 - **Responsive interface:** bounded caches, ETag, gzip and efficient client-state updates.
@@ -132,6 +132,13 @@ Additional real local ACME HTTP-01 (Caddy + Pebble), four synthetic-provider Ope
 ### Owner migration verification (4.0.1)
 
 A real isolated Debian systemd migration 3.1.5 → 4.0.1 committed; the native panel and HTTPS login became available, 4/4 original core processes and 12/12 checked files stayed intact. The final exact build also completed a clean 3.1.5 → 4.0.1 migration and an authenticated panel-triggered signed update to 4.0.2 (queued → running → done), reusing 34 files with zero download bytes in that fixture. An intentionally induced readiness failure rolled back to Python with 4/4 core processes and 7/7 hashes preserved. Two local Go suite runs of the operator branch each recorded 1,097 PASS, zero FAIL and 24 SKIP, plus focused regressions; the final corrected tagged suite recorded 1,101 PASS, zero FAIL and 24 SKIP. These are isolated fixtures with synthetic data, not public VPS qualification.
+
+## Legacy update button bridge (4.0.2)
+
+The exact 3.1.5 installation can use its existing authenticated Updates screen after a one-time owner-controlled SSH bridge setup. The bridge exposes only the locally signed and host-accepted target, starts a dedicated systemd migration service, and verifies the native transaction result. The untouched old updater remains incompatible; do not create a v-prefixed numeric release alias. See [the bridge guide (Russian)](docs/OPERATOR-BRIDGE-4.0.2-RU.md).
+
+A real isolated Debian 12 systemd trial completed bridge setup and the original authenticated 3.1.5 HTTPS UI returned queued → running → done with current version 4.0.2. The migration was not directly launched over SSH; all four old core processes survived, 10/10 checked files were unchanged and 8/8 listeners remained available. The HTTP endpoints used by the existing UI buttons were exercised. Unauthenticated and invalid-CSRF requests were rejected. Final Go suite: 1,112 PASS / 0 FAIL / 24 SKIP; bridge/bootstrap: 39/39. External production qualification remains separate.
+
 
 ## Owner-authorized migration and subsequent updates (4.0.1)
 

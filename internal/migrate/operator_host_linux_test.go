@@ -238,3 +238,44 @@ func TestLocalOperatorAcceptanceRefusesUnsafePaths(t *testing.T) {
 		})
 	}
 }
+
+func TestPendingMigrationAcceptanceReadOnly(t *testing.T) {
+	root, r, pub, qual, now := operatorHostFixture(t)
+	if _, err := VerifyLocalOperatorMigrationAcceptance(root, r, pub, qual, now); err == nil {
+		t.Fatal("unprepared accepted")
+	}
+	ack, _ := OperatorMigrationAcknowledgment(r, pub)
+	prepared, err := PrepareLocalOperatorMigrationAcceptance(root, r, pub, qual, ack, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(root, strings.TrimPrefix(LocalOperatorAcceptancePath, "/"), prepared.ReleaseID, operatorConsumedFile)
+	for i := 0; i < 2; i++ {
+		v, e := VerifyLocalOperatorMigrationAcceptance(root, r, pub, qual, now)
+		if e != nil {
+			t.Fatal(e)
+		}
+		a, _, ok := v.Identity()
+		if !ok || a.Target.ManifestID != prepared.ReleaseID || a.ExpiresAt != now.Add(time.Hour).Unix() || v.hostProvenance != operatorPureVerification {
+			t.Fatal("wrong pending scope")
+		}
+		if _, e = os.Stat(path); !os.IsNotExist(e) {
+			t.Fatal("read check consumed receipt")
+		}
+		if _, e = NewOperatorRuntimePermit(v); e == nil {
+			t.Fatal("pending read granted permit")
+		}
+	}
+	if _, e := VerifyLocalOperatorMigrationAcceptance(root, r, pub, qual, now.Add(time.Hour)); e == nil {
+		t.Fatal("expired accepted")
+	}
+	if _, e := VerifyLocalOperatorMigrationAcceptance(root, r, qual, pub, now); e == nil {
+		t.Fatal("swapped trust accepted")
+	}
+	if _, e := ConsumeLocalOperatorMigrationAcceptance(root, r, pub, qual, now); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := VerifyLocalOperatorMigrationAcceptance(root, r, pub, qual, now); e == nil {
+		t.Fatal("consumed accepted")
+	}
+}
